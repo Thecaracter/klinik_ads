@@ -1,0 +1,883 @@
+@import "tailwindcss";
+
+/* ====== Custom Theme via Tailwind v4 @theme ====== */
+@theme {
+  --color-primary: #0D7A6F;
+  --color-primary-dark: #084A42;
+  --color-secondary: #E8F5F3;
+  --color-accent: #00A88F;
+  --color-accent-dark: #008B6F;
+  --color-text-dark: #1A2D2B;
+  --color-text-light: #5A6F6D;
+  --color-bg-light: #FFFFFF;
+  --color-bg-section: #F5FAFA;
+  --color-destructive: #E74C3C;
+  --font-family-heading: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-family-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ====== Base Styles ====== */
+html {
+  overflow-x: hidden;
+  scroll-padding-top: 80px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family-body);
+  color: var(--color-text-dark);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ====== Hidden Scrollbar (Premium UI) ====== */
+/* Firefox */
+html, body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Chrome, Edge, Safari */
+html::-webkit-scrollbar, body::-webkit-scrollbar {
+  display: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* ====== Custom Utilities ====== */
+.gradient-text {
+  color: var(--color-primary);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+  background: var(--color-primary-dark);
+}
+
+.btn-outline-hero {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-outline-hero:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+/* ====== Custom Premium Shadows ====== */
+.shadow-premium {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.shadow-premium-hover {
+  box-shadow: 0 12px 40px rgba(10, 58, 92, 0.12), 0 4px 12px rgba(10, 58, 92, 0.08);
+}
+
+/* ====== Section Title Underline ====== */
+.section-line::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 4px;
+  background: var(--color-primary);
+  border-radius: 2px;
+  margin: 16px auto 0;
+}
+
+/* ====== Service Card Top Border Animation ====== */
+.service-card-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.service-card-line:hover::before {
+  transform: scaleX(1);
+}
+
+/* ====== Glassmorphism Header ====== */
+.header-glass {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ====== Before/After Slider Handle ====== */
+.ba-handle-icon::after {
+  content: '⟨⟩';
+  font-size: 1rem;
+  color: #666;
+  letter-spacing: 4px;
+  font-weight: 700;
+}
+
+/* ====== Scroll Reveal Animation ====== */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scroll-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ====== Testimonial Quote ====== */
+.testimonial-quote::before {
+  content: '"';
+  font-size: 3rem;
+  color: var(--color-primary);
+  font-family: Georgia, serif;
+  position: absolute;
+  top: -16px;
+  left: -4px;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+/* ====== Footer Title Underline ====== */
+.footer-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 30px;
+  height: 3px;
+  background: var(--color-accent);
+  border-radius: 2px;
+}
+
+/* ====== Smooth Transitions ====== */
+* {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ====== Hamburger Animation ====== */
+.hamburger-active span:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 6px);
+}
+
+.hamburger-active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-active span:nth-child(3) {
+  transform: rotate(-45deg) translate(5px, -6px);
+}
+
+/* ====== Contact Form Keyframes (used by Tailwind animate-[...]) ====== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ====== Refined Premium Notification Nudge ====== */
+@keyframes premium-attention-nudge {
+  0%, 100% { transform: translateX(0) scale(1); }
+  20% { transform: translateX(-3px) scale(1.01); }
+  40% { transform: translateX(3px) scale(1.01); }
+  60% { transform: translateX(-2px) scale(1.01); }
+  80% { transform: translateX(2px) scale(1.01); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ── Premium Skeleton Shimmer ── */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #e8ecf1 8%, #f0f3f6 18%, #e8ecf1 33%);
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Dark variant (for use on dark backgrounds like Hero) */
+.skeleton-shimmer-dark {
+  background: linear-gradient(110deg, rgba(255,255,255,0.06) 8%, rgba(255,255,255,0.12) 18%, rgba(255,255,255,0.06) 33%);
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.8s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 2s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .skeleton-shimmer-dark,
+  .animate-shimmer {
+    animation: none;
+    background: #e8ecf1;
+  }
+  .skeleton-shimmer-dark {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* Professional WhatsApp Shake/Giggle (4s Loop: 0.8s shake + 3.2s still) */
+@keyframes whatsapp-giggle {
+  0%, 20%, 100% { transform: scale(1) rotate(0); }
+  2%, 6%, 10%, 14%, 18% { transform: scale(1.08) rotate(-4deg); }
+  4%, 8%, 12%, 16% { transform: scale(1.08) rotate(4deg); }
+}
+
+/* Reduced motion for smaller screens */
+@media (max-width: 640px) {
+  @keyframes premium-attention-nudge {
+    0%, 100% { transform: translateX(0) scale(1); }
+    20% { transform: translateX(-2px) scale(1.005); }
+    40% { transform: translateX(2px) scale(1.005); }
+    60% { transform: translateX(-1px) scale(1.005); }
+    80% { transform: translateX(1px) scale(1.005); }
+  }
+  @keyframes whatsapp-giggle {
+    0%, 20%, 100% { transform: scale(1) rotate(0); }
+    5%, 15% { transform: scale(1.05) rotate(-2deg); }
+    10% { transform: scale(1.05) rotate(2deg); }
+  }
+}
+
+.animate-attention-nudge {
+  animation: premium-attention-nudge 450ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  will-change: transform;
+}
+
+.animate-whatsapp-giggle {
+  animation: whatsapp-giggle 4s infinite cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation-delay: 1000ms;
+}
+
+/* ====== RESPONSIVE ANIMATIONS & UTILITIES ====== */
+
+/* Form Input Focus Animation */
+.form-input-focus {
+  @apply focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all duration-200;
+}
+
+/* Smooth Entrance Animation */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Pulse Animation */
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Scale Pulse */
+@keyframes scale-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+/* Bounce In */
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Success Check Mark */
+@keyframes successCheck {
+  0% {
+    transform: scale(0) rotate(-45deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+/* Responsive Utility Classes */
+.animate-slide-up {
+  animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-slide-down {
+  animation: slideInDown 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-slide-left {
+  animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+.animate-scale-pulse {
+  animation: scale-pulse 2s ease-in-out infinite;
+}
+
+.animate-bounce-in {
+  animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.animate-success-check {
+  animation: successCheck 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* Stagger Animation Delays */
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }
+
+/* Mobile-First Responsive Utilities */
+@media (max-width: 640px) {
+  /* Reduce motion on mobile for better performance */
+  .animate-slide-up,
+  .animate-slide-down,
+  .animate-slide-left,
+  .animate-slide-right {
+    animation-duration: 0.4s;
+  }
+
+  /* Smaller animations on mobile */
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+/* Tablet & Desktop Optimizations */
+@media (min-width: 768px) {
+  /* Smooth hover effects on devices that support it */
+  @media (hover: hover) {
+    button:hover,
+    a:hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+}
+
+/* Accessibility: Respect Prefers Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-slide-up,
+  .animate-slide-down,
+  .animate-slide-left,
+  .animate-slide-right,
+  .animate-pulse-soft,
+  .animate-scale-pulse,
+  .animate-bounce-in,
+  .animate-success-check {
+    animation: none !important;
+    opacity: 1;
+    transform: none !important;
+  }
+}
+
+/* ====== RESPONSIVE SPACING & LAYOUT ====== */
+
+/* Container Utilities */
+.container-mobile {
+  @apply px-4 py-6;
+}
+
+.container-tablet {
+  @apply px-6 py-8;
+}
+
+.container-desktop {
+  @apply px-8 py-12;
+}
+
+/* Responsive Padding */
+.px-responsive {
+  @apply px-4 sm:px-6 md:px-8 lg:px-12;
+}
+
+.py-responsive {
+  @apply py-6 sm:py-8 md:py-12 lg:py-16;
+}
+
+/* Responsive Text */
+.text-responsive {
+  @apply text-base sm:text-lg md:text-xl lg:text-2xl;
+}
+
+.heading-responsive {
+  @apply text-2xl sm:text-3xl md:text-4xl lg:text-5xl;
+}
+
+/* Safe Area for Mobile Navigation */
+@supports (padding: max(0px)) {
+  body {
+    padding-left: max(var(--space, 0px), env(safe-area-inset-left));
+    padding-right: max(var(--space, 0px), env(safe-area-inset-right));
+  }
+}
+
+/* ====== TOUCH-FRIENDLY INTERACTIONS ====== */
+
+/* Increase touch target size */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  a[role="button"],
+  input[type="button"],
+  input[type="submit"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Reduce animation for touch devices */
+  .animate-pulse-soft,
+  .animate-scale-pulse {
+    animation-duration: 1.5s;
+  }
+}
+
+/* ====== PRINT STYLES ====== */
+@media print {
+  .no-print,
+  .animate-slide-up,
+  .animate-pulse-soft,
+  nav,
+  footer {
+    display: none;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-attention-nudge, .animate-whatsapp-giggle {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ====== Professional Button Jiggle (4.5s Loop) ====== */
+@keyframes btn-jiggle {
+  0%, 18%, 100% { transform: scale(1) rotate(0); }
+  3%, 11% { transform: scale(1.02) rotate(-2deg); }
+  7%, 15% { transform: scale(1.02) rotate(2deg); }
+}
+
+.animate-btn-jiggle {
+  animation: btn-jiggle 4.5s infinite cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  will-change: transform;
+}
+
+.animate-btn-jiggle:hover {
+  /* Pause animation so native hover transforms and transitions apply cleanly */
+  animation: none !important;
+}
+
+/* ====== Blog Article Typography ====== */
+.prose-dental h2 {
+  font-size: 1.55rem; font-weight: 700;
+  color: var(--color-text-dark); margin: 2.2rem 0 0.8rem;
+  line-height: 1.3; letter-spacing: -0.01em;
+}
+.prose-dental h3 {
+  font-size: 1.2rem; font-weight: 600;
+  color: var(--color-text-dark); margin: 1.8rem 0 0.6rem;
+  line-height: 1.35;
+}
+.prose-dental p {
+  font-size: 1.05rem; color: var(--color-text-light);
+  line-height: 1.8; margin-bottom: 1.2rem;
+}
+.prose-dental ul, .prose-dental ol {
+  padding-left: 1.5rem; margin-bottom: 1.2rem;
+  color: var(--color-text-light);
+}
+.prose-dental li {
+  font-size: 1.05rem; line-height: 1.75;
+  margin-bottom: 0.4rem;
+}
+.prose-dental ul li { list-style-type: disc; }
+.prose-dental ol li { list-style-type: decimal; }
+.prose-dental strong { color: var(--color-text-dark); font-weight: 600; }
+.prose-dental blockquote {
+  border-left: 4px solid var(--color-accent);
+  padding: 1rem 1.5rem; margin: 1.5rem 0;
+  background: var(--color-bg-section); border-radius: 0 12px 12px 0;
+}
+.prose-dental blockquote p { margin-bottom: 0; color: var(--color-text-dark); }
+.prose-dental hr {
+  border: none; height: 1px;
+  background: rgba(160,210,235,0.25); margin: 2rem 0;
+}
+.prose-dental .faq-item { margin-bottom: 1.5rem; }
+.prose-dental .faq-item h3 { font-size: 1.08rem; margin-bottom: 0.3rem; }
+
+/* ====== Infinite Scroll Testimonials ====== */
+@keyframes infinite-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 12px)); }
+}
+
+.animate-infinite-scroll {
+  display: flex;
+  width: max-content;
+  animation: infinite-scroll 90s linear infinite;
+}
+
+.mask-edges {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* ====== Elite Clinical Backgrounds (Most Optimal) ====== */
+.bg-clinical {
+  background-color: var(--color-bg-section);
+}
+
+.bg-smile-curve {
+  background-image: url("data:image/svg+xml,%3Csvg width='500' height='500' viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 50 100 Q 250 50 450 100' fill='none' stroke='rgba(0,180,219,0.03)' stroke-width='2'/%3E%3Cpath d='M 100 400 Q 250 450 400 400' fill='none' stroke='rgba(0,180,219,0.02)' stroke-width='2'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.bg-dot-mesh {
+  background-image: url("data:image/svg+xml,%3Csvg%20width='20'%20height='20'%20viewBox='0%200%2020%2020'%20xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.2'%20fill='%230A3A5C0D'/%3E%3C/svg%3E");
+}
+
+.bg-abstract-waves {
+  background-image: url("data:image/svg+xml,%3Csvg%20width='800'%20height='800'%20viewBox='0%200%20800%20800'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cpath%20d='M0%20400%20Q200%20300%20400%20400%20T800%20400'%20fill='none'%20stroke='%230A3A5C08'%20stroke-width='3'/%3E%3Cpath%20d='M0%20200%20Q200%20400%20400%20200%20T800%20200'%20fill='none'%20stroke='%2300B4DB0D'%20stroke-width='2.5'/%3E%3Cpath%20d='M400%200%20Q500%20200%20400%20400%20T400%20800'%20fill='none'%20stroke='%230A3A5C05'%20stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size: 800px 800px;
+  background-repeat: repeat;
+}
+
+.bg-radial-ring {
+  background: radial-gradient(circle, transparent 45%, rgba(0, 180, 219, 0.08) 46%, rgba(0, 180, 219, 0.04) 50%, transparent 52%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.bg-radial-ring-sm {
+  background: radial-gradient(circle, transparent 40%, rgba(0, 180, 219, 0.1) 42%, rgba(0, 180, 219, 0.06) 50%, transparent 58%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.bg-radial-ring-md {
+  background: radial-gradient(circle, transparent 40%, rgba(0, 180, 219, 0.07) 43%, rgba(0, 180, 219, 0.03) 53%, transparent 63%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.bg-radial-ring-lg {
+  background: radial-gradient(circle, transparent 35%, rgba(0, 180, 219, 0.05) 40%, rgba(0, 180, 219, 0.02) 60%, transparent 80%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Thick soft lavender donut ring — premium accent */
+.bg-donut-ring {
+  background: radial-gradient(circle, transparent 30%, rgba(140, 130, 220, 0.12) 32%, rgba(160, 150, 240, 0.08) 48%, transparent 50%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.bg-donut-ring-lg {
+  background: radial-gradient(circle, transparent 28%, rgba(140, 130, 220, 0.10) 30%, rgba(160, 150, 240, 0.06) 50%, transparent 52%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.bg-svg-grid {
+  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/1000/svg'%3E%3Cpath d='M 100 0 L 0 0 0 100' fill='none' stroke='rgba(10,58,92,0.02)' stroke-width='0.5'/%3E%3C/svg%3E");
+}
+
+.bg-clinical-noise {
+  position: relative;
+}
+
+.bg-clinical-noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.02;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.bg-radial-soft {
+  background: radial-gradient(circle at center, rgba(0, 180, 219, 0.05) 0%, transparent 80%);
+}
+
+/* ====== Premium Preloader Animations ====== */
+/* ====== Premium Preloader Animations ====== */
+@keyframes preloader-heartbeat-draw {
+  0% { stroke-dashoffset: 60; opacity: 0.4; }
+  50% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -60; opacity: 0.4; }
+}
+
+@keyframes preloader-inner-glow {
+  0% { box-shadow: 0 0 20px rgba(0, 180, 219, 0.1); transform: scale(1); }
+  50% { box-shadow: 0 0 40px rgba(0, 180, 219, 0.3); transform: scale(1.02); }
+  100% { box-shadow: 0 0 20px rgba(0, 180, 219, 0.1); transform: scale(1); }
+}
+
+@keyframes preloader-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes progress-horizontal {
+  0% { width: 0%; opacity: 0.1; }
+  20% { width: 45%; opacity: 1; }
+  55% { width: 80%; }
+  100% { width: 100%; opacity: 1; }
+}
+
+@keyframes progress-sweep-bidirectional {
+  0% { transform: translateX(-100%); opacity: 0.3; }
+  50% { transform: translateX(100%); opacity: 1; }
+  100% { transform: translateX(-100%); opacity: 0.3; }
+}
+
+.animate-progress-sweep {
+  animation: progress-sweep-bidirectional 1.5s ease-in-out infinite;
+}
+
+.animate-heartbeat-draw {
+  stroke-dasharray: 60;
+  animation: preloader-heartbeat-draw 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-breathing-glow {
+  animation: preloader-inner-glow 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-preloader-fade-out {
+  animation: preloader-fade-out 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-progress-fill {
+  animation: progress-horizontal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-progress-shimmer {
+  animation: progress-shimmer-flow 1s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes preloader-pop-in-out {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-logo-pop {
+  animation: preloader-pop-in-out 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo-pop-out {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0; }
+}
+
+.animate-logo-pop-out {
+  animation: logo-pop-out 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ====== Decorative Background Animations ====== */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  33% { transform: translateY(-20px) translateX(10px); }
+  66% { transform: translateY(10px) translateX(-15px); }
+}
+
+@keyframes spin-extra-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-float-slow {
+  animation: float-slow 15s ease-in-out infinite;
+}
+
+.animate-spin-extra-slow {
+  animation: spin-extra-slow 25s linear infinite;
+}
+
+.preloader-bg {
+  background-color: #ffffff;
+  @apply fixed inset-0 z-9999 flex flex-col items-center justify-center;
+}
+
+/* ====== Print Styles for Digital Ticket Pass ====== */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-ticket, #printable-ticket * {
+    visibility: visible;
+  }
+  #printable-ticket {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 380px !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 1.5rem !important;
+    background: #ffffff !important;
+  }
+}
