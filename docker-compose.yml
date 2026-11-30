@@ -1,0 +1,27 @@
+services:
+  ads-dental:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ads-dental-studio
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - GOOGLE_APPS_SCRIPT_URL=${GOOGLE_APPS_SCRIPT_URL:-https://script.google.com/macros/s/AKfycbwyCnn3VJ9Auh86h337haYGbZocENBiMO0KXGrUR4sFPZoLAjGdEPi095jvV5-dbdmvVg/exec}
+      - GOOGLE_APPS_SCRIPT_API_KEY=${GOOGLE_APPS_SCRIPT_API_KEY:-ag_8kP2mX9qL4vR7nW1zT5cY3bH6jD0fN}
+      - GOOGLE_SHEETS_TAB_NAME=${GOOGLE_SHEETS_TAB_NAME:-Sheet1}
+    # Batasan resource ramah untuk SBC Armbian (opsional, sesuaikan spesifikasi device Anda)
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
