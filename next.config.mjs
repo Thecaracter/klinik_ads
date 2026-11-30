@@ -5,7 +5,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
+  // Standalone mode aktif saat build Docker (Armbian), default Vercel serverless saat di cloud
+  output: process.env.DOCKER_BUILD === '1' ? 'standalone' : undefined,
   images: {
     formats: ['image/avif', 'image/webp'],
     qualities: [75, 90],
