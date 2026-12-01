@@ -9,7 +9,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { appendRow } from '@/lib/googleSheets';
+import { appendRow, updateCell } from '@/lib/googleSheets';
 import { getTestimonialsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
@@ -76,6 +76,76 @@ export async function POST(request) {
     console.error('Error adding testimonial:', err);
     return NextResponse.json(
       { ok: false, error: 'Gagal menambah testimoni ke Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * PUT /api/admin/testimonials → ubah baris rowNumber (updateCell per kolom)
+ * DELETE /api/admin/testimonials → kosongkan baris rowNumber (soft delete: baris tetap
+ * ada tapi kosong, jadi nomor baris lain tidak bergeser; pembaca
+ * melewati baris kosong)
+ */
+
+function validRowNumber(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const name = String(body.name || '').trim();
+    const text = String(body.text || '').trim();
+    if (!name || !text) {
+      return NextResponse.json(
+        { ok: false, error: 'Nama pasien dan ulasan wajib diisi.' },
+        { status: 400 }
+      );
+    }
+    const role = String(body.role || 'Pasien tetap').trim();
+    const timeAgo = String(body.timeAgo || '').trim();
+    const rating = Math.max(1, Math.min(5, Number(body.rating) || 5));
+
+    // Kolom tab 'Testimoni': [Nama, Peran, Waktu, Ulasan, Rating]
+    const writes = [
+      ['A', name], ['B', role], ['C', timeAgo], ['D', text], ['E', rating],
+    ];
+    for (const [col, value] of writes) {
+      await updateCell('Testimoni', `${col}${rowNumber}`, value);
+    }
+
+    return NextResponse.json({ ok: true, message: 'Testimoni berhasil diubah.' });
+  } catch (err) {
+    console.error('Error updating testimonial:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal mengubah testimoni di Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const cols = ['A', 'B', 'C', 'D', 'E'];
+    for (const col of cols) {
+      await updateCell('Testimoni', `${col}${rowNumber}`, '');
+    }
+    return NextResponse.json({ ok: true, message: 'Testimoni berhasil dihapus.' });
+  } catch (err) {
+    console.error('Error deleting testimonial:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menghapus testimoni di Google Sheets' },
       { status: 500 }
     );
   }
