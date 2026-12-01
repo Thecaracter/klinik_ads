@@ -70,7 +70,7 @@ export default function Footer() {
             href="#appointment"
             className="group shrink-0 inline-flex items-center gap-2 px-6 lg:px-7 py-3 bg-white text-[#060d12] font-bold rounded-full text-[0.8rem] lg:text-[0.85rem] hover:scale-[1.02] active:scale-[0.98] transition-transform shadow-[0_0_30px_rgba(255,255,255,0.06)]"
           >
-            Book Appointment
+            Booking Jadwal
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
@@ -116,7 +116,7 @@ export default function Footer() {
 
           {/* ── Quick Links ── */}
           <div className="col-span-1 lg:col-span-2 lg:col-start-6">
-            <FooterTitle>Explore</FooterTitle>
+            <FooterTitle>Jelajahi</FooterTitle>
             <ul className="space-y-2.5 lg:space-y-3">
               {footerQuickLinks.map((link) => (
                 <FooterLink key={link.href} href={link.href}>
@@ -128,7 +128,7 @@ export default function Footer() {
 
           {/* ── Services ── */}
           <div className="col-span-1 lg:col-span-2">
-            <FooterTitle>Services</FooterTitle>
+            <FooterTitle>Layanan</FooterTitle>
             <ul className="space-y-2.5 lg:space-y-3">
               {topServices.map((s) => (
                 <FooterLink key={s.id} href="/services">
@@ -140,7 +140,7 @@ export default function Footer() {
 
           {/* ── Contact ── */}
           <div className="col-span-2 lg:col-span-3">
-            <FooterTitle>Contact</FooterTitle>
+            <FooterTitle>Kontak</FooterTitle>
             <ul className="space-y-3 lg:space-y-3.5">
               <li>
                 <a href={`tel:${siteInfo.phoneRaw}`} className="inline-flex items-center gap-2.5 group">
@@ -198,10 +198,10 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-5 text-[0.75rem] lg:text-[0.8rem]">
             <Link href="/privacy" className="text-white/30 hover:text-white/60 transition-colors">
-              Privacy
+              Privasi
             </Link>
             <Link href="/terms" className="text-white/30 hover:text-white/60 transition-colors">
-              Terms
+              Syarat & Ketentuan
             </Link>
           </div>
         </div>

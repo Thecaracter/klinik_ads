@@ -160,7 +160,7 @@ export default function Testimonials() {
             href="#appointment"
             className="inline-flex items-center gap-2.5 bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-xl text-sm font-bold tracking-wide transition-all shadow-lg shadow-primary/20 hover:-translate-y-0.5 active:scale-95"
           >
-            Book Your Consultation
+            Booking Konsultasi
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </Link>
         </div>

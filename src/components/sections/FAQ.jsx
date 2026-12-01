@@ -86,17 +86,17 @@ export default function FAQ() {
         {/* Trust Note & CTA Section */}
         <div className="mt-10 sm:mt-12 p-5 sm:p-8 bg-slate-50/50 rounded-2xl sm:rounded-3xl border border-slate-100/80 text-center">
           <h3 className="text-lg sm:text-xl font-bold text-text-dark mb-2 tracking-tight">
-            Still have questions? Talk to our dentist
+            Masih ada pertanyaan? Bicara dengan dokter kami
           </h3>
           <p className="text-xs sm:text-sm text-text-light font-medium mb-6 sm:mb-8 max-w-[440px] mx-auto opacity-80">
-            Our friendly team is ready to help. Get a straight answer within minutes — no sales pitch.
+            Tim kami yang ramah siap membantu. Dapatkan jawaban yang jelas dalam beberapa menit, tanpa tekanan.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <a
               href="#appointment"
               className="w-full sm:w-auto bg-primary hover:bg-primary-dark text-white px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-lg shadow-primary/20 hover:-translate-y-0.5 active:scale-95"
             >
-              Book Your Consultation
+              Booking Konsultasi
             </a>
             <a
               href={siteInfo.whatsappUrl}
@@ -105,7 +105,7 @@ export default function FAQ() {
               className="w-full sm:w-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 shadow-sm active:scale-95"
             >
               <MessageCircle className="w-4 h-4 text-emerald-500" />
-              Chat on WhatsApp Now
+              Chat WhatsApp Sekarang
             </a>
           </div>
         </div>

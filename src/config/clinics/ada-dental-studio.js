@@ -42,8 +42,8 @@ export const clinicConfig = {
   //  SEO & URLs
   // ══════════════════════════════════════
   seo: {
-    metadataBase: 'https://ada-dental-studio.vercel.app',
-    siteUrl: 'https://adadental.id',
+    metadataBase: 'https://klinik-ads.vercel.app',
+    siteUrl: 'https://klinik-ads.vercel.app',
     defaultDescription:
       'Klinik gigi premium di Pluit Jakarta Utara. Scaling, tambal gigi, cabut gigi, PSA, whitening, behel. Rating 5.0 dari 395 ulasan pasien.',
   },
@@ -78,18 +78,18 @@ export const clinicConfig = {
   //  HERO SECTION
   // ══════════════════════════════════════
   hero: {
-    title: 'Perawatan Gigi Nyaman, Detail, dan Minim Rasa Sakit',
+    title: 'Perawatan Gigi Nyaman, Detail, dan Minim Rasa Sakit di Pluit',
     subtitle:
       'Percayakan gigi Anda ke dokter spesialis yang ramah, detail, dan berpengalaman di Pluit.',
-    ctaPrimary: { text: 'Booking Jadwal Online', href: '#appointment' },
+    ctaPrimary: { text: 'Booking Jadwal', href: '#appointment' },
     ctaSecondary: { text: 'Chat WhatsApp', href: 'https://wa.me/6285772282795' },
-    trustLine: 'Rating 5.0 ⭐ (395+ Ulasan) • Buka Setiap Hari 11:00–20:00 WIB',
+    trustLine: 'Rating 5.0 dari 395+ Ulasan • Buka Setiap Hari 11:00–20:00 WIB',
     rating: '5.0/5 Rating',
     stats: [
       { number: 395, suffix: '+', label: 'Ulasan Pasien' },
       { number: 5, suffix: '.0', label: 'Rating Google Maps' },
       { number: 11, suffix: '–20', label: 'Jam Operasional WIB' },
-      { number: 100, suffix: '%', label: 'Kepuasan Pasien' },
+      { number: 6, suffix: '', label: 'Layanan Perawatan' },
     ],
   },
 
