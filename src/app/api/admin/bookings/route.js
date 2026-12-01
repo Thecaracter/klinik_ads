@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readData, updateCell, appendRow } from '@/lib/googleSheets';
+import { readData, updateCell, appendRow, deleteRow } from '@/lib/googleSheets';
 import { DOCTORS, TIME_SLOTS } from '@/data/scheduleData';
 
 const SHEET_NAME = process.env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
@@ -177,9 +177,10 @@ export async function POST(request) {
  * (updateCell per kolom). Kolom yang diubah: C Nama, D WhatsApp, E Layanan,
  * F Tanggal, G Jam, H Dokter, I Catatan, K Status. Kolom A (No. Antrian),
  * B (Kode Booking) dan J (Dibuat) tidak diubah.
- * DELETE /api/admin/bookings → kosongkan baris rowNumber (soft delete:
- * baris tetap ada tapi kosong, jadi nomor baris lain tidak bergeser;
- * pembaca melewati baris kosong)
+ * DELETE /api/admin/bookings → hapus baris rowNumber (deleteRow sungguhan:
+ * baris benar-benar hilang dari Sheet; baris di bawahnya bergeser naik
+ * sehingga nomor baris berubah — dashboard selalu refetch setelah hapus,
+ * jadi nomor baris yang dipakai selalu yang terbaru)
  */
 
 function validRowNumber(value) {
@@ -236,9 +237,12 @@ export async function DELETE(request) {
     if (!rowNumber) {
       return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
     }
-    const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
-    for (const col of cols) {
-      await updateCell(SHEET_NAME, `${col}${rowNumber}`, '');
+    const result = await deleteRow(SHEET_NAME, rowNumber);
+    if (result?.status === 'error') {
+      return NextResponse.json(
+        { ok: false, error: result?.message || 'Gagal menghapus reservasi di Google Sheets' },
+        { status: 500 }
+      );
     }
     return NextResponse.json({ ok: true, message: 'Reservasi berhasil dihapus.' });
   } catch (err) {

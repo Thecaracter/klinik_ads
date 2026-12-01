@@ -9,7 +9,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { appendRow, updateCell } from '@/lib/googleSheets';
+import { appendRow, updateCell, deleteRow } from '@/lib/googleSheets';
 import { getFaqsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
@@ -81,9 +81,10 @@ export async function POST(request) {
 
 /**
  * PUT /api/admin/faqs → ubah baris rowNumber (updateCell per kolom)
- * DELETE /api/admin/faqs → kosongkan baris rowNumber (soft delete: baris tetap
- * ada tapi kosong, jadi nomor baris lain tidak bergeser; pembaca
- * melewati baris kosong)
+ * DELETE /api/admin/faqs → hapus baris rowNumber (deleteRow sungguhan:
+ * baris benar-benar hilang dari Sheet; baris di bawahnya bergeser naik
+ * sehingga nomor baris berubah — dashboard selalu refetch setelah hapus,
+ * jadi nomor baris yang dipakai selalu yang terbaru)
  */
 
 function validRowNumber(value) {
@@ -131,9 +132,12 @@ export async function DELETE(request) {
     if (!rowNumber) {
       return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
     }
-    const cols = ['A', 'B', 'C'];
-    for (const col of cols) {
-      await updateCell('FAQ', `${col}${rowNumber}`, '');
+    const result = await deleteRow('FAQ', rowNumber);
+    if (result?.status === 'error') {
+      return NextResponse.json(
+        { ok: false, error: result?.message || 'Gagal menghapus FAQ di Google Sheets' },
+        { status: 500 }
+      );
     }
     return NextResponse.json({ ok: true, message: 'FAQ berhasil dihapus.' });
   } catch (err) {

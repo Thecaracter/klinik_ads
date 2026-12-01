@@ -97,6 +97,20 @@ export async function updateCell(sheetName = 'Sheet1', range = 'B2', value = '')
 }
 
 /**
+ * 5. Menghapus Baris (deleteRow)
+ * @param {string} sheetName - Nama tab sheet (contoh: "Sheet1")
+ * @param {number} row - Nomor baris Sheet (1-based; baris 1 = header, tidak bisa dihapus)
+ * @returns {Object} { status: 'success', data: { deletedRow: row } } atau { status: 'error', message }
+ */
+export async function deleteRow(sheetName = 'Sheet1', row = 2) {
+  return sendRequest({
+    action: 'deleteRow',
+    sheetName,
+    row,
+  });
+}
+
+/**
  * 4. Upload Foto ke Google Drive (uploadDrivePhoto)
  * @param {Object} params - { base64, fileName, mimeType, row, range, kodeDokter }
  */
@@ -116,5 +130,6 @@ export default {
   appendRow,
   readData,
   updateCell,
+  deleteRow,
   uploadDrivePhoto,
 };
