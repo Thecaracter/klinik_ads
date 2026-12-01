@@ -1,0 +1,91 @@
+/**
+ * API Route: Kelola Blog — Admin
+ * ──────────────────────────────
+ * GET  /api/admin/blog → daftar artikel dari tab 'Blog'
+ * POST /api/admin/blog → tambah artikel baru (appendRow tab 'Blog')
+ *
+ * Sumber data HANYA Google Sheets — tanpa fallback lokal.
+ * Kolom tab 'Blog': [Slug, Judul, Deskripsi, Layanan, Tanggal, Waktu Baca]
+ * Catatan: endpoint ini mengelola DAFTAR artikel. Isi artikel lengkap
+ * masih dibaca website dari file artikel per-slug.
+ */
+
+import { NextResponse } from 'next/server';
+import { appendRow } from '@/lib/googleSheets';
+import { getBlogPostsFromSheets } from '@/lib/sheetsContent';
+
+export async function GET() {
+  try {
+    const posts = await getBlogPostsFromSheets();
+
+    if (!posts || posts.length === 0) {
+      return NextResponse.json({
+        ok: true,
+        source: 'google-sheets-empty',
+        count: 0,
+        data: [],
+        message: "Data blog belum tersedia. Silakan isi tab 'Blog' di Google Sheets.",
+      });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      source: 'google-sheets-live',
+      count: posts.length,
+      data: posts,
+    });
+  } catch (err) {
+    console.error('Error in GET /api/admin/blog:', err);
+    return NextResponse.json(
+      {
+        ok: false,
+        source: 'google-sheets-error',
+        count: 0,
+        data: [],
+        error: 'Gagal mengambil data blog dari Google Sheets.',
+      },
+      { status: 500 }
+    );
+  }
+}
+
+function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const title = String(body.title || '').trim();
+
+    if (!title) {
+      return NextResponse.json({ ok: false, error: 'Judul artikel wajib diisi.' }, { status: 400 });
+    }
+
+    const slug = String(body.slug || slugify(title)).trim();
+    const description = String(body.description || '').trim();
+    const service = String(body.service || 'General Checkup & Cleaning').trim();
+    const date = String(body.date || new Date().toISOString().split('T')[0]).trim();
+    const readTime = String(body.readTime || '8 min read').trim();
+
+    // Kolom tab 'Blog': [Slug, Judul, Deskripsi, Layanan, Tanggal, Waktu Baca]
+    await appendRow('Blog', [slug, title, description, service, date, readTime]);
+
+    return NextResponse.json({
+      ok: true,
+      message: 'Artikel berhasil ditambahkan ke Google Sheets.',
+      post: { slug, title, description, service, date, readTime },
+    });
+  } catch (err) {
+    console.error('Error adding blog post:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menambah artikel ke Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
