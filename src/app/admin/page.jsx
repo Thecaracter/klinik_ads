@@ -56,6 +56,9 @@ export default function AdminPortalPage() {
   // Active Main Tab: 'bookings' | 'doctors' | 'services' | 'testimonials' | 'faqs' | 'blog'
   const [activeTab, setActiveTab] = useState('bookings');
 
+  // Statistik di HP disembunyikan dulu (tombol tampilkan); di desktop selalu tampil.
+  const [showStats, setShowStats] = useState(false);
+
   // Data state: Bookings
   const [bookings, setBookings] = useState([]);
   const [isLoadingBookings, setIsLoadingBookings] = useState(false);
@@ -919,7 +922,17 @@ export default function AdminPortalPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
 
         {/* ── RINGKASAN KLINIK: reservasi + dokter + konten Sheets ── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
+        {/* Di HP statistik disembunyikan dulu; tampilkan lewat tombol di bawah ini. */}
+        <button
+          type="button"
+          onClick={() => setShowStats((v) => !v)}
+          aria-expanded={showStats}
+          className="lg:hidden w-full min-h-11 mb-4 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          {showStats ? 'Sembunyikan Statistik' : 'Tampilkan Statistik'}
+          <ChevronDown className={`w-4 h-4 transition-transform ${showStats ? 'rotate-180' : ''}`} />
+        </button>
+        <div className={showStats ? 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8' : 'hidden lg:grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8'}>
           <StatCard label="Total Reservasi" value={stats.total} icon={<Users className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-slate-900" />
           <StatCard label="Jadwal Hari Ini" value={stats.todayCount} icon={<Calendar className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-emerald-600" />
           <StatCard label="Pending Konfirmasi" value={stats.pendingCount} icon={<Clock3 className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-amber-500" />
