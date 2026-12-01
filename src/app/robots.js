@@ -1,3 +1,5 @@
+import config from '@/config';
+
 export default function robots() {
   return {
     rules: {
@@ -5,6 +7,6 @@ export default function robots() {
       allow: '/',
       disallow: ['/api/', '/admin/'],
     },
-    sitemap: 'https://dentalclinic.com/sitemap.xml',
+    sitemap: `${config.seo.siteUrl}/sitemap.xml`,
   };
 }

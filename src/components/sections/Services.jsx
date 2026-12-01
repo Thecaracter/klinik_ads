@@ -96,7 +96,7 @@ export default function Services({ isHomePage = false }) {
                   className="group flex items-center gap-2.5 text-primary font-bold text-[0.85rem] uppercase tracking-widest transition-all hover:text-primary-dark"
                 >
                   <span className="relative">
-                    View All Services
+                    Lihat Semua Layanan
                     <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary/30 transition-all duration-300 group-hover:w-full"></span>
                   </span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.5} />
