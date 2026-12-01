@@ -36,15 +36,18 @@ function rowsToObjects(allRows) {
   if (!Array.isArray(allRows) || allRows.length <= 1) return [];
   const headers = allRows[0].map((h) => String(h || '').trim());
   const objects = [];
-  for (const row of allRows.slice(1)) {
-    if (!Array.isArray(row)) continue;
-    if (!String(row[0] || '').trim() && !String(row[1] || '').trim()) continue;
-    const obj = {};
+  // Baris pertama = header, jadi baris data ke-i ada di baris Sheet i + 2.
+  // rowNumber dipertahankan apa adanya (termasuk baris kosong yang dilewati),
+  // supaya edit/hapus selalu menulis ke baris Sheet yang benar.
+  allRows.slice(1).forEach((row, i) => {
+    if (!Array.isArray(row)) return;
+    if (!String(row[0] || '').trim() && !String(row[1] || '').trim()) return;
+    const obj = { rowNumber: i + 2 };
     headers.forEach((header, idx) => {
       if (header) obj[header] = row[idx] ?? '';
     });
     objects.push(obj);
-  }
+  });
   return objects;
 }
 
@@ -57,6 +60,7 @@ export async function getServicesFromSheets() {
   return rowsToObjects(extractRows(res))
     .filter((row) => String(row['Nama Layanan'] || '').trim())
     .map((row) => ({
+      rowNumber: row.rowNumber,
       id: String(row['ID Layanan'] || '').trim(),
       title: String(row['Nama Layanan'] || '').trim(),
       slug: String(row['Slug'] || '').trim(),
@@ -76,6 +80,7 @@ export async function getTestimonialsFromSheets() {
   return rowsToObjects(extractRows(res))
     .filter((row) => String(row['Nama'] || '').trim())
     .map((row) => ({
+      rowNumber: row.rowNumber,
       name: String(row['Nama'] || '').trim(),
       role: String(row['Peran'] || '').trim(),
       timeAgo: String(row['Waktu'] || '').trim(),
@@ -93,6 +98,7 @@ export async function getFaqsFromSheets() {
   return rowsToObjects(extractRows(res))
     .filter((row) => String(row['Pertanyaan'] || '').trim())
     .map((row) => ({
+      rowNumber: row.rowNumber,
       question: String(row['Pertanyaan'] || '').trim(),
       answer: String(row['Jawaban'] || '').trim(),
       category: String(row['Kategori'] || '').trim(),
@@ -108,6 +114,7 @@ export async function getBlogPostsFromSheets() {
   return rowsToObjects(extractRows(res))
     .filter((row) => String(row['Slug'] || '').trim())
     .map((row) => ({
+      rowNumber: row.rowNumber,
       slug: String(row['Slug'] || '').trim(),
       title: String(row['Judul'] || '').trim(),
       description: String(row['Deskripsi'] || '').trim(),
@@ -123,3 +130,4 @@ export default {
   getFaqsFromSheets,
   getBlogPostsFromSheets,
 };
+

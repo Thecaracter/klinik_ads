@@ -171,3 +171,81 @@ export async function POST(request) {
     );
   }
 }
+
+/**
+ * PUT /api/admin/bookings → ubah data reservasi pada baris rowNumber
+ * (updateCell per kolom). Kolom yang diubah: C Nama, D WhatsApp, E Layanan,
+ * F Tanggal, G Jam, H Dokter, I Catatan, K Status. Kolom A (No. Antrian),
+ * B (Kode Booking) dan J (Dibuat) tidak diubah.
+ * DELETE /api/admin/bookings → kosongkan baris rowNumber (soft delete:
+ * baris tetap ada tapi kosong, jadi nomor baris lain tidak bergeser;
+ * pembaca melewati baris kosong)
+ */
+
+function validRowNumber(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const name = String(body.name || '').trim();
+    const whatsapp = String(body.whatsapp || '').trim();
+    const service = String(body.service || '').trim();
+    const date = String(body.date || '').trim();
+    const time = String(body.time || '').trim();
+    if (!name || !whatsapp || !service || !date || !time) {
+      return NextResponse.json(
+        { ok: false, error: 'Nama, WhatsApp, layanan, tanggal, dan jam wajib diisi.' },
+        { status: 400 }
+      );
+    }
+    const doctor = String(body.doctor || body.doctorName || '').trim();
+    const notes = String(body.notes || '').trim();
+    const status = String(body.status || 'Pending Konfirmasi').trim();
+
+    // Kolom Sheet1: A Antrian, B Kode, C Nama, D WA, E Layanan, F Tanggal,
+    // G Jam, H Dokter, I Catatan, J Dibuat, K Status
+    const writes = [
+      ['C', name], ['D', whatsapp], ['E', service], ['F', date],
+      ['G', time], ['H', doctor], ['I', notes], ['K', status],
+    ];
+    for (const [col, value] of writes) {
+      await updateCell(SHEET_NAME, `${col}${rowNumber}`, value);
+    }
+
+    return NextResponse.json({ ok: true, message: 'Reservasi berhasil diubah.' });
+  } catch (err) {
+    console.error('Error updating booking:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal mengubah reservasi di Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+    for (const col of cols) {
+      await updateCell(SHEET_NAME, `${col}${rowNumber}`, '');
+    }
+    return NextResponse.json({ ok: true, message: 'Reservasi berhasil dihapus.' });
+  } catch (err) {
+    console.error('Error deleting booking:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menghapus reservasi di Google Sheets' },
+      { status: 500 }
+    );
+  }
+}

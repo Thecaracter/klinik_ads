@@ -9,7 +9,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { appendRow } from '@/lib/googleSheets';
+import { appendRow, updateCell } from '@/lib/googleSheets';
 import { getServicesFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
@@ -93,6 +93,75 @@ export async function POST(request) {
     console.error('Error adding service:', err);
     return NextResponse.json(
       { ok: false, error: 'Gagal menambah layanan ke Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * PUT /api/admin/services → ubah baris rowNumber (updateCell per kolom)
+ * DELETE /api/admin/services → kosongkan baris rowNumber (soft delete: baris tetap
+ * ada tapi kosong, jadi nomor baris lain tidak bergeser; pembaca
+ * melewati baris kosong)
+ */
+
+function validRowNumber(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const title = String(body.title || '').trim();
+    if (!title) {
+      return NextResponse.json({ ok: false, error: 'Nama layanan wajib diisi.' }, { status: 400 });
+    }
+    const id = String(body.id || '').trim();
+    const slug = String(body.slug || slugify(title)).trim();
+    const description = String(body.description || '').trim();
+    const duration = String(body.duration || '').trim();
+    const status = String(body.status || 'Aktif').trim();
+
+    // Kolom tab 'Layanan': [ID Layanan, Nama Layanan, Slug, Deskripsi Singkat, Durasi, Status]
+    const writes = [
+      ['A', id], ['B', title], ['C', slug],
+      ['D', description], ['E', duration], ['F', status],
+    ];
+    for (const [col, value] of writes) {
+      await updateCell('Layanan', `${col}${rowNumber}`, value);
+    }
+
+    return NextResponse.json({ ok: true, message: 'Layanan berhasil diubah.' });
+  } catch (err) {
+    console.error('Error updating service:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal mengubah layanan di Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const cols = ['A', 'B', 'C', 'D', 'E', 'F'];
+    for (const col of cols) {
+      await updateCell('Layanan', `${col}${rowNumber}`, '');
+    }
+    return NextResponse.json({ ok: true, message: 'Layanan berhasil dihapus.' });
+  } catch (err) {
+    console.error('Error deleting service:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menghapus layanan di Google Sheets' },
       { status: 500 }
     );
   }

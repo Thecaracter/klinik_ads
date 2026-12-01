@@ -30,6 +30,8 @@ import {
   Stethoscope,
   FileText,
   HelpCircle,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import config from '@/config';
 import { DOCTORS as INITIAL_DOCTORS, TIME_SLOTS } from '@/data/scheduleData';
@@ -141,6 +143,22 @@ export default function AdminPortalPage() {
   const [newBlogDesc, setNewBlogDesc] = useState('');
   const [newBlogService, setNewBlogService] = useState('General Checkup & Cleaning');
   const [isSubmittingBlog, setIsSubmittingBlog] = useState(false);
+
+  // Mode edit: baris yang sedang diubah (null = mode tambah baru)
+  const [editingBooking, setEditingBooking] = useState(null);
+  const [editingDoctor, setEditingDoctor] = useState(null);
+  const [editingService, setEditingService] = useState(null);
+  const [editingTestimonial, setEditingTestimonial] = useState(null);
+  const [editingFaq, setEditingFaq] = useState(null);
+  const [editingBlog, setEditingBlog] = useState(null);
+  // Status reservasi saat edit booking (tambah baru selalu 'Dikonfirmasi')
+  const [walkInStatus, setWalkInStatus] = useState('Dikonfirmasi');
+  // Konfirmasi hapus: { kind, rowNumber, label } atau null
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  // Pesan error form (tampil di dalam modal saat simpan gagal)
+  const [formError, setFormError] = useState('');
 
   // Today & Tomorrow strings for filter
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
@@ -329,36 +347,55 @@ export default function AdminPortalPage() {
     }
   };
 
-  // Submit Walk-in Booking
+  // Submit Walk-in Booking (tambah baru) atau Ubah Reservasi (mode edit)
   const handleWalkInSubmit = async (e) => {
     e.preventDefault();
     if (!walkInName || !walkInPhone) return;
 
     setIsSubmittingWalkIn(true);
+    setFormError('');
     try {
+      const isEdit = !!editingBooking;
       const res = await fetch('/api/admin/bookings', {
-        method: 'POST',
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: walkInName,
-          whatsapp: walkInPhone,
-          service: walkInService,
-          date: walkInDate,
-          time: walkInTime,
-          doctorName: walkInDoctor,
-          notes: walkInNotes,
-        }),
+        body: JSON.stringify(
+          isEdit
+            ? {
+                rowNumber: editingBooking.rowNumber,
+                name: walkInName,
+                whatsapp: walkInPhone,
+                service: walkInService,
+                date: walkInDate,
+                time: walkInTime,
+                doctorName: walkInDoctor,
+                doctor: walkInDoctor,
+                notes: walkInNotes,
+                status: walkInStatus,
+              }
+            : {
+                name: walkInName,
+                whatsapp: walkInPhone,
+                service: walkInService,
+                date: walkInDate,
+                time: walkInTime,
+                doctorName: walkInDoctor,
+                notes: walkInNotes,
+              }
+        ),
       });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
         setShowWalkInModal(false);
-        setWalkInName('');
-        setWalkInPhone('');
-        setWalkInNotes('');
+        setEditingBooking(null);
+        resetWalkInForm();
         await fetchBookings();
+      } else {
+        setFormError(data?.error || 'Gagal menyimpan reservasi. Silakan coba lagi.');
       }
     } catch (err) {
       console.error('Walk-in error:', err);
+      setFormError('Tidak bisa menghubungi server. Silakan coba lagi.');
     } finally {
       setIsSubmittingWalkIn(false);
     }
@@ -379,19 +416,22 @@ export default function AdminPortalPage() {
     reader.readAsDataURL(file);
   };
 
-  // Submit New Doctor
+  // Submit Dokter Baru (tambah) atau Ubah Dokter (mode edit)
   const handleDoctorSubmit = async (e) => {
     e.preventDefault();
     if (!newDoctorName || !newDoctorRole) return;
 
     setIsSubmittingDoctor(true);
+    setFormError('');
     const directPhotoUrl = convertGDriveLink(newDoctorDriveUrl);
 
     try {
+      const isEdit = !!editingDoctor;
       const res = await fetch('/api/admin/doctors', {
-        method: 'POST',
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit ? { rowNumber: editingDoctor.rowNumber, id: editingDoctor.id } : {}),
           name: newDoctorName,
           role: newDoctorRole,
           experience: newDoctorExp,
@@ -405,38 +445,37 @@ export default function AdminPortalPage() {
           photoMimeType: newDoctorPhotoFile?.type,
         }),
       });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
         setShowDoctorModal(false);
-        setNewDoctorName('');
-        setNewDoctorRole('');
-        setNewDoctorExp('5+ Tahun Pengalaman');
-        setNewDoctorSpecialties('');
-        setNewDoctorBio('');
-        setNewDoctorDriveUrl('');
-        setNewDoctorPhotoFile(null);
-        setNewDoctorPhotoBase64('');
-        setNewDoctorPhotoPreview('');
+        setEditingDoctor(null);
+        resetDoctorForm();
         await fetchDoctors();
+      } else {
+        setFormError(data?.error || 'Gagal menyimpan dokter. Silakan coba lagi.');
       }
     } catch (err) {
       console.error('Add doctor error:', err);
+      setFormError('Tidak bisa menghubungi server. Silakan coba lagi.');
     } finally {
       setIsSubmittingDoctor(false);
     }
   };
 
-  // Submit Layanan Baru
+  // Submit Layanan Baru (tambah) atau Ubah Layanan (mode edit)
   const handleServiceSubmit = async (e) => {
     e.preventDefault();
     if (!newServiceTitle) return;
 
     setIsSubmittingService(true);
+    setFormError('');
     try {
+      const isEdit = !!editingService;
       const res = await fetch('/api/admin/services', {
-        method: 'POST',
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit ? { rowNumber: editingService.rowNumber, id: editingService.id } : {}),
           title: newServiceTitle,
           slug: newServiceSlug,
           description: newServiceDesc,
@@ -444,117 +483,342 @@ export default function AdminPortalPage() {
           status: newServiceStatus,
         }),
       });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
         setShowServiceModal(false);
-        setNewServiceTitle('');
-        setNewServiceSlug('');
-        setNewServiceDesc('');
-        setNewServiceDuration('45–60 Menit');
-        setNewServiceStatus('Aktif');
+        setEditingService(null);
+        resetServiceForm();
         await fetchServices();
+      } else {
+        setFormError(data?.error || 'Gagal menyimpan layanan. Silakan coba lagi.');
       }
     } catch (err) {
       console.error('Add service error:', err);
+      setFormError('Tidak bisa menghubungi server. Silakan coba lagi.');
     } finally {
       setIsSubmittingService(false);
     }
   };
 
-  // Submit Testimoni Baru
+  // Submit Testimoni Baru (tambah) atau Ubah Testimoni (mode edit)
   const handleTestimonialSubmit = async (e) => {
     e.preventDefault();
     if (!newTestiName || !newTestiText) return;
 
     setIsSubmittingTestimonial(true);
+    setFormError('');
     try {
+      const isEdit = !!editingTestimonial;
       const res = await fetch('/api/admin/testimonials', {
-        method: 'POST',
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit ? { rowNumber: editingTestimonial.rowNumber } : {}),
           name: newTestiName,
           role: newTestiRole,
           text: newTestiText,
           rating: newTestiRating,
         }),
       });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
         setShowTestimonialModal(false);
-        setNewTestiName('');
-        setNewTestiRole('Pasien tetap');
-        setNewTestiText('');
-        setNewTestiRating(5);
+        setEditingTestimonial(null);
+        resetTestimonialForm();
         await fetchTestimonials();
+      } else {
+        setFormError(data?.error || 'Gagal menyimpan testimoni. Silakan coba lagi.');
       }
     } catch (err) {
       console.error('Add testimonial error:', err);
+      setFormError('Tidak bisa menghubungi server. Silakan coba lagi.');
     } finally {
       setIsSubmittingTestimonial(false);
     }
   };
 
-  // Submit FAQ Baru
+  // Submit FAQ Baru (tambah) atau Ubah FAQ (mode edit)
   const handleFaqSubmit = async (e) => {
     e.preventDefault();
     if (!newFaqQuestion || !newFaqAnswer) return;
 
     setIsSubmittingFaq(true);
+    setFormError('');
     try {
+      const isEdit = !!editingFaq;
       const res = await fetch('/api/admin/faqs', {
-        method: 'POST',
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit ? { rowNumber: editingFaq.rowNumber } : {}),
           question: newFaqQuestion,
           answer: newFaqAnswer,
           category: newFaqCategory,
         }),
       });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
         setShowFaqModal(false);
-        setNewFaqQuestion('');
-        setNewFaqAnswer('');
-        setNewFaqCategory('Umum');
+        setEditingFaq(null);
+        resetFaqForm();
         await fetchFaqs();
+      } else {
+        setFormError(data?.error || 'Gagal menyimpan FAQ. Silakan coba lagi.');
       }
     } catch (err) {
       console.error('Add faq error:', err);
+      setFormError('Tidak bisa menghubungi server. Silakan coba lagi.');
     } finally {
       setIsSubmittingFaq(false);
     }
   };
 
-  // Submit Artikel Blog Baru
+  // Submit Artikel Blog Baru (tambah) atau Ubah Artikel (mode edit).
+  // Tanggal & waktu baca tidak ada di form — saat edit, nilai lama
+  // dikirim kembali apa adanya supaya tidak berubah.
   const handleBlogSubmit = async (e) => {
     e.preventDefault();
     if (!newBlogTitle) return;
 
     setIsSubmittingBlog(true);
+    setFormError('');
     try {
+      const isEdit = !!editingBlog;
       const res = await fetch('/api/admin/blog', {
-        method: 'POST',
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit
+            ? {
+                rowNumber: editingBlog.rowNumber,
+                date: editingBlog.date,
+                readTime: editingBlog.readTime,
+              }
+            : {}),
           title: newBlogTitle,
           slug: newBlogSlug,
           description: newBlogDesc,
           service: newBlogService,
         }),
       });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
         setShowBlogModal(false);
-        setNewBlogTitle('');
-        setNewBlogSlug('');
-        setNewBlogDesc('');
-        setNewBlogService('General Checkup & Cleaning');
+        setEditingBlog(null);
+        resetBlogForm();
         await fetchBlog();
+      } else {
+        setFormError(data?.error || 'Gagal menyimpan artikel. Silakan coba lagi.');
       }
     } catch (err) {
       console.error('Add blog error:', err);
+      setFormError('Tidak bisa menghubungi server. Silakan coba lagi.');
     } finally {
       setIsSubmittingBlog(false);
+    }
+  };
+
+  // ── Buka modal dalam mode tambah (reset form) atau mode edit (isi form) ──
+  const resetWalkInForm = () => {
+    setWalkInName('');
+    setWalkInPhone('');
+    setWalkInNotes('');
+    setWalkInService(config.services[0]?.title || 'Pemeriksaan Umum');
+    setWalkInDate(new Date().toISOString().split('T')[0]);
+    setWalkInTime(TIME_SLOTS[0]?.time || '11:00 – 12:00');
+    setWalkInDoctor('drg. Amanda Patricia, Sp.KG');
+    setWalkInStatus('Dikonfirmasi');
+  };
+  const openAddWalkIn = () => {
+    setEditingBooking(null);
+    resetWalkInForm();
+    setFormError('');
+    setShowWalkInModal(true);
+  };
+  const openEditBooking = (b) => {
+    setEditingBooking(b);
+    setWalkInName(b.name || '');
+    setWalkInPhone(b.whatsapp || '');
+    setWalkInService(b.service || config.services[0]?.title || 'Pemeriksaan Umum');
+    setWalkInDate(String(b.date || '').slice(0, 10));
+    setWalkInTime(b.time || TIME_SLOTS[0]?.time || '11:00 – 12:00');
+    setWalkInDoctor(b.doctor || 'drg. Amanda Patricia, Sp.KG');
+    setWalkInNotes(b.notes && b.notes !== '-' ? b.notes : '');
+    setWalkInStatus(b.status || 'Pending Konfirmasi');
+    setFormError('');
+    setShowWalkInModal(true);
+  };
+
+  const resetDoctorForm = () => {
+    setNewDoctorName('');
+    setNewDoctorRole('');
+    setNewDoctorExp('5+ Tahun Pengalaman');
+    setNewDoctorSchedule('Senin – Sabtu (11:00 – 20:00 WIB)');
+    setNewDoctorSpecialties('');
+    setNewDoctorBio('');
+    setNewDoctorStatus('Aktif');
+    setNewDoctorDriveUrl('');
+    setNewDoctorPhotoFile(null);
+    setNewDoctorPhotoBase64('');
+    setNewDoctorPhotoPreview('');
+  };
+  const openAddDoctor = () => {
+    setEditingDoctor(null);
+    resetDoctorForm();
+    setFormError('');
+    setShowDoctorModal(true);
+  };
+  const openEditDoctor = (doc) => {
+    setEditingDoctor(doc);
+    setNewDoctorName(doc.name || '');
+    setNewDoctorRole(doc.role || '');
+    setNewDoctorExp(doc.experience || '');
+    setNewDoctorSchedule(doc.schedule || '');
+    setNewDoctorSpecialties((doc.specialties || []).join(', '));
+    setNewDoctorBio(doc.bio || '');
+    setNewDoctorStatus(doc.status || 'Aktif');
+    setNewDoctorDriveUrl(doc.photo || '');
+    setNewDoctorPhotoFile(null);
+    setNewDoctorPhotoBase64('');
+    setNewDoctorPhotoPreview('');
+    setFormError('');
+    setShowDoctorModal(true);
+  };
+
+  const resetServiceForm = () => {
+    setNewServiceTitle('');
+    setNewServiceSlug('');
+    setNewServiceDesc('');
+    setNewServiceDuration('45–60 Menit');
+    setNewServiceStatus('Aktif');
+  };
+  const openAddService = () => {
+    setEditingService(null);
+    resetServiceForm();
+    setFormError('');
+    setShowServiceModal(true);
+  };
+  const openEditService = (sv) => {
+    setEditingService(sv);
+    setNewServiceTitle(sv.title || '');
+    setNewServiceSlug(sv.slug || '');
+    setNewServiceDesc(sv.shortDescription || sv.description || '');
+    setNewServiceDuration(sv.duration || '');
+    setNewServiceStatus(sv.status || 'Aktif');
+    setFormError('');
+    setShowServiceModal(true);
+  };
+
+  const resetTestimonialForm = () => {
+    setNewTestiName('');
+    setNewTestiRole('Pasien tetap');
+    setNewTestiText('');
+    setNewTestiRating(5);
+  };
+  const openAddTestimonial = () => {
+    setEditingTestimonial(null);
+    resetTestimonialForm();
+    setFormError('');
+    setShowTestimonialModal(true);
+  };
+  const openEditTestimonial = (t) => {
+    setEditingTestimonial(t);
+    setNewTestiName(t.name || '');
+    setNewTestiRole(t.role || '');
+    setNewTestiText(t.text || '');
+    setNewTestiRating(Number(t.rating) || 5);
+    setFormError('');
+    setShowTestimonialModal(true);
+  };
+
+  const resetFaqForm = () => {
+    setNewFaqQuestion('');
+    setNewFaqAnswer('');
+    setNewFaqCategory('Umum');
+  };
+  const openAddFaq = () => {
+    setEditingFaq(null);
+    resetFaqForm();
+    setFormError('');
+    setShowFaqModal(true);
+  };
+  const openEditFaq = (f) => {
+    setEditingFaq(f);
+    setNewFaqQuestion(f.question || '');
+    setNewFaqAnswer(f.answer || '');
+    setNewFaqCategory(f.category || 'Umum');
+    setFormError('');
+    setShowFaqModal(true);
+  };
+
+  const resetBlogForm = () => {
+    setNewBlogTitle('');
+    setNewBlogSlug('');
+    setNewBlogDesc('');
+    setNewBlogService('General Checkup & Cleaning');
+  };
+  const openAddBlog = () => {
+    setEditingBlog(null);
+    resetBlogForm();
+    setFormError('');
+    setShowBlogModal(true);
+  };
+  const openEditBlog = (p) => {
+    setEditingBlog(p);
+    setNewBlogTitle(p.title || '');
+    setNewBlogSlug(p.slug || '');
+    setNewBlogDesc(p.description || '');
+    setNewBlogService(p.service || 'General Checkup & Cleaning');
+    setFormError('');
+    setShowBlogModal(true);
+  };
+
+  // Tombol ikon Edit / Hapus 44px (dipakai di tabel desktop)
+  const editIconBtnClass = 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40';
+  const deleteIconBtnClass = 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40';
+  // Tombol teks Edit / Hapus 44px (dipakai di kartu HP)
+  const editTextBtnClass = 'min-h-11 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40';
+  const deleteTextBtnClass = 'min-h-11 px-4 py-2.5 rounded-lg border border-rose-200 bg-white text-rose-600 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-rose-50 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40';
+
+  // Konfirmasi hapus (soft delete: baris dikosongkan di Sheet)
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    const endpoints = {
+      booking: '/api/admin/bookings',
+      doctor: '/api/admin/doctors',
+      service: '/api/admin/services',
+      testimonial: '/api/admin/testimonials',
+      faq: '/api/admin/faqs',
+      blog: '/api/admin/blog',
+    };
+    const refreshers = {
+      booking: fetchBookings,
+      doctor: fetchDoctors,
+      service: fetchServices,
+      testimonial: fetchTestimonials,
+      faq: fetchFaqs,
+      blog: fetchBlog,
+    };
+    setIsDeleting(true);
+    setDeleteError('');
+    try {
+      const res = await fetch(endpoints[deleteTarget.kind], {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rowNumber: deleteTarget.rowNumber }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setDeleteTarget(null);
+        await refreshers[deleteTarget.kind]();
+      } else {
+        setDeleteError(data?.error || 'Gagal menghapus data. Silakan coba lagi.');
+      }
+    } catch (err) {
+      console.error('Delete error:', err);
+      setDeleteError('Tidak bisa menghubungi server. Silakan coba lagi.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -641,7 +905,7 @@ export default function AdminPortalPage() {
       'inline-flex items-center gap-1.5 px-3 sm:px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer active:scale-98';
     if (activeTab === 'bookings') {
       return (
-        <button onClick={() => setShowWalkInModal(true)} className={btnClass}>
+        <button onClick={openAddWalkIn} className={btnClass}>
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Tambah Pasien Walk-in</span>
           <span className="sm:hidden">Pasien</span>
@@ -650,7 +914,7 @@ export default function AdminPortalPage() {
     }
     if (activeTab === 'doctors') {
       return (
-        <button onClick={() => setShowDoctorModal(true)} className={btnClass}>
+        <button onClick={openAddDoctor} className={btnClass}>
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Tambah Dokter</span>
           <span className="sm:hidden">Dokter</span>
@@ -659,7 +923,7 @@ export default function AdminPortalPage() {
     }
     if (activeTab === 'services') {
       return (
-        <button onClick={() => setShowServiceModal(true)} className={btnClass}>
+        <button onClick={openAddService} className={btnClass}>
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Tambah Layanan</span>
           <span className="sm:hidden">Layanan</span>
@@ -668,7 +932,7 @@ export default function AdminPortalPage() {
     }
     if (activeTab === 'testimonials') {
       return (
-        <button onClick={() => setShowTestimonialModal(true)} className={btnClass}>
+        <button onClick={openAddTestimonial} className={btnClass}>
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Tambah Testimoni</span>
           <span className="sm:hidden">Testimoni</span>
@@ -677,7 +941,7 @@ export default function AdminPortalPage() {
     }
     if (activeTab === 'faqs') {
       return (
-        <button onClick={() => setShowFaqModal(true)} className={btnClass}>
+        <button onClick={openAddFaq} className={btnClass}>
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Tambah FAQ</span>
           <span className="sm:hidden">FAQ</span>
@@ -685,7 +949,7 @@ export default function AdminPortalPage() {
       );
     }
     return (
-      <button onClick={() => setShowBlogModal(true)} className={btnClass}>
+      <button onClick={openAddBlog} className={btnClass}>
         <Plus className="w-4 h-4" />
         <span className="hidden sm:inline">Tambah Artikel</span>
         <span className="sm:hidden">Artikel</span>
@@ -1164,6 +1428,24 @@ export default function AdminPortalPage() {
                                     Batal
                                   </button>
                                 )}
+                                <button
+                                  type="button"
+                                  onClick={() => openEditBooking(b)}
+                                  title="Ubah reservasi"
+                                  aria-label={`Ubah reservasi ${b.name}`}
+                                  className={editIconBtnClass}
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteTarget({ kind: 'booking', rowNumber: b.rowNumber, label: `reservasi ${b.name} (${b.queueNumber})` })}
+                                  title="Hapus reservasi"
+                                  aria-label={`Hapus reservasi ${b.name}`}
+                                  className={deleteIconBtnClass}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -1254,6 +1536,22 @@ export default function AdminPortalPage() {
                               Batal
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => openEditBooking(b)}
+                            className={editTextBtnClass}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget({ kind: 'booking', rowNumber: b.rowNumber, label: `reservasi ${b.name} (${b.queueNumber})` })}
+                            className={deleteTextBtnClass}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Hapus
+                          </button>
                         </div>
                       </article>
                     );
@@ -1281,7 +1579,7 @@ export default function AdminPortalPage() {
               </div>
 
               <button
-                onClick={() => setShowDoctorModal(true)}
+                onClick={openAddDoctor}
                 className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -1358,6 +1656,24 @@ export default function AdminPortalPage() {
                         {doc.totalReservations || 0} Pasien
                       </span>
                     </div>
+                    <div className="flex gap-2 mt-3">
+                      <button
+                        type="button"
+                        onClick={() => openEditDoctor(doc)}
+                        className={`${editTextBtnClass} flex-1 justify-center`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ kind: 'doctor', rowNumber: doc.rowNumber, label: `dokter ${doc.name}` })}
+                        className={`${deleteTextBtnClass} flex-1 justify-center`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Hapus
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1380,7 +1696,7 @@ export default function AdminPortalPage() {
                 </p>
               </div>
               <button
-                onClick={() => setShowServiceModal(true)}
+                onClick={openAddService}
                 className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -1414,6 +1730,7 @@ export default function AdminPortalPage() {
                         <th className="py-3.5 px-4">Deskripsi</th>
                         <th className="py-3.5 px-4">Durasi</th>
                         <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-4 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -1428,6 +1745,28 @@ export default function AdminPortalPage() {
                             <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                               {sv.status || 'Aktif'}
                             </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openEditService(sv)}
+                                title="Ubah layanan"
+                                aria-label={`Ubah layanan ${sv.title}`}
+                                className={editIconBtnClass}
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget({ kind: 'service', rowNumber: sv.rowNumber, label: `layanan ${sv.title}` })}
+                                title="Hapus layanan"
+                                aria-label={`Hapus layanan ${sv.title}`}
+                                className={deleteIconBtnClass}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1451,6 +1790,24 @@ export default function AdminPortalPage() {
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
                         <span className="font-mono">{sv.slug}</span>
                         {sv.duration && <span>{sv.duration}</span>}
+                      </div>
+                      <div className="flex gap-2 mt-3">
+                        <button
+                          type="button"
+                          onClick={() => openEditService(sv)}
+                          className={`${editTextBtnClass} flex-1 justify-center`}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ kind: 'service', rowNumber: sv.rowNumber, label: `layanan ${sv.title}` })}
+                          className={`${deleteTextBtnClass} flex-1 justify-center`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Hapus
+                        </button>
                       </div>
                     </article>
                   ))}
@@ -1476,7 +1833,7 @@ export default function AdminPortalPage() {
                 </p>
               </div>
               <button
-                onClick={() => setShowTestimonialModal(true)}
+                onClick={openAddTestimonial}
                 className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -1521,6 +1878,24 @@ export default function AdminPortalPage() {
                         <p className="text-[11px] text-slate-500">{t.role}</p>
                       </div>
                     </div>
+                    <div className="flex gap-2 mt-4">
+                      <button
+                        type="button"
+                        onClick={() => openEditTestimonial(t)}
+                        className={`${editTextBtnClass} flex-1 justify-center`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ kind: 'testimonial', rowNumber: t.rowNumber, label: `testimoni dari ${t.name}` })}
+                        className={`${deleteTextBtnClass} flex-1 justify-center`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Hapus
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1543,7 +1918,7 @@ export default function AdminPortalPage() {
                 </p>
               </div>
               <button
-                onClick={() => setShowFaqModal(true)}
+                onClick={openAddFaq}
                 className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -1574,6 +1949,7 @@ export default function AdminPortalPage() {
                         <th className="py-3.5 px-4">Pertanyaan</th>
                         <th className="py-3.5 px-4">Jawaban</th>
                         <th className="py-3.5 px-4">Kategori</th>
+                        <th className="py-3.5 px-4 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -1585,6 +1961,28 @@ export default function AdminPortalPage() {
                             <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 whitespace-nowrap">
                               {f.category || 'Umum'}
                             </span>
+                          </td>
+                          <td className="py-3.5 px-4 align-top text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openEditFaq(f)}
+                                title="Ubah FAQ"
+                                aria-label={`Ubah FAQ ${f.question}`}
+                                className={editIconBtnClass}
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget({ kind: 'faq', rowNumber: f.rowNumber, label: `FAQ "${f.question}"` })}
+                                title="Hapus FAQ"
+                                aria-label={`Hapus FAQ ${f.question}`}
+                                className={deleteIconBtnClass}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1602,6 +2000,24 @@ export default function AdminPortalPage() {
                         </span>
                       </div>
                       <p className="text-sm text-slate-600 mt-2 leading-relaxed">{f.answer}</p>
+                      <div className="flex gap-2 mt-3">
+                        <button
+                          type="button"
+                          onClick={() => openEditFaq(f)}
+                          className={`${editTextBtnClass} flex-1 justify-center`}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ kind: 'faq', rowNumber: f.rowNumber, label: `FAQ "${f.question}"` })}
+                          className={`${deleteTextBtnClass} flex-1 justify-center`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Hapus
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -1627,7 +2043,7 @@ export default function AdminPortalPage() {
                 </p>
               </div>
               <button
-                onClick={() => setShowBlogModal(true)}
+                onClick={openAddBlog}
                 className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -1660,6 +2076,7 @@ export default function AdminPortalPage() {
                         <th className="py-3.5 px-4">Layanan</th>
                         <th className="py-3.5 px-4">Tanggal</th>
                         <th className="py-3.5 px-4">Waktu Baca</th>
+                        <th className="py-3.5 px-4 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -1670,6 +2087,28 @@ export default function AdminPortalPage() {
                           <td className="py-3.5 px-4 text-slate-600">{p.service}</td>
                           <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{p.date}</td>
                           <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{p.readTime}</td>
+                          <td className="py-3.5 px-4 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openEditBlog(p)}
+                                title="Ubah artikel"
+                                aria-label={`Ubah artikel ${p.title}`}
+                                className={editIconBtnClass}
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget({ kind: 'blog', rowNumber: p.rowNumber, label: `artikel "${p.title}"` })}
+                                title="Hapus artikel"
+                                aria-label={`Hapus artikel ${p.title}`}
+                                className={deleteIconBtnClass}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1685,6 +2124,24 @@ export default function AdminPortalPage() {
                         <span>{p.service}</span>
                         <span>{p.date}</span>
                         <span>{p.readTime}</span>
+                      </div>
+                      <div className="flex gap-2 mt-3">
+                        <button
+                          type="button"
+                          onClick={() => openEditBlog(p)}
+                          className={`${editTextBtnClass} flex-1 justify-center`}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ kind: 'blog', rowNumber: p.rowNumber, label: `artikel "${p.title}"` })}
+                          className={`${deleteTextBtnClass} flex-1 justify-center`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Hapus
+                        </button>
                       </div>
                     </article>
                   ))}
@@ -1706,7 +2163,7 @@ export default function AdminPortalPage() {
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
-                  Input Pasien Walk-in / Telepon
+                  {editingBooking ? 'Ubah Reservasi Pasien' : 'Input Pasien Walk-in / Telepon'}
                 </h3>
                 <p className="text-xs text-slate-500">
                   Data otomatis masuk ke Tab <strong>Sheet1</strong> Google Sheets
@@ -1795,8 +2252,29 @@ export default function AdminPortalPage() {
                       {d.name} ({d.role || d.title})
                     </option>
                   ))}
+                  {doctorsList.every((d) => d.name !== walkInDoctor) && walkInDoctor && (
+                    <option value={walkInDoctor}>{walkInDoctor}</option>
+                  )}
                 </select>
               </div>
+
+              {editingBooking && (
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Status Reservasi
+                  </label>
+                  <select
+                    value={walkInStatus}
+                    onChange={(e) => setWalkInStatus(e.target.value)}
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm bg-white"
+                  >
+                    <option value="Pending Konfirmasi">Pending Konfirmasi</option>
+                    <option value="Dikonfirmasi">Dikonfirmasi</option>
+                    <option value="Selesai">Selesai</option>
+                    <option value="Batal">Batal</option>
+                  </select>
+                </div>
+              )}
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
@@ -1812,6 +2290,9 @@ export default function AdminPortalPage() {
                       {s.title}
                     </option>
                   ))}
+                  {config.services.every((s) => s.title !== walkInService) && walkInService && (
+                    <option value={walkInService}>{walkInService}</option>
+                  )}
                 </select>
               </div>
 
@@ -1828,6 +2309,12 @@ export default function AdminPortalPage() {
                 />
               </div>
 
+              {formError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5">
+                  {formError}
+                </p>
+              )}
+
               <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
@@ -1841,7 +2328,7 @@ export default function AdminPortalPage() {
                   disabled={isSubmittingWalkIn}
                   className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
-                  {isSubmittingWalkIn ? 'Menyimpan...' : 'Simpan ke Google Sheets'}
+                  {isSubmittingWalkIn ? 'Menyimpan...' : editingBooking ? 'Simpan Perubahan' : 'Simpan ke Google Sheets'}
                 </button>
               </div>
             </form>
@@ -1858,7 +2345,7 @@ export default function AdminPortalPage() {
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
-                  Tambah Dokter Baru
+                  {editingDoctor ? 'Ubah Dokter' : 'Tambah Dokter Baru'}
                 </h3>
                 <p className="text-xs text-slate-500">
                   Data otomatis masuk ke Tab <strong>Dokter</strong> di Google Sheets
@@ -2053,6 +2540,12 @@ export default function AdminPortalPage() {
                 </div>
               </div>
 
+              {formError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5">
+                  {formError}
+                </p>
+              )}
+
               <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
@@ -2066,7 +2559,7 @@ export default function AdminPortalPage() {
                   disabled={isSubmittingDoctor}
                   className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
-                  {isSubmittingDoctor ? 'Menyimpan...' : 'Simpan Dokter ke Google Sheets'}
+                  {isSubmittingDoctor ? 'Menyimpan...' : editingDoctor ? 'Simpan Perubahan' : 'Simpan Dokter ke Google Sheets'}
                 </button>
               </div>
             </form>
@@ -2082,7 +2575,7 @@ export default function AdminPortalPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Tambah Layanan Baru</h3>
+                <h3 className="text-lg font-bold text-slate-900">{editingService ? 'Ubah Layanan' : 'Tambah Layanan Baru'}</h3>
                 <p className="text-xs text-slate-500">
                   Data otomatis masuk ke Tab <strong>Layanan</strong> di Google Sheets
                 </p>
@@ -2164,6 +2657,12 @@ export default function AdminPortalPage() {
                 </select>
               </div>
 
+              {formError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5">
+                  {formError}
+                </p>
+              )}
+
               <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
@@ -2177,7 +2676,7 @@ export default function AdminPortalPage() {
                   disabled={isSubmittingService}
                   className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
-                  {isSubmittingService ? 'Menyimpan...' : 'Simpan Layanan ke Google Sheets'}
+                  {isSubmittingService ? 'Menyimpan...' : editingService ? 'Simpan Perubahan' : 'Simpan Layanan ke Google Sheets'}
                 </button>
               </div>
             </form>
@@ -2193,7 +2692,7 @@ export default function AdminPortalPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Tambah Testimoni Baru</h3>
+                <h3 className="text-lg font-bold text-slate-900">{editingTestimonial ? 'Ubah Testimoni' : 'Tambah Testimoni Baru'}</h3>
                 <p className="text-xs text-slate-500">
                   Data otomatis masuk ke Tab <strong>Testimoni</strong> di Google Sheets
                 </p>
@@ -2266,6 +2765,12 @@ export default function AdminPortalPage() {
                 </select>
               </div>
 
+              {formError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5">
+                  {formError}
+                </p>
+              )}
+
               <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
@@ -2279,7 +2784,7 @@ export default function AdminPortalPage() {
                   disabled={isSubmittingTestimonial}
                   className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
-                  {isSubmittingTestimonial ? 'Menyimpan...' : 'Simpan Testimoni ke Google Sheets'}
+                  {isSubmittingTestimonial ? 'Menyimpan...' : editingTestimonial ? 'Simpan Perubahan' : 'Simpan Testimoni ke Google Sheets'}
                 </button>
               </div>
             </form>
@@ -2295,7 +2800,7 @@ export default function AdminPortalPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Tambah FAQ Baru</h3>
+                <h3 className="text-lg font-bold text-slate-900">{editingFaq ? 'Ubah FAQ' : 'Tambah FAQ Baru'}</h3>
                 <p className="text-xs text-slate-500">
                   Data otomatis masuk ke Tab <strong>FAQ</strong> di Google Sheets
                 </p>
@@ -2350,6 +2855,12 @@ export default function AdminPortalPage() {
                 />
               </div>
 
+              {formError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5">
+                  {formError}
+                </p>
+              )}
+
               <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
@@ -2363,7 +2874,7 @@ export default function AdminPortalPage() {
                   disabled={isSubmittingFaq}
                   className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
-                  {isSubmittingFaq ? 'Menyimpan...' : 'Simpan FAQ ke Google Sheets'}
+                  {isSubmittingFaq ? 'Menyimpan...' : editingFaq ? 'Simpan Perubahan' : 'Simpan FAQ ke Google Sheets'}
                 </button>
               </div>
             </form>
@@ -2379,7 +2890,7 @@ export default function AdminPortalPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Tambah Artikel Blog</h3>
+                <h3 className="text-lg font-bold text-slate-900">{editingBlog ? 'Ubah Artikel Blog' : 'Tambah Artikel Blog'}</h3>
                 <p className="text-xs text-slate-500">
                   Data otomatis masuk ke Tab <strong>Blog</strong> di Google Sheets. Tanggal diisi otomatis
                   hari ini; isi artikel lengkap tetap ditulis di file artikel per-slug website.
@@ -2448,6 +2959,12 @@ export default function AdminPortalPage() {
                 />
               </div>
 
+              {formError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5">
+                  {formError}
+                </p>
+              )}
+
               <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
@@ -2461,7 +2978,7 @@ export default function AdminPortalPage() {
                   disabled={isSubmittingBlog}
                   className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
-                  {isSubmittingBlog ? 'Menyimpan...' : 'Simpan Artikel ke Google Sheets'}
+                  {isSubmittingBlog ? 'Menyimpan...' : editingBlog ? 'Simpan Perubahan' : 'Simpan Artikel ke Google Sheets'}
                 </button>
               </div>
             </form>
@@ -2469,7 +2986,48 @@ export default function AdminPortalPage() {
         </div>
       )}
 
+
+      {/* ═══════════════════════════════════════════
+          MODAL KONFIRMASI HAPUS (semua tab)
+          ═══════════════════════════════════════════ */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+              <Trash2 className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900">
+              Hapus {deleteTarget.label}?
+            </h3>
+            <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+              Data yang dihapus tidak bisa dikembalikan. Baris di Google Sheets akan dikosongkan
+              (barisnya tetap ada supaya nomor baris lain tidak bergeser).
+            </p>
+            {deleteError && (
+              <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5 mt-4">
+                {deleteError}
+              </p>
+            )}
+            <div className="pt-4 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+              <button
+                type="button"
+                onClick={() => { setDeleteTarget(null); setDeleteError(''); }}
+                className="px-4 py-2.5 min-h-11 w-full sm:w-auto rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={isDeleting}
+                className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-all flex items-center gap-1.5 disabled:opacity-60"
+              >
+                {isDeleting ? 'Menghapus...' : 'Hapus'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

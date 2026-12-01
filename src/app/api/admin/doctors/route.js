@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readData, appendRow, uploadDrivePhoto } from '@/lib/googleSheets';
+import { readData, appendRow, updateCell, uploadDrivePhoto } from '@/lib/googleSheets';
 import { getDoctorsFromSheets, parseActiveDays } from '@/lib/doctorsSheet';
 
 
@@ -179,6 +179,138 @@ export async function POST(request) {
     console.error('Error adding doctor:', err);
     return NextResponse.json(
       { ok: false, error: 'Gagal menambah dokter ke Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * PUT /api/admin/doctors → ubah dokter pada baris rowNumber (updateCell per kolom)
+ * DELETE /api/admin/doctors → kosongkan baris rowNumber (soft delete: baris tetap
+ * ada tapi kosong, jadi nomor baris lain tidak bergeser; pembaca melewati
+ * baris kosong)
+ *
+ * Skema 9 kolom: [Kode, Nama, Spesialisasi, Pengalaman, Jadwal, Keahlian, Foto, Bio, Status]
+ * Skema 7 kolom: [ID, Nama, Spesialisasi, Jadwal, Status, Foto, Total Reservasi]
+ * (kolom G skema 7 kolom berisi formula COUNTIF — tidak disentuh saat edit,
+ *  ikut dikosongkan saat hapus bersama barisnya.)
+ */
+
+function validRowNumber(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+async function detectSchema9Col() {
+  let is9Col = true;
+  try {
+    const headerRes = await readData('Dokter', 'A1:I1');
+    const headerRow = headerRes?.data?.values?.[0] || headerRes?.values?.[0];
+    if (Array.isArray(headerRow)) {
+      if (!headerRow.some((h) => String(h).toLowerCase().includes('keahlian'))) {
+        is9Col = false;
+      }
+    }
+  } catch (e) {
+    // Default ke 9 kolom jika error
+  }
+  return is9Col;
+}
+
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const name = String(body.name || '').trim();
+    if (!name) {
+      return NextResponse.json({ ok: false, error: 'Nama dokter wajib diisi.' }, { status: 400 });
+    }
+
+    const doctorId = String(body.id || '').trim();
+    const doctorRole = String(body.role || 'Dokter Gigi Spesialis').trim();
+    const doctorExp = String(body.experience || '').trim();
+    const doctorSchedule = String(body.schedule || '').trim();
+    const doctorSpec = String(
+      Array.isArray(body.specialties) ? body.specialties.join(', ') : body.specialties || doctorRole
+    ).trim();
+    const doctorBio = String(body.bio || '').trim();
+    const doctorStatus = String(body.status || 'Aktif').trim();
+
+    let directPhotoUrl = String(body.photo || '').trim();
+
+    // Foto baru dari upload file (opsional) — sama seperti POST.
+    if (body.photoBase64) {
+      try {
+        const driveRes = await uploadDrivePhoto({
+          base64: body.photoBase64,
+          fileName: body.photoFileName || `foto_dokter_${Date.now()}.jpg`,
+          mimeType: body.photoMimeType || 'image/jpeg',
+          kodeDokter: doctorId,
+        });
+        if (driveRes?.status === 'success' && driveRes?.data?.imageUrl) {
+          directPhotoUrl = driveRes.data.imageUrl;
+        }
+      } catch (uploadErr) {
+        console.error('Error uploading photo (PUT):', uploadErr);
+      }
+    }
+
+    let photoCell = '';
+    if (directPhotoUrl) {
+      photoCell = directPhotoUrl.startsWith('http') ? `=IMAGE("${directPhotoUrl}")` : directPhotoUrl;
+    }
+
+    const is9Col = await detectSchema9Col();
+
+    // Tulis kolom demi kolom via updateCell (kolom G skema 7 kolom = formula, jangan disentuh).
+    const writes = is9Col
+      ? [
+          ['A', doctorId], ['B', name], ['C', doctorRole], ['D', doctorExp],
+          ['E', doctorSchedule], ['F', doctorSpec], ['G', photoCell], ['H', doctorBio], ['I', doctorStatus],
+        ]
+      : [
+          ['A', doctorId], ['B', name], ['C', doctorRole],
+          ['D', doctorSchedule], ['E', doctorStatus], ['F', photoCell],
+        ];
+
+    for (const [col, value] of writes) {
+      await updateCell('Dokter', `${col}${rowNumber}`, value);
+    }
+
+    return NextResponse.json({ ok: true, message: 'Dokter berhasil diubah.' });
+  } catch (err) {
+    console.error('Error updating doctor:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal mengubah dokter di Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+
+    const is9Col = await detectSchema9Col();
+    const cols = is9Col
+      ? ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']
+      : ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    for (const col of cols) {
+      await updateCell('Dokter', `${col}${rowNumber}`, '');
+    }
+
+    return NextResponse.json({ ok: true, message: 'Dokter berhasil dihapus.' });
+  } catch (err) {
+    console.error('Error deleting doctor:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menghapus dokter di Google Sheets' },
       { status: 500 }
     );
   }

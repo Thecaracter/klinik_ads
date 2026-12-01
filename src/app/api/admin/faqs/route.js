@@ -9,7 +9,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { appendRow } from '@/lib/googleSheets';
+import { appendRow, updateCell } from '@/lib/googleSheets';
 import { getFaqsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
@@ -74,6 +74,72 @@ export async function POST(request) {
     console.error('Error adding faq:', err);
     return NextResponse.json(
       { ok: false, error: 'Gagal menambah FAQ ke Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * PUT /api/admin/faqs → ubah baris rowNumber (updateCell per kolom)
+ * DELETE /api/admin/faqs → kosongkan baris rowNumber (soft delete: baris tetap
+ * ada tapi kosong, jadi nomor baris lain tidak bergeser; pembaca
+ * melewati baris kosong)
+ */
+
+function validRowNumber(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const question = String(body.question || '').trim();
+    const answer = String(body.answer || '').trim();
+    if (!question || !answer) {
+      return NextResponse.json(
+        { ok: false, error: 'Pertanyaan dan jawaban wajib diisi.' },
+        { status: 400 }
+      );
+    }
+    const category = String(body.category || 'Umum').trim();
+
+    // Kolom tab 'FAQ': [Pertanyaan, Jawaban, Kategori]
+    const writes = [['A', question], ['B', answer], ['C', category]];
+    for (const [col, value] of writes) {
+      await updateCell('FAQ', `${col}${rowNumber}`, value);
+    }
+
+    return NextResponse.json({ ok: true, message: 'FAQ berhasil diubah.' });
+  } catch (err) {
+    console.error('Error updating faq:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal mengubah FAQ di Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const cols = ['A', 'B', 'C'];
+    for (const col of cols) {
+      await updateCell('FAQ', `${col}${rowNumber}`, '');
+    }
+    return NextResponse.json({ ok: true, message: 'FAQ berhasil dihapus.' });
+  } catch (err) {
+    console.error('Error deleting faq:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menghapus FAQ di Google Sheets' },
       { status: 500 }
     );
   }
