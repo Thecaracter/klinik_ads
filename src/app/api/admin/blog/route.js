@@ -11,7 +11,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { appendRow } from '@/lib/googleSheets';
+import { appendRow, updateCell } from '@/lib/googleSheets';
 import { getBlogPostsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
@@ -85,6 +85,75 @@ export async function POST(request) {
     console.error('Error adding blog post:', err);
     return NextResponse.json(
       { ok: false, error: 'Gagal menambah artikel ke Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * PUT /api/admin/blog → ubah baris rowNumber (updateCell per kolom)
+ * DELETE /api/admin/blog → kosongkan baris rowNumber (soft delete: baris tetap
+ * ada tapi kosong, jadi nomor baris lain tidak bergeser; pembaca
+ * melewati baris kosong)
+ */
+
+function validRowNumber(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const title = String(body.title || '').trim();
+    if (!title) {
+      return NextResponse.json({ ok: false, error: 'Judul artikel wajib diisi.' }, { status: 400 });
+    }
+    const slug = String(body.slug || slugify(title)).trim();
+    const description = String(body.description || '').trim();
+    const service = String(body.service || 'General Checkup & Cleaning').trim();
+    const date = String(body.date || new Date().toISOString().split('T')[0]).trim();
+    const readTime = String(body.readTime || '8 min read').trim();
+
+    // Kolom tab 'Blog': [Slug, Judul, Deskripsi, Layanan, Tanggal, Waktu Baca]
+    const writes = [
+      ['A', slug], ['B', title], ['C', description],
+      ['D', service], ['E', date], ['F', readTime],
+    ];
+    for (const [col, value] of writes) {
+      await updateCell('Blog', `${col}${rowNumber}`, value);
+    }
+
+    return NextResponse.json({ ok: true, message: 'Artikel berhasil diubah.' });
+  } catch (err) {
+    console.error('Error updating blog post:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal mengubah artikel di Google Sheets' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const rowNumber = validRowNumber(body.rowNumber);
+    if (!rowNumber) {
+      return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
+    }
+    const cols = ['A', 'B', 'C', 'D', 'E', 'F'];
+    for (const col of cols) {
+      await updateCell('Blog', `${col}${rowNumber}`, '');
+    }
+    return NextResponse.json({ ok: true, message: 'Artikel berhasil dihapus.' });
+  } catch (err) {
+    console.error('Error deleting blog post:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menghapus artikel di Google Sheets' },
       { status: 500 }
     );
   }
