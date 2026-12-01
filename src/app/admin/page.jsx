@@ -811,14 +811,14 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('bookings')}
-            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+            className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'bookings'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Antrian & Reservasi Pasien (Sheet1)</span>
+            <span className="sm:hidden">Antrian</span><span className="hidden sm:inline">Antrian &amp; Reservasi Pasien (Sheet1)</span>
             <span className="bg-slate-100 text-slate-600 text-[11px] px-2 py-0.5 rounded-full font-bold">
               {bookings.length}
             </span>
@@ -827,14 +827,14 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('doctors')}
-            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+            className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'doctors'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <Stethoscope className="w-4 h-4" />
-            <span>Tim Dokter & Foto GDrive (Dokter)</span>
+            <span className="sm:hidden">Dokter</span><span className="hidden sm:inline">Tim Dokter &amp; Foto GDrive (Dokter)</span>
             <span className="bg-teal-50 text-teal-700 text-[11px] px-2 py-0.5 rounded-full font-bold">
               {doctorsList.length}
             </span>
@@ -843,7 +843,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('services')}
-            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+            className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'services'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -859,7 +859,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('testimonials')}
-            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+            className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'testimonials'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -875,7 +875,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('faqs')}
-            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+            className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'faqs'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -891,7 +891,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('blog')}
-            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+            className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'blog'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
