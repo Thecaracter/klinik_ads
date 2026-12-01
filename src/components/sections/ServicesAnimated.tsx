@@ -1,11 +1,37 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import config from '@/config';
 import ScrollReveal from '@/components/ScrollReveal';
+
+/**
+ * Gambar layanan (aset statis di public/images/services).
+ * Tab 'Layanan' di Google Sheets tidak punya kolom gambar,
+ * jadi gambar dipetakan dari slug layanan.
+ */
+const SERVICE_IMAGES: Record<string, string> = {
+  'scaling-pembersihan': '/images/services/scaling.png',
+  'tambal-gigi': '/images/services/tambal-gigi.png',
+  'cabut-gigi': '/images/services/cabut-gigi.png',
+  'perawatan-saluran-akar': '/images/services/psa.png',
+  'whitening-bleaching': '/images/services/whitening.png',
+  'behel-ortodonti': '/images/services/behel.png',
+};
+
+const FALLBACK_IMAGE = '/images/services/scaling.png';
+
+type SheetService = {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  description: string;
+  duration: string;
+  status: string;
+};
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -41,9 +67,47 @@ const cardVariants = {
 };
 
 export default function Services({ isHomePage = false }) {
+  const [servicesList, setServicesList] = useState<SheetService[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Sumber data layanan HANYA Google Sheets via /api/services.
+    fetch('/api/services')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.ok && Array.isArray(data.data)) {
+          setServicesList(data.data.filter((s: SheetService) => s.status === 'Aktif'));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
+
   const displayedServices = isHomePage
-    ? config.services.slice(0, 6)
-    : config.services;
+    ? servicesList.slice(0, 6)
+    : servicesList;
+
+  if (isLoading) {
+    return (
+      <section id="services" className="relative w-full bg-white py-12 sm:py-16 md:py-24 lg:py-32 overflow-hidden">
+        <div className="relative z-10 w-full px-4 sm:px-6 md:px-8 lg:px-12 max-w-7xl mx-auto text-center">
+          <p className="text-slate-500 text-sm">Memuat data layanan...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!displayedServices.length) {
+    return (
+      <section id="services" className="relative w-full bg-white py-12 sm:py-16 md:py-24 lg:py-32 overflow-hidden">
+        <div className="relative z-10 w-full px-4 sm:px-6 md:px-8 lg:px-12 max-w-7xl mx-auto text-center">
+          <p className="text-slate-600 text-sm">
+            Data layanan belum tersedia. Silakan isi tab &apos;Layanan&apos; di Google Sheets.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -124,8 +188,8 @@ export default function Services({ isHomePage = false }) {
                       className="w-full h-full"
                     >
                       <Image
-                        src={service.image}
-                        alt={service.altText || service.title}
+                        src={SERVICE_IMAGES[service.slug] || FALLBACK_IMAGE}
+                        alt={service.title}
                         fill
                         className="object-cover"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -136,17 +200,6 @@ export default function Services({ isHomePage = false }) {
                     {/* Overlay Gradient */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                    {/* Badge */}
-                    {service.isHighlighted && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.2 }}
-                        className="absolute top-3 right-3 bg-primary text-white px-3 py-1 rounded-full text-xs font-bold"
-                      >
-                        Popular
-                      </motion.div>
-                    )}
                   </div>
 
                   {/* Content */}
@@ -181,20 +234,20 @@ export default function Services({ isHomePage = false }) {
                       {service.shortDescription}
                     </motion.p>
 
-                    {/* Benefits */}
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      transition={{ delay: 0.25 }}
-                      className="mb-6 space-y-2"
-                    >
-                      {(service.benefits || []).slice(0, 2).map((benefit, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
+                    {/* Duration (dari Google Sheets) */}
+                    {service.duration && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: 1 }}
+                        transition={{ delay: 0.25 }}
+                        className="mb-6"
+                      >
+                        <div className="flex items-start gap-2 text-xs text-slate-700">
                           <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0" />
-                          <span>{benefit}</span>
+                          <span>Durasi: {service.duration}</span>
                         </div>
-                      ))}
-                    </motion.div>
+                      </motion.div>
+                    )}
 
                     {/* CTA */}
                     <motion.div
@@ -214,3 +267,4 @@ export default function Services({ isHomePage = false }) {
     </section>
   );
 }
+

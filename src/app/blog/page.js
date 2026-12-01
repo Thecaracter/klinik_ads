@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { blogPosts } from '@/data/blogData';
+import BlogList from '@/components/sections/BlogList';
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
 export const metadata = {
@@ -38,35 +37,9 @@ export default function BlogPage() {
         <ParallaxRing className="absolute top-20 -left-20 w-[300px] h-[300px]" ringStyle="bg-donut-ring" speed={0.15} />
         <ParallaxRing className="absolute bottom-20 -right-20 w-[400px] h-[400px]" ringStyle="bg-donut-ring-lg" speed={0.2} />
         
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
-          {blogPosts.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/blog/${post.slug}`}
-              className="group bg-white rounded-2xl overflow-hidden border border-[rgba(160,210,235,0.2)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col"
-            >
-              {/* Accent bar */}
-              <div className="h-1 w-full bg-primary" />
-
-              <div className="p-6 flex flex-col flex-1">
-                <span className="text-[11px] font-semibold tracking-wide uppercase text-[var(--color-accent)] mb-2">
-                  {post.service}
-                </span>
-                <h2 className="text-[1.05rem] font-bold text-[var(--color-text-dark)] leading-snug mb-3 group-hover:text-[var(--color-accent)] transition-colors duration-200">
-                  {post.title}
-                </h2>
-                <p className="text-[0.85rem] text-[var(--color-text-light)] leading-relaxed mb-4 flex-1">
-                  {post.description}
-                </p>
-                <div className="flex items-center justify-between text-[0.78rem] text-[var(--color-text-light)]">
-                  <span>{new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                  <span>{post.readTime}</span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <BlogList />
       </section>
     </>
   );
 }
+
