@@ -1,22 +1,33 @@
 /**
  * Google Sheets Web App API Client
  * ────────────────────────────────
- * Endpoint: https://script.google.com/macros/s/AKfycbxULGWChqP1LJIIF-a-kWFEixxFnx91k-OqE84HjyxC1B9XmLbbAi2YaLolEpu2J-VdFQ/exec
- * ApiKey: ag_8kP2mX9qL4vR7nW1zT5cY3bH6jD0fN
+ * Endpoint dan API key DIBACA dari environment server:
+ *   GOOGLE_APPS_SCRIPT_URL
+ *   GOOGLE_APPS_SCRIPT_API_KEY
+ *
+ * Tidak ada nilai hardcoded di file ini. Atur kedua variabel di
+ * .env.local (lokal) dan di Vercel Project Settings -> Environment
+ * Variables (produksi), lalu redeploy. Kalau belum diatur, setiap
+ * pemanggilan gagal dengan pesan yang jelas, bukan diam-diam.
  */
 
-const WEB_APP_URL =
-  process.env.GOOGLE_APPS_SCRIPT_URL ||
-  'https://script.google.com/macros/s/AKfycbwyCnn3VJ9Auh86h337haYGbZocENBiMO0KXGrUR4sFPZoLAjGdEPi095jvV5-dbdmvVg/exec';
-
-const API_KEY =
-  process.env.GOOGLE_APPS_SCRIPT_API_KEY ||
-  'ag_8kP2mX9qL4vR7nW1zT5cY3bH6jD0fN';
+function getConfig() {
+  const url = process.env.GOOGLE_APPS_SCRIPT_URL;
+  const apiKey = process.env.GOOGLE_APPS_SCRIPT_API_KEY;
+  if (!url || !apiKey) {
+    throw new Error(
+      'Google Apps Script belum dikonfigurasi di server. Atur GOOGLE_APPS_SCRIPT_URL dan GOOGLE_APPS_SCRIPT_API_KEY di environment variables.'
+    );
+  }
+  return { url, apiKey };
+}
 
 /**
  * Kirim request ke Google Apps Script Web App
  */
 async function sendRequest(payload) {
+  const { url: WEB_APP_URL, apiKey: API_KEY } = getConfig();
+
   const fullPayload = {
     apiKey: API_KEY,
     ...payload,
