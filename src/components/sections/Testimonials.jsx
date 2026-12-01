@@ -1,10 +1,58 @@
-import Image from 'next/image';
+'use client';
+
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { testimonials } from '@/data/siteData';
 import ScrollReveal from '@/components/ScrollReveal';
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
+/** Inisial dari nama — tab 'Testimoni' di Sheet tidak punya kolom avatar. */
+const getInitials = (name) =>
+  String(name || '')
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || '?';
+
 export default function Testimonials() {
+  const [testimonials, setTestimonials] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Sumber data testimoni HANYA Google Sheets via /api/testimonials.
+    fetch('/api/testimonials')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.ok && Array.isArray(data.data)) {
+          setTestimonials(data.data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  if (isLoading) {
+    return (
+      <section id="testimonials" className="py-16 lg:py-24 bg-bg-light relative overflow-hidden">
+        <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28 text-center">
+          <p className="text-slate-500 text-sm">Memuat data testimoni...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!testimonials.length) {
+    return (
+      <section id="testimonials" className="py-16 lg:py-24 bg-bg-light relative overflow-hidden">
+        <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28 text-center">
+          <p className="text-slate-600 text-sm">
+            Data testimoni belum tersedia. Silakan isi tab &apos;Testimoni&apos; di Google Sheets.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="testimonials" className="py-16 lg:py-24 bg-bg-light relative overflow-hidden">
@@ -62,22 +110,9 @@ export default function Testimonials() {
               {/* Header: Avatar, Name, Role, Google Logo */}
               <div className="flex justify-between items-start mb-4">
                 <div className="flex gap-3 items-center">
-                  {t.avatar ? (
-                    <div className="w-10 h-10 relative shrink-0">
-                      <Image 
-                        src={`https://randomuser.me/api/portraits/${t.avatar}`} 
-                        alt={t.name} 
-                        fill
-                        className="rounded-full object-cover border border-slate-100" 
-                        sizes="40px"
-                        quality={75}
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-10 h-10 rounded-full bg-[#1A73E8] flex items-center justify-center text-white font-medium text-lg shrink-0">
-                      {t.initials}
-                    </div>
-                  )}
+                  <div className="w-10 h-10 rounded-full bg-[#1A73E8] flex items-center justify-center text-white font-medium text-lg shrink-0">
+                    {getInitials(t.name)}
+                  </div>
                   <div>
                     <div className="font-semibold text-[0.95rem] text-[#202124] leading-tight">
                       {t.name}
@@ -134,3 +169,4 @@ export default function Testimonials() {
   </section>
   );
 }
+

@@ -1,17 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, MessageCircle } from "lucide-react";
-import { siteInfo, faqData } from "@/data/siteData";
+import { siteInfo } from "@/data/siteData";
 import config from "@/config";
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
+  const [faqData, setFaqData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Sumber daftar FAQ HANYA Google Sheets via /api/faqs.
+    // (Judul/subjudul section tetap dari config — tidak ada di Sheet.)
+    fetch('/api/faqs')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.ok && Array.isArray(data.data)) {
+          setFaqData(data.data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const toggleFAQ = (index) => {
     setOpenIndex(openIndex === index ? null : index);
   };
+
+  if (isLoading) {
+    return (
+      <section id="faq" className="py-10 lg:py-16 bg-white relative overflow-hidden">
+        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center">
+          <p className="text-slate-500 text-sm">Memuat pertanyaan...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!faqData.length) {
+    return (
+      <section id="faq" className="py-10 lg:py-16 bg-white relative overflow-hidden">
+        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center">
+          <p className="text-slate-600 text-sm">
+            Data FAQ belum tersedia. Silakan isi tab &apos;FAQ&apos; di Google Sheets.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="faq" className="py-10 lg:py-16 bg-white relative overflow-hidden">
@@ -116,3 +154,4 @@ function FAQItem({ item, isOpen, onClick }) {
     </div>
   );
 }
+

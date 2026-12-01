@@ -1,4 +1,6 @@
-import { services } from '@/data/siteData';
+'use client';
+
+import { useState, useEffect } from 'react';
 import ScrollReveal from '@/components/ScrollReveal';
 import { ArrowRight, Star } from 'lucide-react';
 import Link from 'next/link';
@@ -6,12 +8,67 @@ import Image from 'next/image';
 
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
+/**
+ * Gambar layanan (aset statis di public/images/services).
+ * Tab 'Layanan' di Google Sheets tidak punya kolom gambar,
+ * jadi gambar dipetakan dari slug layanan.
+ */
+const SERVICE_IMAGES = {
+  'scaling-pembersihan': '/images/services/scaling.png',
+  'tambal-gigi': '/images/services/tambal-gigi.png',
+  'cabut-gigi': '/images/services/cabut-gigi.png',
+  'perawatan-saluran-akar': '/images/services/psa.png',
+  'whitening-bleaching': '/images/services/whitening.png',
+  'behel-ortodonti': '/images/services/behel.png',
+};
+
+const FALLBACK_IMAGE = '/images/services/scaling.png';
+
 const truncateText = (text, maxLength = 24) => {
+  if (!text) return '';
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength).trim() + "...";
 };
 
 export default function Services({ isHomePage = false }) {
+  const [servicesList, setServicesList] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Sumber data layanan HANYA Google Sheets via /api/services.
+    fetch('/api/services')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.ok && Array.isArray(data.data)) {
+          setServicesList(data.data.filter((s) => s.status === 'Aktif'));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  if (isLoading) {
+    return (
+      <section id="services" className="pt-8 pb-16 lg:pt-6 lg:pb-24 bg-white relative overflow-hidden">
+        <div className="w-full px-6 md:px-12 lg:px-20 xl:px-28 relative z-10 text-center">
+          <p className="text-slate-500 text-sm">Memuat data layanan...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!servicesList.length) {
+    return (
+      <section id="services" className="pt-8 pb-16 lg:pt-6 lg:pb-24 bg-white relative overflow-hidden">
+        <div className="w-full px-6 md:px-12 lg:px-20 xl:px-28 relative z-10 text-center">
+          <p className="text-slate-600 text-sm">
+            Data layanan belum tersedia. Silakan isi tab &apos;Layanan&apos; di Google Sheets.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="services" className="pt-8 pb-16 lg:pt-6 lg:pb-24 bg-white relative overflow-hidden">
 
@@ -50,9 +107,8 @@ export default function Services({ isHomePage = false }) {
         </ScrollReveal>
 
         <div className={`grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8 lg:gap-10 mt-12 pb-10`}>
-          {[...services]
+          {[...servicesList]
             .filter(s => !isHomePage || (s.id !== 'pediatric' && s.id !== 'root-canal'))
-            .sort((a, b) => (b.isHighlighted ? 1 : 0) - (a.isHighlighted ? 1 : 0))
             .slice(0, isHomePage ? 6 : undefined)
             .map((service, idx) => (
               <ScrollReveal
@@ -66,8 +122,8 @@ export default function Services({ isHomePage = false }) {
                     {/* Image Area (Dominant Hero) */}
                     <div className="relative w-full aspect-video overflow-hidden bg-slate-50 z-0">
                       <Image
-                        src={service.image}
-                        alt={service.altText || service.title}
+                        src={SERVICE_IMAGES[service.slug] || FALLBACK_IMAGE}
+                        alt={service.title}
                         fill
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         sizes="(max-width: 768px) 50vw, (max-width: 1200px) 50vw, 33vw"
@@ -104,15 +160,15 @@ export default function Services({ isHomePage = false }) {
                         {service.title}
                       </h3>
 
-                      {/* Benefit Stack (Outcome-Driven) */}
-                      <ul className="space-y-1.5 sm:space-y-3 mb-4 sm:mb-8">
-                        {(service.benefits || []).slice(0, 3).map((benefit, bIdx) => (
-                          <li key={bIdx} className="flex items-start gap-1.5 sm:gap-2.5 text-[10px] sm:text-sm text-slate-600 leading-snug">
-                            <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-primary/40 mt-1.5 shrink-0" />
-                            {benefit}
-                          </li>
-                        ))}
-                      </ul>
+                      {/* Description + Duration (dari Google Sheets) */}
+                      <p className="text-[10px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed mb-4 sm:mb-8">
+                        {service.shortDescription}
+                      </p>
+                      {service.duration && (
+                        <p className="text-[11px] text-slate-500 mb-5 font-medium">
+                          Durasi: {service.duration}
+                        </p>
+                      )}
 
                       <div className="mt-auto">
                         {/* Micro Trust Line */}
