@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readData, appendRow, updateCell, uploadDrivePhoto } from '@/lib/googleSheets';
+import { readData, appendRow, updateCell, deleteRow, uploadDrivePhoto } from '@/lib/googleSheets';
 import { getDoctorsFromSheets, parseActiveDays } from '@/lib/doctorsSheet';
 
 
@@ -186,14 +186,16 @@ export async function POST(request) {
 
 /**
  * PUT /api/admin/doctors → ubah dokter pada baris rowNumber (updateCell per kolom)
- * DELETE /api/admin/doctors → kosongkan baris rowNumber (soft delete: baris tetap
- * ada tapi kosong, jadi nomor baris lain tidak bergeser; pembaca melewati
- * baris kosong)
+ * DELETE /api/admin/doctors → hapus baris rowNumber (deleteRow sungguhan:
+ * baris benar-benar hilang dari Sheet; baris di bawahnya bergeser naik
+ * sehingga nomor baris berubah — dashboard selalu refetch setelah hapus,
+ * jadi nomor baris yang dipakai selalu yang terbaru)
  *
  * Skema 9 kolom: [Kode, Nama, Spesialisasi, Pengalaman, Jadwal, Keahlian, Foto, Bio, Status]
  * Skema 7 kolom: [ID, Nama, Spesialisasi, Jadwal, Status, Foto, Total Reservasi]
- * (kolom G skema 7 kolom berisi formula COUNTIF — tidak disentuh saat edit,
- *  ikut dikosongkan saat hapus bersama barisnya.)
+ * (kolom G skema 7 kolom berisi formula COUNTIF — tidak disentuh saat edit.
+ *  Saat hapus, baris ikut terhapus; referensi B<baris> pada formula COUNTIF
+ *  baris-baris lain menyesuaikan otomatis oleh Sheets.)
  */
 
 function validRowNumber(value) {
@@ -298,12 +300,12 @@ export async function DELETE(request) {
       return NextResponse.json({ ok: false, error: 'rowNumber tidak valid.' }, { status: 400 });
     }
 
-    const is9Col = await detectSchema9Col();
-    const cols = is9Col
-      ? ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']
-      : ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-    for (const col of cols) {
-      await updateCell('Dokter', `${col}${rowNumber}`, '');
+    const result = await deleteRow('Dokter', rowNumber);
+    if (result?.status === 'error') {
+      return NextResponse.json(
+        { ok: false, error: result?.message || 'Gagal menghapus dokter di Google Sheets' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ ok: true, message: 'Dokter berhasil dihapus.' });
