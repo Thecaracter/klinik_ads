@@ -610,18 +610,27 @@ export default function AdminPortalPage() {
 
   // Kartu statistik kecil untuk baris ringkasan klinik
   const StatCard = ({ label, value, icon, tint }) => (
-    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+    <div className="bg-white p-3 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between gap-2">
       <div>
         <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
           {label}
         </p>
         <h3 className={`text-xl sm:text-3xl font-black ${tint}`}>{value}</h3>
       </div>
-      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
+      <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
         {icon}
       </div>
     </div>
   );
+
+  // Ganti tab + gulir otomatis ke isi tab, supaya di HP tidak terasa
+  // tab tidak berubah (kartu statistik setinggi ~1000px menutupi konten).
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      document.getElementById('tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   // Tombol "+ Tambah" di header sesuai tab aktif
   const renderAddButton = () => {
@@ -810,7 +819,7 @@ export default function AdminPortalPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 border-t border-slate-100 overflow-x-auto whitespace-nowrap">
           <button
             type="button"
-            onClick={() => setActiveTab('bookings')}
+            onClick={() => handleTabChange('bookings')}
             className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'bookings'
                 ? 'border-primary text-primary'
@@ -826,7 +835,7 @@ export default function AdminPortalPage() {
 
           <button
             type="button"
-            onClick={() => setActiveTab('doctors')}
+            onClick={() => handleTabChange('doctors')}
             className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'doctors'
                 ? 'border-primary text-primary'
@@ -842,7 +851,7 @@ export default function AdminPortalPage() {
 
           <button
             type="button"
-            onClick={() => setActiveTab('services')}
+            onClick={() => handleTabChange('services')}
             className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'services'
                 ? 'border-primary text-primary'
@@ -858,7 +867,7 @@ export default function AdminPortalPage() {
 
           <button
             type="button"
-            onClick={() => setActiveTab('testimonials')}
+            onClick={() => handleTabChange('testimonials')}
             className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'testimonials'
                 ? 'border-primary text-primary'
@@ -874,7 +883,7 @@ export default function AdminPortalPage() {
 
           <button
             type="button"
-            onClick={() => setActiveTab('faqs')}
+            onClick={() => handleTabChange('faqs')}
             className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'faqs'
                 ? 'border-primary text-primary'
@@ -890,7 +899,7 @@ export default function AdminPortalPage() {
 
           <button
             type="button"
-            onClick={() => setActiveTab('blog')}
+            onClick={() => handleTabChange('blog')}
             className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'blog'
                 ? 'border-primary text-primary'
@@ -910,7 +919,7 @@ export default function AdminPortalPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
 
         {/* ── RINGKASAN KLINIK: reservasi + dokter + konten Sheets ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
           <StatCard label="Total Reservasi" value={stats.total} icon={<Users className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-slate-900" />
           <StatCard label="Jadwal Hari Ini" value={stats.todayCount} icon={<Calendar className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-emerald-600" />
           <StatCard label="Pending Konfirmasi" value={stats.pendingCount} icon={<Clock3 className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-amber-500" />
@@ -921,6 +930,9 @@ export default function AdminPortalPage() {
           <StatCard label="FAQ" value={stats.faqsCount} icon={<HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-blue-600" />
           <StatCard label="Artikel Blog" value={stats.blogCount} icon={<FileText className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-slate-700" />
         </div>
+
+        {/* Jangkar untuk auto-scroll saat ganti tab */}
+        <div id="tab-content" className="scroll-mt-28" />
 
         {/* ═══════════════════════════════════════════
             TAB 1: ANTRIAN & RESERVASI PASIEN
