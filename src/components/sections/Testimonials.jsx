@@ -87,7 +87,7 @@ export default function Testimonials() {
                 href="https://www.google.com/maps/search/?api=1&query=ADS+-+ADA+Dental+Studio+Jakarta+Utara"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-dark transition-colors px-3 py-1.5 sm:py-2 rounded-full hover:bg-primary/5"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-dark transition-colors px-3 py-2.5 min-h-11 rounded-full hover:bg-primary/5"
               >
                 <span>Buka Google Maps</span>
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
