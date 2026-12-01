@@ -114,7 +114,8 @@ export default function ResponsiveHeader() {
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(!isOpen)}
-            className="lg:hidden p-2 rounded-lg hover:bg-slate-100 transition-colors z-50"
+            aria-label={isOpen ? 'Tutup menu' : 'Buka menu'}
+            className="lg:hidden min-h-11 min-w-11 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors z-50 focus-visible:outline-2 focus-visible:outline-primary"
           >
             {isOpen ? (
               <X className="w-6 h-6 text-slate-900" />
@@ -144,7 +145,7 @@ export default function ResponsiveHeader() {
                   <Link
                     href={link.href}
                     onClick={() => setIsOpen(false)}
-                    className="block px-4 py-2.5 rounded-lg text-slate-700 font-medium hover:bg-slate-100 transition-colors duration-200"
+                    className="block px-4 py-3 min-h-11 rounded-lg text-slate-700 font-medium hover:bg-slate-100 transition-colors duration-200"
                   >
                     {link.label}
                   </Link>

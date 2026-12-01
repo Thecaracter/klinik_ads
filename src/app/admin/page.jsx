@@ -603,7 +603,7 @@ export default function AdminPortalPage() {
   // Tombol "+ Tambah" di header sesuai tab aktif
   const renderAddButton = () => {
     const btnClass =
-      'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer active:scale-98';
+      'inline-flex items-center gap-1.5 px-3 sm:px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer active:scale-98';
     if (activeTab === 'bookings') {
       return (
         <button onClick={() => setShowWalkInModal(true)} className={btnClass}>
@@ -945,7 +945,7 @@ export default function AdminPortalPage() {
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="px-3 py-3 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="all">Semua Status</option>
                     <option value="pending">Pending</option>
@@ -980,7 +980,8 @@ export default function AdminPortalPage() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <>
+                <div className="overflow-x-auto hidden md:block">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -1116,6 +1117,94 @@ export default function AdminPortalPage() {
                     </tbody>
                   </table>
                 </div>
+
+                {/* Kartu bertumpuk untuk layar kecil (di bawah md, ganti tabel) */}
+                <div className="md:hidden space-y-3">
+                  {filteredBookings.map((b) => {
+                    const isPending = b.status.toLowerCase().includes('pending');
+                    const isConfirmed = b.status.toLowerCase().includes('konfirmasi');
+                    const isCompleted = b.status.toLowerCase().includes('selesai');
+                    const isCancelled = b.status.toLowerCase().includes('batal') || b.status.toLowerCase().includes('cancel');
+                    return (
+                      <article key={b.rowNumber} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <span className="font-mono font-black text-sm text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg">
+                              {b.queueNumber}
+                            </span>
+                            <div className="text-[10px] text-slate-400 font-mono mt-1">{b.bookingCode}</div>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${
+                              isPending
+                                ? 'bg-amber-100 text-amber-800'
+                                : isConfirmed
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : isCompleted
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-slate-200 text-slate-600'
+                            }`}
+                          >
+                            {b.status}
+                          </span>
+                        </div>
+                        <div className="font-bold text-slate-900 mt-3 leading-tight">{b.name}</div>
+                        <div className="flex items-center gap-1.5 mt-1 text-slate-500 text-xs">
+                          <span className="font-mono">{b.whatsapp}</span>
+                          <a
+                            href={getWhatsAppReminderUrl(b)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 min-h-7 rounded-md"
+                          >
+                            <MessageSquare className="w-3 h-3" />
+                            <span>Chat WA</span>
+                          </a>
+                        </div>
+                        <div className="text-xs text-slate-600 mt-2">
+                          <span className="font-semibold text-slate-900">{b.date}</span>
+                          {' • '}
+                          <span className="text-primary font-bold">{b.time} WIB</span>
+                        </div>
+                        <div className="text-xs text-slate-800 font-semibold mt-1">{b.doctor}</div>
+                        <div className="text-xs text-teal-700 font-medium">{b.service}</div>
+                        {b.notes && b.notes !== '-' && (
+                          <p className="text-[11px] text-slate-400 mt-1 italic">&quot;{b.notes}&quot;</p>
+                        )}
+                        <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
+                          {isPending && (
+                            <button
+                              onClick={() => handleStatusChange(b.rowNumber, 'Dikonfirmasi')}
+                              disabled={isUpdatingStatus}
+                              className="min-h-11 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                            >
+                              Konfirmasi
+                            </button>
+                          )}
+                          {!isCompleted && !isCancelled && (
+                            <button
+                              onClick={() => handleStatusChange(b.rowNumber, 'Selesai')}
+                              disabled={isUpdatingStatus}
+                              className="min-h-11 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-xs font-bold"
+                            >
+                              Selesai
+                            </button>
+                          )}
+                          {!isCancelled && (
+                            <button
+                              onClick={() => handleStatusChange(b.rowNumber, 'Batal')}
+                              disabled={isUpdatingStatus}
+                              className="min-h-11 px-4 py-2.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold"
+                            >
+                              Batal
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                </>
               )}
             </div>
           </>
@@ -1138,7 +1227,7 @@ export default function AdminPortalPage() {
 
               <button
                 onClick={() => setShowDoctorModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Dokter Baru</span>
@@ -1237,7 +1326,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowServiceModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Layanan</span>
@@ -1310,7 +1399,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowTestimonialModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Testimoni</span>
@@ -1377,7 +1466,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowFaqModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah FAQ</span>
@@ -1445,7 +1534,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowBlogModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-3 min-h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Artikel</span>
@@ -1532,7 +1621,7 @@ export default function AdminPortalPage() {
                   value={walkInName}
                   onChange={(e) => setWalkInName(e.target.value)}
                   placeholder="Contoh: Ibu Rina S."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -1546,7 +1635,7 @@ export default function AdminPortalPage() {
                   value={walkInPhone}
                   onChange={(e) => setWalkInPhone(e.target.value)}
                   placeholder="08xxxxxxxxxx"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -1560,7 +1649,7 @@ export default function AdminPortalPage() {
                     required
                     value={walkInDate}
                     onChange={(e) => setWalkInDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                    className="w-full px-3 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
                   />
                 </div>
 
@@ -1571,7 +1660,7 @@ export default function AdminPortalPage() {
                   <select
                     value={walkInTime}
                     onChange={(e) => setWalkInTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                    className="w-full px-3 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
                   >
                     {TIME_SLOTS.map((s) => (
                       <option key={s.id} value={s.time}>
@@ -1589,7 +1678,7 @@ export default function AdminPortalPage() {
                 <select
                   value={walkInDoctor}
                   onChange={(e) => setWalkInDoctor(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm bg-white"
                 >
                   {doctorsList.map((d) => (
                     <option key={d.id} value={d.name}>
@@ -1606,7 +1695,7 @@ export default function AdminPortalPage() {
                 <select
                   value={walkInService}
                   onChange={(e) => setWalkInService(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm bg-white"
                 >
                   {config.services.map((s) => (
                     <option key={s.id} value={s.title}>
@@ -1625,7 +1714,7 @@ export default function AdminPortalPage() {
                   value={walkInNotes}
                   onChange={(e) => setWalkInNotes(e.target.value)}
                   placeholder="Contoh: Pasien walk-in langsung ke klinik"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm"
                 />
               </div>
 
@@ -1684,7 +1773,7 @@ export default function AdminPortalPage() {
                   value={newDoctorName}
                   onChange={(e) => setNewDoctorName(e.target.value)}
                   placeholder="Contoh: drg. Kevin Sanjaya, Sp.BM"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -1699,7 +1788,7 @@ export default function AdminPortalPage() {
                     value={newDoctorRole}
                     onChange={(e) => setNewDoctorRole(e.target.value)}
                     placeholder="Contoh: Spesialis Bedah Mulut"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div>
@@ -1711,7 +1800,7 @@ export default function AdminPortalPage() {
                     value={newDoctorExp}
                     onChange={(e) => setNewDoctorExp(e.target.value)}
                     placeholder="Contoh: 8+ Tahun"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -1725,7 +1814,7 @@ export default function AdminPortalPage() {
                   value={newDoctorSpecialties}
                   onChange={(e) => setNewDoctorSpecialties(e.target.value)}
                   placeholder="Contoh: Implan Gigi, Odontektomi, Bedah Rekonstruksi"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -1738,7 +1827,7 @@ export default function AdminPortalPage() {
                   value={newDoctorBio}
                   onChange={(e) => setNewDoctorBio(e.target.value)}
                   placeholder="Contoh: Berpengalaman menangani kasus bedah mulut kompleks..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -1752,7 +1841,7 @@ export default function AdminPortalPage() {
                     value={newDoctorSchedule}
                     onChange={(e) => setNewDoctorSchedule(e.target.value)}
                     placeholder="Contoh: Selasa & Kamis (11:00 – 20:00 WIB)"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                    className="w-full px-3 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
                   />
                 </div>
 
@@ -1763,7 +1852,7 @@ export default function AdminPortalPage() {
                   <select
                     value={newDoctorStatus}
                     onChange={(e) => setNewDoctorStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                    className="w-full px-3 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
                   >
                     <option value="Aktif">Aktif</option>
                     <option value="Cuti">Cuti</option>
@@ -1907,7 +1996,7 @@ export default function AdminPortalPage() {
                   value={newServiceTitle}
                   onChange={(e) => setNewServiceTitle(e.target.value)}
                   placeholder="Contoh: Scaling & Polishing"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -1921,7 +2010,7 @@ export default function AdminPortalPage() {
                     value={newServiceSlug}
                     onChange={(e) => setNewServiceSlug(e.target.value)}
                     placeholder="Otomatis dari nama"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div>
@@ -1933,7 +2022,7 @@ export default function AdminPortalPage() {
                     value={newServiceDuration}
                     onChange={(e) => setNewServiceDuration(e.target.value)}
                     placeholder="Contoh: 45–60 Menit"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -1947,7 +2036,7 @@ export default function AdminPortalPage() {
                   value={newServiceDesc}
                   onChange={(e) => setNewServiceDesc(e.target.value)}
                   placeholder="Contoh: Pembersihan karang gigi profesional untuk gigi yang lebih bersih dan sehat."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -1958,7 +2047,7 @@ export default function AdminPortalPage() {
                 <select
                   value={newServiceStatus}
                   onChange={(e) => setNewServiceStatus(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                  className="w-full px-3 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
                 >
                   <option value="Aktif">Aktif</option>
                   <option value="Nonaktif">Nonaktif</option>
@@ -2019,7 +2108,7 @@ export default function AdminPortalPage() {
                     value={newTestiName}
                     onChange={(e) => setNewTestiName(e.target.value)}
                     placeholder="Contoh: Siti Nurhaliza"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div>
@@ -2031,7 +2120,7 @@ export default function AdminPortalPage() {
                     value={newTestiRole}
                     onChange={(e) => setNewTestiRole(e.target.value)}
                     placeholder="Contoh: Pasien tetap"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -2046,7 +2135,7 @@ export default function AdminPortalPage() {
                   value={newTestiText}
                   onChange={(e) => setNewTestiText(e.target.value)}
                   placeholder="Contoh: Dokter sangat ramah dan detail sekali dalam menjelaskan..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -2057,7 +2146,7 @@ export default function AdminPortalPage() {
                 <select
                   value={newTestiRating}
                   onChange={(e) => setNewTestiRating(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                  className="w-full px-3 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
                 >
                   <option value={5}>★★★★★ (5)</option>
                   <option value={4}>★★★★☆ (4)</option>
@@ -2120,7 +2209,7 @@ export default function AdminPortalPage() {
                   value={newFaqQuestion}
                   onChange={(e) => setNewFaqQuestion(e.target.value)}
                   placeholder="Contoh: Apakah scaling menyakitkan?"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -2134,7 +2223,7 @@ export default function AdminPortalPage() {
                   value={newFaqAnswer}
                   onChange={(e) => setNewFaqAnswer(e.target.value)}
                   placeholder="Contoh: Tidak. Kami menggunakan anestesi lokal sehingga Anda merasa nyaman."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -2147,7 +2236,7 @@ export default function AdminPortalPage() {
                   value={newFaqCategory}
                   onChange={(e) => setNewFaqCategory(e.target.value)}
                   placeholder="Contoh: Scaling, Umum, Behel"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -2205,7 +2294,7 @@ export default function AdminPortalPage() {
                   value={newBlogTitle}
                   onChange={(e) => setNewBlogTitle(e.target.value)}
                   placeholder="Contoh: Kenapa Scaling Setiap 6 Bulan Itu Penting"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -2219,7 +2308,7 @@ export default function AdminPortalPage() {
                     value={newBlogSlug}
                     onChange={(e) => setNewBlogSlug(e.target.value)}
                     placeholder="Otomatis dari judul"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div>
@@ -2231,7 +2320,7 @@ export default function AdminPortalPage() {
                     value={newBlogService}
                     onChange={(e) => setNewBlogService(e.target.value)}
                     placeholder="Contoh: Scaling & Polishing"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -2245,7 +2334,7 @@ export default function AdminPortalPage() {
                   value={newBlogDesc}
                   onChange={(e) => setNewBlogDesc(e.target.value)}
                   placeholder="Contoh: Penjelasan singkat kenapa scaling rutin penting untuk kesehatan gigi dan gusi."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
