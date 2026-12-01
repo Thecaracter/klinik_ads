@@ -1378,6 +1378,7 @@ export default function AdminPortalPage() {
                   </p>
                 </div>
               ) : (
+                <>
                 <div className="overflow-x-auto hidden md:block">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -1429,6 +1430,7 @@ export default function AdminPortalPage() {
                     </article>
                   ))}
                 </div>
+                </>
               )}
             </div>
           </div>
@@ -1539,6 +1541,7 @@ export default function AdminPortalPage() {
                   </p>
                 </div>
               ) : (
+                <>
                 <div className="overflow-x-auto hidden md:block">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -1577,6 +1580,7 @@ export default function AdminPortalPage() {
                     </article>
                   ))}
                 </div>
+                </>
               )}
             </div>
           </div>
@@ -1621,6 +1625,7 @@ export default function AdminPortalPage() {
                   </p>
                 </div>
               ) : (
+                <>
                 <div className="overflow-x-auto hidden md:block">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -1659,6 +1664,7 @@ export default function AdminPortalPage() {
                     </article>
                   ))}
                 </div>
+                </>
               )}
             </div>
           </div>
