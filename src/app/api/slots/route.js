@@ -1,28 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getSlotsForDate, registerBooking, DOCTORS } from '@/data/scheduleData';
+import { getSlotsForDate, registerBooking } from '@/data/scheduleData';
 import { readData } from '@/lib/googleSheets';
-import fs from 'fs';
-import path from 'path';
-
-function getLiveDoctors() {
-  try {
-    const p = path.join(process.cwd(), 'src', 'data', 'doctors.json');
-    if (fs.existsSync(p)) {
-      const raw = fs.readFileSync(p, 'utf8');
-      const docs = JSON.parse(raw);
-      if (Array.isArray(docs) && docs.length > 0) {
-        return docs;
-      }
-    }
-  } catch (e) {}
-  return DOCTORS;
-}
+import { getDoctorsFromSheets } from '@/lib/doctorsSheet';
 
 // Cache sinkronisasi agar tidak membebani Google Sheets di setiap request milidetik
 let lastSyncTime = 0;
 const SYNC_INTERVAL_MS = 15000; // Sinkronisasi maksimal 1x tiap 15 detik
 
-async function syncBookingsFromSheets() {
+async function syncBookingsFromSheets(activeDocs = []) {
   const now = Date.now();
   if (now - lastSyncTime < SYNC_INTERVAL_MS) return;
   lastSyncTime = now;
@@ -45,8 +30,8 @@ async function syncBookingsFromSheets() {
         const statusStr = String(status || '').toLowerCase();
         if (statusStr.includes('batal') || statusStr.includes('cancel')) continue;
 
-        // Cocokkan id dokter
-        const matchedDoc = DOCTORS.find(
+        // Cocokkan id dokter (daftar dari Google Sheets)
+        const matchedDoc = activeDocs.find(
           (d) =>
             (docIdentifier && d.name.toLowerCase().includes(String(docIdentifier).toLowerCase())) ||
             d.id === docIdentifier
@@ -83,10 +68,16 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date') || new Date().toISOString().split('T')[0];
 
-    // Sinkronisasi data booking dari Google Sheets (jika tersedia)
-    await syncBookingsFromSheets();
+    // Dokter HANYA dari Google Sheets (tab 'Dokter')
+    let activeDocs = [];
+    try {
+      activeDocs = await getDoctorsFromSheets();
+    } catch (e) {
+      activeDocs = [];
+    }
 
-    const activeDocs = getLiveDoctors();
+    // Sinkronisasi data booking dari Google Sheets (jika tersedia)
+    await syncBookingsFromSheets(activeDocs);
     const doctorSchedules = getSlotsForDate(date, activeDocs);
 
     const totalAvailable = doctorSchedules.reduce((acc, curr) => acc + curr.availableCount, 0);

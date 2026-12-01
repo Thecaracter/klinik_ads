@@ -3,9 +3,10 @@
  * ───────────────────────────────────
  * Menghitung ketersediaan slot jadwal secara dinamis berdasarkan tanggal dan dokter.
  * Jam operasional ADS: Setiap Hari 11:00 – 20:00 WIB (9 slot per hari).
+ *
+ * SUMBER DATA DOKTER: HANYA Google Sheets (tab 'Dokter'), diambil lewat
+ * /api/doctors -> src/lib/doctorsSheet.js. Tidak ada lagi file lokal.
  */
-
-import initialDoctors from './doctors.json';
 
 export const TIME_SLOTS = [
   { id: 'slot-1', time: '11:00 – 12:00', label: '11:00 WIB', period: 'Pagi' },
@@ -19,6 +20,8 @@ export const TIME_SLOTS = [
   { id: 'slot-9', time: '19:00 – 20:00', label: '19:00 WIB', period: 'Malam' },
 ];
 
+// DEFAULT_DOCTORS hanya referensi bentuk data (shape) — BUKAN sumber data.
+// Sumber data dokter hanya Google Sheets via /api/doctors.
 export const DEFAULT_DOCTORS = [
   {
     id: 'drg-amanda',
@@ -70,38 +73,36 @@ export const DEFAULT_DOCTORS = [
   },
 ];
 
-// Inisialisasi daftar dokter yang aman
-export let DOCTORS = sanitizeDoctorsList(initialDoctors);
+// Daftar dokter aktif. Sumbernya HANYA Google Sheets via /api/doctors
+// (src/lib/doctorsSheet.js). Kosong sampai data diambil dari Sheets.
+export let DOCTORS = [];
 
 export function sanitizeDoctorsList(docs) {
+  // Tanpa data dari Sheets, kembalikan [] — jangan fallback ke data statis.
   if (!Array.isArray(docs) || docs.length === 0) {
-    return DEFAULT_DOCTORS;
+    return [];
   }
 
-  // Sanitasi setiap dokter
+  // Sanitasi setiap dokter (tanpa menimpa data Sheets dengan data contoh)
   const sanitized = docs.map((doc, idx) => {
-    const defaultFallback = DEFAULT_DOCTORS[idx % DEFAULT_DOCTORS.length];
-    const isPhotoValid =
-      typeof doc.photo === 'string' &&
-      doc.photo.length > 5 &&
-      doc.photo.includes('/') &&
-      doc.photo !== '2';
-
-    const photoUrl = isPhotoValid ? doc.photo : defaultFallback.photo;
+    const photoUrl =
+      typeof doc.photo === 'string' && doc.photo.length > 5 ? doc.photo : '';
 
     return {
-      ...defaultFallback,
       ...doc,
-      id: doc.id || defaultFallback.id,
-      code: doc.code || defaultFallback.code,
-      name: doc.name || defaultFallback.name,
-      title: doc.title || doc.role || defaultFallback.title,
-      role: doc.role || defaultFallback.role,
-      experience: doc.experience && !doc.experience.includes('–') ? doc.experience : defaultFallback.experience,
-      schedule: doc.schedule && doc.schedule !== 'Nonaktif' ? doc.schedule : defaultFallback.schedule,
+      id: doc.id || `DRG-${String(idx + 1).padStart(2, '0')}`,
+      code: doc.code || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[idx % 26] || 'A',
+      name: doc.name || '',
+      title: doc.title || doc.role || '',
+      role: doc.role || doc.title || '',
+      experience: doc.experience || '',
+      schedule: doc.schedule || '',
       photo: photoUrl,
       avatar: photoUrl,
-      activeDays: Array.isArray(doc.activeDays) && doc.activeDays.length > 0 ? doc.activeDays : [0, 1, 2, 3, 4, 5, 6],
+      activeDays:
+        Array.isArray(doc.activeDays) && doc.activeDays.length > 0
+          ? doc.activeDays
+          : [0, 1, 2, 3, 4, 5, 6],
       status: doc.status || 'Aktif',
     };
   });

@@ -4,26 +4,47 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Calendar, Clock, Award, ArrowRight, CheckCircle2 } from 'lucide-react';
-import config from '@/config';
-import initialDoctors from '@/data/doctors.json';
 import ScrollReveal from '@/components/ScrollReveal';
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
 export default function Doctors() {
-  const [doctorsList, setDoctorsList] = useState(initialDoctors || config.doctors || []);
+  const [doctorsList, setDoctorsList] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/admin/doctors')
+    // Sumber data dokter HANYA Google Sheets via /api/doctors.
+    fetch('/api/doctors')
       .then((res) => res.json())
       .then((data) => {
-        if (data.ok && Array.isArray(data.doctors) && data.doctors.length > 0) {
+        if (data.ok && Array.isArray(data.doctors)) {
           setDoctorsList(data.doctors);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
   }, []);
 
-  if (!doctorsList.length) return null;
+  if (isLoading) {
+    return (
+      <section id="doctors" className="py-16 lg:py-24 bg-slate-50/70">
+        <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28 max-w-7xl mx-auto text-center">
+          <p className="text-slate-500 text-sm">Memuat data dokter...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!doctorsList.length) {
+    return (
+      <section id="doctors" className="py-16 lg:py-24 bg-slate-50/70">
+        <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28 max-w-7xl mx-auto text-center">
+          <p className="text-slate-600 text-sm">
+            Data dokter belum tersedia. Silakan isi tab &apos;Dokter&apos; di Google Sheets.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="doctors" className="py-16 lg:py-24 bg-slate-50/70 relative overflow-hidden">
