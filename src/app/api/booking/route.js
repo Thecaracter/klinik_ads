@@ -2,18 +2,124 @@
  * API Route: Submit Booking Form
  * ─────────────────────────────
  * POST /api/booking
- * 
+ *
  * Menerima data booking dari form dan mengirim ke:
- * 1. Google Sheets (via Apps Script webhook)
- * 2. WhatsApp konfirmasi otomatis (optional)
+ * 1. Google Sheets (via Apps Script webhook) — sumber kebenaran.
+ *    ok:true HANYA dikembalikan setelah penulisan ke Sheets berhasil.
+ *    Kalau penulisan gagal, kembalikan 500, bukan ok:true.
+ * 2. WhatsApp konfirmasi otomatis (pre-filled link di respons).
+ *
+ * Anti-spam:
+ * - Honeypot: field "website" harus tetap kosong (bot biasanya mengisinya).
+ * - Rate limit: maksimal 5 booking per IP per jam (best-effort di serverless,
+ *   lihat komentar di bawah — ganti dengan store persisten seperti Upstash
+ *   Redis kalau trafik naik).
  */
 
 import { NextResponse } from 'next/server';
-import { registerBooking } from '@/data/scheduleData';
+import { appendRow, readData } from '@/lib/googleSheets';
+
+// ── Rate limit per IP (best-effort, in-memory) ──
+// Di serverless, instance bisa dibuat ulang kapan saja sehingga hitungan bisa
+// reset. Ini cukup untuk menahan spam kasual, bukan perlindungan penuh.
+// Untuk batas yang kuat, pindahkan hitungan ke store persisten (misalnya
+// Upstash Redis) dan baca dari sana di sini.
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 jam
+const RATE_LIMIT_MAX = 5; // maks 5 booking per IP per jam
+const rateLimitStore = new Map(); // ip -> { count, windowStart }
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const entry = rateLimitStore.get(ip);
+  if (!entry || now - entry.windowStart >= RATE_LIMIT_WINDOW_MS) {
+    rateLimitStore.set(ip, { count: 1, windowStart: now });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_LIMIT_MAX;
+}
+
+function getClientIp(request) {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return request.headers.get('x-real-ip') || 'unknown';
+}
+
+// Ambil jam mulai "HH:MM" dari teks slot ("14:00 - 15:00" / "12:00 – 13:00").
+function slotStart(timeStr) {
+  return String(timeStr || '').slice(0, 5);
+}
+
+/**
+ * Cek apakah slot (tanggal + jam + dokter) sudah terisi di Google Sheets.
+ * Mengembalikan true kalau sudah ada booking aktif. Kalau Sheets tidak bisa
+ * dibaca, kembalikan false dan biarkan percobaan tulis yang menentukan
+ * (tulis akan gagal juga kalau Sheets sedang down).
+ */
+async function isSlotAlreadyBooked({ date, time, doctorName }) {
+  try {
+    const sheetName = process.env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
+    const res = await readData(sheetName, 'A2:K200');
+    const rows = res?.data?.values || res?.values || (Array.isArray(res?.data) ? res.data : []);
+    if (!Array.isArray(rows)) return false;
+
+    const wantDate = String(date).trim();
+    const wantStart = slotStart(time);
+    const wantDoctor = String(doctorName || '').toLowerCase();
+
+    for (const row of rows) {
+      if (!Array.isArray(row) || row.length < 7) continue;
+      const [, , , , , rowDate, rowTime, rowDoctor, , , rowStatus] = row;
+      if (!rowDate || !rowTime) continue;
+      const statusStr = String(rowStatus || '').toLowerCase();
+      if (statusStr.includes('batal') || statusStr.includes('cancel')) continue;
+
+      // Normalisasi tanggal ISO dari Google Sheets ke YYYY-MM-DD (Jakarta).
+      let normalizedDate = String(rowDate).trim();
+      if (normalizedDate.includes('T')) {
+        const d = new Date(normalizedDate);
+        const jktDate = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+        const y = jktDate.getUTCFullYear();
+        const m = String(jktDate.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(jktDate.getUTCDate()).padStart(2, '0');
+        normalizedDate = `${y}-${m}-${day}`;
+      }
+
+      const sameDate = normalizedDate === wantDate;
+      const sameTime = slotStart(rowTime) === wantStart;
+      const sameDoctor =
+        !wantDoctor ||
+        String(rowDoctor || '').toLowerCase().includes(wantDoctor) ||
+        wantDoctor.includes(String(rowDoctor || '').toLowerCase());
+      if (sameDate && sameTime && sameDoctor) return true;
+    }
+    return false;
+  } catch (err) {
+    console.error('Gagal memeriksa ketersediaan slot di Sheets:', err);
+    return false;
+  }
+}
 
 export async function POST(request) {
   try {
     const body = await request.json();
+
+    // Honeypot anti-spam: field "website" harus tetap kosong.
+    if (body.website && String(body.website).trim() !== '') {
+      return NextResponse.json(
+        { ok: false, error: 'Permintaan tidak dapat diproses.' },
+        { status: 400 }
+      );
+    }
+
+    // Rate limit per IP.
+    const clientIp = getClientIp(request);
+    if (isRateLimited(clientIp)) {
+      return NextResponse.json(
+        { ok: false, error: 'Terlalu banyak percobaan booking. Silakan coba lagi nanti.' },
+        { status: 429 }
+      );
+    }
 
     // Validasi input
     const { name, service, date, time, notes, doctorId, doctorName, queueNumber, bookingCode } = body;
@@ -21,9 +127,9 @@ export async function POST(request) {
 
     if (!name || !whatsapp || !service || !date || !time) {
       return NextResponse.json(
-        { 
-          ok: false, 
-          error: 'Field wajib: nama, WhatsApp, layanan, tanggal, dan jam harus diisi.' 
+        {
+          ok: false,
+          error: 'Field wajib: nama, WhatsApp, layanan, tanggal, dan jam harus diisi.'
         },
         { status: 400 }
       );
@@ -45,57 +151,63 @@ export async function POST(request) {
       status: 'Pending Konfirmasi',
     };
 
-    // Register to runtime slot cache
-    registerBooking(bookingData);
+    // Tolak double booking: slot yang sudah terisi di Sheets tidak bisa dipesan lagi.
+    if (await isSlotAlreadyBooked({ date, time, doctorName: bookingData.doctorName })) {
+      return NextResponse.json(
+        { ok: false, error: 'Slot ini sudah terisi. Silakan pilih tanggal atau jam lain.' },
+        { status: 409 }
+      );
+    }
 
-    // Kirim ke Google Sheets via Apps Script Web App API
-    const sheetUrl = process.env.GOOGLE_APPS_SCRIPT_URL || process.env.NEXT_PUBLIC_GOOGLE_APPS_SCRIPT_URL;
-    const apiKey = process.env.GOOGLE_APPS_SCRIPT_API_KEY || 'ag_8kP2mX9qL4vR7nW1zT5cY3bH6jD0fN';
+    // Tulis ke Google Sheets — sumber kebenaran booking.
+    // Kalau konfigurasi Sheets belum diatur, appendRow melempar error yang
+    // jelas dan ditangkap di bawah menjadi 500.
     const sheetName = process.env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
-    
-    if (sheetUrl) {
-      try {
-        const sheetPayload = {
-          apiKey,
-          action: 'appendRow',
-          sheetName,
-          values: [
-            bookingData.queueNumber,
-            bookingData.bookingCode,
-            bookingData.name,
-            bookingData.whatsapp,
-            bookingData.service,
-            bookingData.date,
-            bookingData.time,
-            bookingData.doctorName,
-            bookingData.notes,
-            new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
-            bookingData.status,
-          ],
-        };
-
-        const sheetResponse = await fetch(sheetUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(sheetPayload),
-        });
-
-        if (!sheetResponse.ok) {
-          console.error('Google Sheets response not OK:', sheetResponse.statusText);
-        }
-      } catch (sheetError) {
-        console.error('Error sending to Google Sheets:', sheetError);
-        // Lanjutkan meski Sheet error, data tetap aman di cache & WhatsApp
+    let sheetResult;
+    try {
+      sheetResult = await appendRow(sheetName, [
+        bookingData.queueNumber,
+        bookingData.bookingCode,
+        bookingData.name,
+        bookingData.whatsapp,
+        bookingData.service,
+        bookingData.date,
+        bookingData.time,
+        bookingData.doctorName,
+        bookingData.notes,
+        new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
+        bookingData.status,
+      ]);
+    } catch (sheetError) {
+      console.error('Gagal menyimpan booking ke Google Sheets:', sheetError);
+      const message = String(sheetError?.message || '');
+      if (message.includes('belum dikonfigurasi')) {
+        return NextResponse.json(
+          { ok: false, error: 'Layanan booking belum dikonfigurasi di server.' },
+          { status: 500 }
+        );
       }
+      return NextResponse.json(
+        { ok: false, error: 'Gagal menyimpan booking ke Google Sheets. Silakan coba lagi atau hubungi klinik via WhatsApp.' },
+        { status: 500 }
+      );
+    }
+
+    // Apps Script mengembalikan { status: 'success', ... } kalau berhasil.
+    const sheetOk = sheetResult && (sheetResult.status === 'success' || sheetResult.ok === true);
+    if (!sheetOk) {
+      console.error('Google Sheets menolak booking:', JSON.stringify(sheetResult));
+      return NextResponse.json(
+        { ok: false, error: 'Gagal menyimpan booking ke Google Sheets. Silakan coba lagi atau hubungi klinik via WhatsApp.' },
+        { status: 500 }
+      );
     }
 
     // Siapkan pesan WhatsApp pre-filled
     const whatsappMessage = `Halo, saya ${name} ingin membuat janji temu dengan data berikut:\n\n📋 Layanan: ${service}\n📅 Tanggal: ${date}\n🕐 Jam: ${time}\n📝 Catatan: ${notes || 'Tidak ada'}\n\nTerima kasih!`;
     const whatsappUrl = `https://wa.me/6285772282795?text=${encodeURIComponent(whatsappMessage)}`;
 
-    // Return response dengan info booking
+    // Return response dengan info booking (hanya setelah Sheets berhasil)
     return NextResponse.json(
       {
         ok: true,
@@ -109,9 +221,9 @@ export async function POST(request) {
   } catch (error) {
     console.error('Booking API Error:', error);
     return NextResponse.json(
-      { 
-        ok: false, 
-        error: 'Terjadi kesalahan saat memproses booking.' 
+      {
+        ok: false,
+        error: 'Terjadi kesalahan saat memproses booking.'
       },
       { status: 500 }
     );

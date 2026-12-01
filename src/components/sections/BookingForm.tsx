@@ -38,6 +38,9 @@ const itemVariants = {
 export default function BookingForm() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  // Honeypot anti-spam: field tersembunyi yang harus tetap kosong.
+  const [honeypot, setHoneypot] = useState('');
 
   const {
     register,
@@ -64,6 +67,7 @@ export default function BookingForm() {
 
   const onSubmit = async (data: BookingFormData) => {
     setIsSubmitting(true);
+    setSubmitError('');
 
     try {
       // Nomor WhatsApp Resmi Klinik ADS (+62 857-7228-2795)
@@ -74,18 +78,21 @@ export default function BookingForm() {
 
       const whatsappUrl = `https://wa.me/${clinicPhone}?text=${encodeURIComponent(message)}`;
 
-      // Send to backend/Google Sheets
-      try {
-        await fetch('/api/booking', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...data,
-            whatsapp: data.phone,
-          }),
-        });
-      } catch (err) {
-        console.error('Error sending to backend:', err);
+      // Send to backend/Google Sheets — sukses hanya kalau API balas ok.
+      const res = await fetch('/api/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...data,
+          whatsapp: data.phone,
+          website: honeypot,
+        }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.ok) {
+        throw new Error(
+          result?.error || 'Gagal mengirim booking. Silakan coba lagi.'
+        );
       }
 
       // Show success state
@@ -97,6 +104,11 @@ export default function BookingForm() {
       }, 2000);
     } catch (error) {
       console.error('Form error:', error);
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'Gagal mengirim booking. Silakan coba lagi.'
+      );
       setIsSubmitting(false);
     }
   };
@@ -289,6 +301,34 @@ export default function BookingForm() {
                 />
               </FormField>
             </motion.div>
+
+            {/* Honeypot anti-spam: disembunyikan dari pengguna, bot biasanya mengisinya. */}
+            <div
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+            >
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                autoComplete="off"
+                tabIndex={-1}
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
+            {/* Error dari server (mis. slot penuh / Sheets gagal) */}
+            {submitError && (
+              <motion.p
+                variants={itemVariants}
+                className="text-center text-sm font-medium text-rose-600"
+                role="alert"
+              >
+                {submitError}
+              </motion.p>
+            )}
 
             {/* Submit Button */}
             <motion.div variants={itemVariants} className="pt-6">

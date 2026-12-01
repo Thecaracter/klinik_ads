@@ -34,9 +34,6 @@ import {
 import config from '@/config';
 import { DOCTORS as INITIAL_DOCTORS, TIME_SLOTS } from '@/data/scheduleData';
 
-// Default master PIN for admin access
-const DEFAULT_PIN = '123456';
-
 // Helper: Convert any Google Drive share link into direct preview image URL
 function convertGDriveLink(link) {
   if (!link) return '';
@@ -53,6 +50,8 @@ export default function AdminPortalPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
+  const [pinErrorMessage, setPinErrorMessage] = useState('PIN salah! Silakan coba lagi.');
+  const [isVerifyingPin, setIsVerifyingPin] = useState(false);
 
   // Active Main Tab: 'bookings' | 'doctors' | 'services' | 'testimonials' | 'faqs' | 'blog'
   const [activeTab, setActiveTab] = useState('bookings');
@@ -261,16 +260,40 @@ export default function AdminPortalPage() {
     }
   }, [isAuthenticated]);
 
-  // Handle Login PIN
-  const handlePinSubmit = (e) => {
+  // Handle Login PIN — PIN diverifikasi DI SERVER via /api/admin/auth,
+  // bukan dibandingkan di browser. Nilai PIN tidak ada di bundle ini.
+  const handlePinSubmit = async (e) => {
     e.preventDefault();
-    if (pinInput.trim() === DEFAULT_PIN) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('ads_admin_auth', 'true');
-      setPinError(false);
-    } else {
+    const pin = pinInput.trim();
+    if (!pin) {
+      setPinErrorMessage('PIN salah! Silakan coba lagi.');
       setPinError(true);
-      setPinInput('');
+      return;
+    }
+    setIsVerifyingPin(true);
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setIsAuthenticated(true);
+        sessionStorage.setItem('ads_admin_auth', 'true');
+        setPinError(false);
+        setPinInput('');
+      } else {
+        setPinErrorMessage(data?.error || 'PIN salah! Silakan coba lagi.');
+        setPinError(true);
+        setPinInput('');
+      }
+    } catch (err) {
+      console.error('Admin auth error:', err);
+      setPinErrorMessage('Tidak bisa menghubungi server. Silakan coba lagi.');
+      setPinError(true);
+    } finally {
+      setIsVerifyingPin(false);
     }
   };
 
@@ -680,6 +703,7 @@ export default function AdminPortalPage() {
                 onChange={(e) => {
                   setPinInput(e.target.value);
                   setPinError(false);
+                  setPinErrorMessage('PIN salah! Silakan coba lagi.');
                 }}
                 placeholder="Masukkan PIN Admin"
                 className="w-full text-center tracking-[0.3em] font-mono text-lg py-3.5 px-4 bg-white/15 border border-white/25 rounded-2xl text-white placeholder:text-white/40 placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-teal-400 focus:bg-white/20 transition-all"
@@ -689,15 +713,16 @@ export default function AdminPortalPage() {
 
             {pinError && (
               <p className="text-xs font-semibold text-rose-300 animate-shake">
-                ⚠️ PIN salah! Silakan coba lagi.
+                ⚠️ {pinErrorMessage}
               </p>
             )}
 
             <button
               type="submit"
-              className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:opacity-95 text-white font-bold text-sm shadow-xl shadow-teal-500/25 transition-all hover:-translate-y-0.5 active:scale-98 cursor-pointer"
+              disabled={isVerifyingPin}
+              className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:opacity-95 text-white font-bold text-sm shadow-xl shadow-teal-500/25 transition-all hover:-translate-y-0.5 active:scale-98 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
-              Buka Portal Manajemen
+              {isVerifyingPin ? 'Memverifikasi...' : 'Buka Portal Manajemen'}
             </button>
           </form>
 

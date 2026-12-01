@@ -1,17 +1,34 @@
 import { NextResponse } from 'next/server';
-import { getSlotsForDate, registerBooking } from '@/data/scheduleData';
+import { getSlotsForDate, TIME_SLOTS } from '@/data/scheduleData';
 import { readData } from '@/lib/googleSheets';
 import { getDoctorsFromSheets } from '@/lib/doctorsSheet';
 
-// Cache sinkronisasi agar tidak membebani Google Sheets di setiap request milidetik
-let lastSyncTime = 0;
-const SYNC_INTERVAL_MS = 15000; // Sinkronisasi maksimal 1x tiap 15 detik
+// Cache hasil baca Sheets sebentar supaya /api/slots tidak menekan
+// Google Sheets di setiap request. Isinya tetap data Sheets — bukan
+// tebakan — dan diperbarui ulang tiap 15 detik.
+let cachedBookedKeys = null;
+let cachedBookedKeysAt = 0;
+const BOOKED_CACHE_MS = 15000; // Sinkronisasi maksimal 1x tiap 15 detik
 
-async function syncBookingsFromSheets(activeDocs = []) {
+// Cocokkan teks jam ("14:00 - 15:00" / "12:00 – 13:00") ke slot.
+function findSlotId(timeStr) {
+  const start = String(timeStr || '').slice(0, 5);
+  const matched = TIME_SLOTS.find((s) => s.time.startsWith(start) || s.time === timeStr);
+  return matched ? matched.id : null;
+}
+
+/**
+ * Bangun Set berisi key `${date}_${doctorId}_${slotId}` untuk semua booking
+ * aktif di Google Sheets (tab Sheet1). Key ini yang dipakai getSlotsForDate
+ * untuk menandai slot 'booked' — sumber kebenaran tunggal adalah Sheets.
+ */
+async function fetchBookedKeys(activeDocs = []) {
   const now = Date.now();
-  if (now - lastSyncTime < SYNC_INTERVAL_MS) return;
-  lastSyncTime = now;
+  if (cachedBookedKeys && now - cachedBookedKeysAt < BOOKED_CACHE_MS) {
+    return cachedBookedKeys;
+  }
 
+  const bookedKeys = new Set();
   try {
     const sheetName = process.env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
     const res = await Promise.race([
@@ -19,7 +36,7 @@ async function syncBookingsFromSheets(activeDocs = []) {
       new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 3000)),
     ]);
 
-    const rows = res?.data || res?.values || (Array.isArray(res) ? res : null);
+    const rows = res?.data?.values || res?.values || (Array.isArray(res?.data) ? res.data : null);
     if (Array.isArray(rows)) {
       for (const row of rows) {
         if (!Array.isArray(row) || row.length < 7) continue;
@@ -50,17 +67,19 @@ async function syncBookingsFromSheets(activeDocs = []) {
           normalizedDate = `${year}-${month}-${day}`;
         }
 
-        registerBooking({
-          name: name ? String(name).trim() : 'Pasien Terdaftar',
-          date: normalizedDate,
-          time: String(time).trim(),
-          doctorId,
-        });
+        const slotId = findSlotId(String(time).trim());
+        if (!slotId) continue;
+        bookedKeys.add(`${normalizedDate}_${doctorId}_${slotId}`);
       }
     }
   } catch (err) {
     // Graceful fallback jika Google Sheets sedang lambat atau permission belum dibuka ke "Anyone"
+    console.error('Gagal membaca booking dari Sheets untuk slot:', err?.message || err);
   }
+
+  cachedBookedKeys = bookedKeys;
+  cachedBookedKeysAt = now;
+  return bookedKeys;
 }
 
 export async function GET(request) {
@@ -76,9 +95,9 @@ export async function GET(request) {
       activeDocs = [];
     }
 
-    // Sinkronisasi data booking dari Google Sheets (jika tersedia)
-    await syncBookingsFromSheets(activeDocs);
-    const doctorSchedules = getSlotsForDate(date, activeDocs);
+    // Slot terisi HANYA dari booking di Google Sheets.
+    const bookedKeys = await fetchBookedKeys(activeDocs);
+    const doctorSchedules = getSlotsForDate(date, activeDocs, bookedKeys);
 
     const totalAvailable = doctorSchedules.reduce((acc, curr) => acc + curr.availableCount, 0);
     const totalSlots = doctorSchedules.reduce((acc, curr) => acc + curr.totalCount, 0);

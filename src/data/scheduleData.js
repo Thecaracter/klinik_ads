@@ -110,16 +110,21 @@ export function sanitizeDoctorsList(docs) {
   return sanitized;
 }
 
-// In-memory runtime booking cache
-const runtimeBookings = new Map();
-
 /**
- * Menghasilkan status slot deterministik realistis untuk tanggal tertentu
+ * Menghitung status slot berdasarkan tanggal dan dokter.
+ * Slot terisi hanya kalau ada booking-nya di Google Sheets.
  */
-export function getSlotsForDate(dateStr, customDoctors = null) {
+/**
+ * Ketersediaan slot dihitung dari `bookedKeys`: Set berisi key
+ * `${date}_${doctorId}_${slotId}` yang berasal dari Google Sheets
+ * (dibangun oleh /api/slots). Slot HANYA ditandai 'booked' kalau ada
+ * di Set itu — tidak ada lagi tebakan acak dan tidak ada cache memori.
+ * Pemanggil yang tidak punya data Sheets boleh memanggil tanpa argumen
+ * ketiga; semua slot non-libur tampil 'available'.
+ */
+export function getSlotsForDate(dateStr, customDoctors = null, bookedKeys = new Set()) {
   const dateObj = new Date(dateStr);
   const dayOfWeek = dateObj.getDay(); // 0 = Minggu, 6 = Sabtu
-  const dateNum = dateObj.getDate();
 
   const docList = sanitizeDoctorsList(customDoctors || DOCTORS);
 
@@ -129,15 +134,13 @@ export function getSlotsForDate(dateStr, customDoctors = null) {
 
     const slots = TIME_SLOTS.map((slot, sIdx) => {
       const key = `${dateStr}_${doctor.id}_${slot.id}`;
-      
-      // Jika sudah dipesan di runtime session
-      if (runtimeBookings.has(key)) {
+
+      // Terisi hanya kalau Google Sheets mencatat booking untuk slot ini.
+      if (bookedKeys.has(key)) {
         return {
           ...slot,
           doctorId: doctor.id,
           status: 'booked',
-          bookedBy: runtimeBookings.get(key).name,
-          bookingCode: runtimeBookings.get(key).bookingCode,
         };
       }
 
@@ -150,14 +153,10 @@ export function getSlotsForDate(dateStr, customDoctors = null) {
         };
       }
 
-      // Algoritma ketersediaan realistis
-      const seed = (dateNum * 17 + sIdx * 23 + (doctor.code?.charCodeAt(0) || 65) * 7) % 100;
-      const isBooked = seed < 25; // ~25% slot terisi
-
       return {
         ...slot,
         doctorId: doctor.id,
-        status: isBooked ? 'booked' : 'available',
+        status: 'available',
       };
     });
 
@@ -173,21 +172,10 @@ export function getSlotsForDate(dateStr, customDoctors = null) {
   });
 }
 
-/**
- * Mendaftarkan booking baru ke dalam runtime memory
- */
-export function registerBooking(bookingData) {
-  const { date, time, doctorId, name, bookingCode } = bookingData;
-  const matchedSlot = TIME_SLOTS.find((s) => s.time.startsWith(time.slice(0, 5)) || s.time === time);
-  const slotId = matchedSlot ? matchedSlot.id : 'slot-1';
-  const key = `${date}_${doctorId}_${slotId}`;
-
-  runtimeBookings.set(key, {
-    name,
-    bookingCode,
-    registeredAt: new Date().toISOString(),
-  });
-}
+// registerBooking DIHAPUS: booking hanya tersimpan di Google Sheets.
+// Ketersediaan slot dibaca dari Sheets oleh /api/slots, bukan dari memori
+// runtime — supaya restart server tidak menghilangkan booking dan tidak
+// ada double booking lewat cache.
 
 /**
  * Mengambil statistik jadwal per dokter untuk hari ini

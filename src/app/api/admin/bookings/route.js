@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { readData, updateCell, appendRow } from '@/lib/googleSheets';
-import { DOCTORS, TIME_SLOTS, registerBooking } from '@/data/scheduleData';
+import { DOCTORS, TIME_SLOTS } from '@/data/scheduleData';
 
 const SHEET_NAME = process.env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
 
@@ -144,13 +144,8 @@ export async function POST(request) {
 
     const result = await appendRow(SHEET_NAME, values);
 
-    // Register ke runtime cache lokal
-    registerBooking({
-      name,
-      date,
-      time,
-      doctorId: docObj?.id || 'drg-amanda',
-    });
+    // Tidak ada lagi cache runtime: booking tersimpan di Google Sheets dan
+    // /api/slots membacanya dari sana (sinkronisasi tiap 15 detik).
 
     return NextResponse.json({
       ok: true,
