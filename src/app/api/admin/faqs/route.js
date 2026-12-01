@@ -1,0 +1,80 @@
+/**
+ * API Route: Kelola FAQ — Admin
+ * ─────────────────────────────
+ * GET  /api/admin/faqs → daftar FAQ dari tab 'FAQ'
+ * POST /api/admin/faqs → tambah FAQ baru (appendRow tab 'FAQ')
+ *
+ * Sumber data HANYA Google Sheets — tanpa fallback lokal.
+ * Kolom tab 'FAQ': [Pertanyaan, Jawaban, Kategori]
+ */
+
+import { NextResponse } from 'next/server';
+import { appendRow } from '@/lib/googleSheets';
+import { getFaqsFromSheets } from '@/lib/sheetsContent';
+
+export async function GET() {
+  try {
+    const faqs = await getFaqsFromSheets();
+
+    if (!faqs || faqs.length === 0) {
+      return NextResponse.json({
+        ok: true,
+        source: 'google-sheets-empty',
+        count: 0,
+        data: [],
+        message: "Data FAQ belum tersedia. Silakan isi tab 'FAQ' di Google Sheets.",
+      });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      source: 'google-sheets-live',
+      count: faqs.length,
+      data: faqs,
+    });
+  } catch (err) {
+    console.error('Error in GET /api/admin/faqs:', err);
+    return NextResponse.json(
+      {
+        ok: false,
+        source: 'google-sheets-error',
+        count: 0,
+        data: [],
+        error: 'Gagal mengambil data FAQ dari Google Sheets.',
+      },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const question = String(body.question || '').trim();
+    const answer = String(body.answer || '').trim();
+
+    if (!question || !answer) {
+      return NextResponse.json(
+        { ok: false, error: 'Pertanyaan dan jawaban wajib diisi.' },
+        { status: 400 }
+      );
+    }
+
+    const category = String(body.category || 'Umum').trim();
+
+    // Kolom tab 'FAQ': [Pertanyaan, Jawaban, Kategori]
+    await appendRow('FAQ', [question, answer, category]);
+
+    return NextResponse.json({
+      ok: true,
+      message: 'FAQ berhasil ditambahkan ke Google Sheets.',
+      faq: { question, answer, category },
+    });
+  } catch (err) {
+    console.error('Error adding faq:', err);
+    return NextResponse.json(
+      { ok: false, error: 'Gagal menambah FAQ ke Google Sheets' },
+      { status: 500 }
+    );
+  }
+}

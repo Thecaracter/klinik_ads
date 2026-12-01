@@ -28,6 +28,8 @@ import {
   ImageIcon,
   FolderHeart,
   Stethoscope,
+  FileText,
+  HelpCircle,
 } from 'lucide-react';
 import config from '@/config';
 import { DOCTORS as INITIAL_DOCTORS, TIME_SLOTS } from '@/data/scheduleData';
@@ -52,7 +54,7 @@ export default function AdminPortalPage() {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
 
-  // Active Main Tab: 'bookings' | 'doctors'
+  // Active Main Tab: 'bookings' | 'doctors' | 'services' | 'testimonials' | 'faqs' | 'blog'
   const [activeTab, setActiveTab] = useState('bookings');
 
   // Data state: Bookings
@@ -64,6 +66,16 @@ export default function AdminPortalPage() {
   // Data state: Doctors
   const [doctorsList, setDoctorsList] = useState([]);
   const [isLoadingDoctors, setIsLoadingDoctors] = useState(false);
+
+  // Data state: Konten Sheets (Layanan, Testimoni, FAQ, Blog)
+  const [servicesList, setServicesList] = useState([]);
+  const [isLoadingServices, setIsLoadingServices] = useState(false);
+  const [testimonialsList, setTestimonialsList] = useState([]);
+  const [isLoadingTestimonials, setIsLoadingTestimonials] = useState(false);
+  const [faqsList, setFaqsList] = useState([]);
+  const [isLoadingFaqs, setIsLoadingFaqs] = useState(false);
+  const [blogList, setBlogList] = useState([]);
+  const [isLoadingBlog, setIsLoadingBlog] = useState(false);
 
   // Filters state (Bookings)
   const [searchQuery, setSearchQuery] = useState('');
@@ -95,6 +107,38 @@ export default function AdminPortalPage() {
   const [newDoctorPhotoBase64, setNewDoctorPhotoBase64] = useState('');
   const [newDoctorPhotoPreview, setNewDoctorPhotoPreview] = useState('');
   const [isSubmittingDoctor, setIsSubmittingDoctor] = useState(false);
+
+  // Modal Tambah Layanan state
+  const [showServiceModal, setShowServiceModal] = useState(false);
+  const [newServiceTitle, setNewServiceTitle] = useState('');
+  const [newServiceSlug, setNewServiceSlug] = useState('');
+  const [newServiceDesc, setNewServiceDesc] = useState('');
+  const [newServiceDuration, setNewServiceDuration] = useState('45–60 Menit');
+  const [newServiceStatus, setNewServiceStatus] = useState('Aktif');
+  const [isSubmittingService, setIsSubmittingService] = useState(false);
+
+  // Modal Tambah Testimoni state
+  const [showTestimonialModal, setShowTestimonialModal] = useState(false);
+  const [newTestiName, setNewTestiName] = useState('');
+  const [newTestiRole, setNewTestiRole] = useState('Pasien tetap');
+  const [newTestiText, setNewTestiText] = useState('');
+  const [newTestiRating, setNewTestiRating] = useState(5);
+  const [isSubmittingTestimonial, setIsSubmittingTestimonial] = useState(false);
+
+  // Modal Tambah FAQ state
+  const [showFaqModal, setShowFaqModal] = useState(false);
+  const [newFaqQuestion, setNewFaqQuestion] = useState('');
+  const [newFaqAnswer, setNewFaqAnswer] = useState('');
+  const [newFaqCategory, setNewFaqCategory] = useState('Umum');
+  const [isSubmittingFaq, setIsSubmittingFaq] = useState(false);
+
+  // Modal Tambah Artikel Blog state
+  const [showBlogModal, setShowBlogModal] = useState(false);
+  const [newBlogTitle, setNewBlogTitle] = useState('');
+  const [newBlogSlug, setNewBlogSlug] = useState('');
+  const [newBlogDesc, setNewBlogDesc] = useState('');
+  const [newBlogService, setNewBlogService] = useState('General Checkup & Cleaning');
+  const [isSubmittingBlog, setIsSubmittingBlog] = useState(false);
 
   // Today & Tomorrow strings for filter
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
@@ -145,10 +189,75 @@ export default function AdminPortalPage() {
     }
   };
 
+  // Fetch konten Sheets (Layanan, Testimoni, FAQ, Blog)
+  const fetchServices = async () => {
+    setIsLoadingServices(true);
+    try {
+      const res = await fetch('/api/admin/services');
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.data)) {
+        setServicesList(data.data);
+      }
+    } catch (err) {
+      console.error('Fetch services error:', err);
+    } finally {
+      setIsLoadingServices(false);
+    }
+  };
+
+  const fetchTestimonials = async () => {
+    setIsLoadingTestimonials(true);
+    try {
+      const res = await fetch('/api/admin/testimonials');
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.data)) {
+        setTestimonialsList(data.data);
+      }
+    } catch (err) {
+      console.error('Fetch testimonials error:', err);
+    } finally {
+      setIsLoadingTestimonials(false);
+    }
+  };
+
+  const fetchFaqs = async () => {
+    setIsLoadingFaqs(true);
+    try {
+      const res = await fetch('/api/admin/faqs');
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.data)) {
+        setFaqsList(data.data);
+      }
+    } catch (err) {
+      console.error('Fetch faqs error:', err);
+    } finally {
+      setIsLoadingFaqs(false);
+    }
+  };
+
+  const fetchBlog = async () => {
+    setIsLoadingBlog(true);
+    try {
+      const res = await fetch('/api/admin/blog');
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.data)) {
+        setBlogList(data.data);
+      }
+    } catch (err) {
+      console.error('Fetch blog error:', err);
+    } finally {
+      setIsLoadingBlog(false);
+    }
+  };
+
   useEffect(() => {
     if (isAuthenticated) {
       fetchBookings();
       fetchDoctors();
+      fetchServices();
+      fetchTestimonials();
+      fetchFaqs();
+      fetchBlog();
     }
   }, [isAuthenticated]);
 
@@ -291,6 +400,138 @@ export default function AdminPortalPage() {
     }
   };
 
+  // Submit Layanan Baru
+  const handleServiceSubmit = async (e) => {
+    e.preventDefault();
+    if (!newServiceTitle) return;
+
+    setIsSubmittingService(true);
+    try {
+      const res = await fetch('/api/admin/services', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newServiceTitle,
+          slug: newServiceSlug,
+          description: newServiceDesc,
+          duration: newServiceDuration,
+          status: newServiceStatus,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setShowServiceModal(false);
+        setNewServiceTitle('');
+        setNewServiceSlug('');
+        setNewServiceDesc('');
+        setNewServiceDuration('45–60 Menit');
+        setNewServiceStatus('Aktif');
+        await fetchServices();
+      }
+    } catch (err) {
+      console.error('Add service error:', err);
+    } finally {
+      setIsSubmittingService(false);
+    }
+  };
+
+  // Submit Testimoni Baru
+  const handleTestimonialSubmit = async (e) => {
+    e.preventDefault();
+    if (!newTestiName || !newTestiText) return;
+
+    setIsSubmittingTestimonial(true);
+    try {
+      const res = await fetch('/api/admin/testimonials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newTestiName,
+          role: newTestiRole,
+          text: newTestiText,
+          rating: newTestiRating,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setShowTestimonialModal(false);
+        setNewTestiName('');
+        setNewTestiRole('Pasien tetap');
+        setNewTestiText('');
+        setNewTestiRating(5);
+        await fetchTestimonials();
+      }
+    } catch (err) {
+      console.error('Add testimonial error:', err);
+    } finally {
+      setIsSubmittingTestimonial(false);
+    }
+  };
+
+  // Submit FAQ Baru
+  const handleFaqSubmit = async (e) => {
+    e.preventDefault();
+    if (!newFaqQuestion || !newFaqAnswer) return;
+
+    setIsSubmittingFaq(true);
+    try {
+      const res = await fetch('/api/admin/faqs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: newFaqQuestion,
+          answer: newFaqAnswer,
+          category: newFaqCategory,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setShowFaqModal(false);
+        setNewFaqQuestion('');
+        setNewFaqAnswer('');
+        setNewFaqCategory('Umum');
+        await fetchFaqs();
+      }
+    } catch (err) {
+      console.error('Add faq error:', err);
+    } finally {
+      setIsSubmittingFaq(false);
+    }
+  };
+
+  // Submit Artikel Blog Baru
+  const handleBlogSubmit = async (e) => {
+    e.preventDefault();
+    if (!newBlogTitle) return;
+
+    setIsSubmittingBlog(true);
+    try {
+      const res = await fetch('/api/admin/blog', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newBlogTitle,
+          slug: newBlogSlug,
+          description: newBlogDesc,
+          service: newBlogService,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setShowBlogModal(false);
+        setNewBlogTitle('');
+        setNewBlogSlug('');
+        setNewBlogDesc('');
+        setNewBlogService('General Checkup & Cleaning');
+        await fetchBlog();
+      }
+    } catch (err) {
+      console.error('Add blog error:', err);
+    } finally {
+      setIsSubmittingBlog(false);
+    }
+  };
+
   // Filtered Bookings List
   const filteredBookings = useMemo(() => {
     return bookings.filter((b) => {
@@ -317,14 +558,24 @@ export default function AdminPortalPage() {
     });
   }, [bookings, searchQuery, statusFilter, dateFilter, todayStr, tomorrowStr]);
 
-  // Statistics
+  // Statistics (reservasi + isi konten Sheets)
   const stats = useMemo(() => {
     const total = bookings.length;
     const todayCount = bookings.filter((b) => b.date.includes(todayStr)).length;
     const pendingCount = bookings.filter((b) => b.status.toLowerCase().includes('pending')).length;
     const confirmedCount = bookings.filter((b) => b.status.toLowerCase().includes('konfirmasi') || b.status.toLowerCase().includes('selesai')).length;
-    return { total, todayCount, pendingCount, confirmedCount };
-  }, [bookings, todayStr]);
+    return {
+      total,
+      todayCount,
+      pendingCount,
+      confirmedCount,
+      doctorsCount: doctorsList.length,
+      servicesCount: servicesList.length,
+      testimonialsCount: testimonialsList.length,
+      faqsCount: faqsList.length,
+      blogCount: blogList.length,
+    };
+  }, [bookings, todayStr, doctorsList, servicesList, testimonialsList, faqsList, blogList]);
 
   // WhatsApp quick reminder link
   const getWhatsAppReminderUrl = (b) => {
@@ -332,6 +583,74 @@ export default function AdminPortalPage() {
     const phone = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
     const msg = `Halo ${b.name}, kami dari *ADS Dental Studio Pluit* ingin mengonfirmasi jadwal reservasi Anda:\n\n🎫 *No. Antrian:* ${b.queueNumber}\n📅 *Tanggal:* ${b.date}\n⏰ *Jam:* ${b.time} WIB\n👨‍⚕️ *Dokter:* ${b.doctor}\n🦷 *Layanan:* ${b.service}\n\nMohon konfirmasi kesediaan kehadiran Anda. Harap tiba 10 menit lebih awal di Jl. Pluit Karang Indah Timur No.57. Terima kasih! 🙏`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  };
+
+  // Kartu statistik kecil untuk baris ringkasan klinik
+  const StatCard = ({ label, value, icon, tint }) => (
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+      <div>
+        <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
+          {label}
+        </p>
+        <h3 className={`text-xl sm:text-3xl font-black ${tint}`}>{value}</h3>
+      </div>
+      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
+        {icon}
+      </div>
+    </div>
+  );
+
+  // Tombol "+ Tambah" di header sesuai tab aktif
+  const renderAddButton = () => {
+    const btnClass =
+      'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer active:scale-98';
+    if (activeTab === 'bookings') {
+      return (
+        <button onClick={() => setShowWalkInModal(true)} className={btnClass}>
+          <Plus className="w-4 h-4" />
+          <span className="hidden sm:inline">Tambah Pasien Walk-in</span>
+          <span className="sm:hidden">Pasien</span>
+        </button>
+      );
+    }
+    if (activeTab === 'doctors') {
+      return (
+        <button onClick={() => setShowDoctorModal(true)} className={btnClass}>
+          <Plus className="w-4 h-4" />
+          <span>Tambah Dokter</span>
+        </button>
+      );
+    }
+    if (activeTab === 'services') {
+      return (
+        <button onClick={() => setShowServiceModal(true)} className={btnClass}>
+          <Plus className="w-4 h-4" />
+          <span>Tambah Layanan</span>
+        </button>
+      );
+    }
+    if (activeTab === 'testimonials') {
+      return (
+        <button onClick={() => setShowTestimonialModal(true)} className={btnClass}>
+          <Plus className="w-4 h-4" />
+          <span>Tambah Testimoni</span>
+        </button>
+      );
+    }
+    if (activeTab === 'faqs') {
+      return (
+        <button onClick={() => setShowFaqModal(true)} className={btnClass}>
+          <Plus className="w-4 h-4" />
+          <span>Tambah FAQ</span>
+        </button>
+      );
+    }
+    return (
+      <button onClick={() => setShowBlogModal(true)} className={btnClass}>
+        <Plus className="w-4 h-4" />
+        <span>Tambah Artikel</span>
+      </button>
+    );
   };
 
   // ═══════════════════════════════════════════════
@@ -362,7 +681,7 @@ export default function AdminPortalPage() {
                   setPinInput(e.target.value);
                   setPinError(false);
                 }}
-                placeholder="Masukkan PIN Admin (123456)"
+                placeholder="Masukkan PIN Admin"
                 className="w-full text-center tracking-[0.3em] font-mono text-lg py-3.5 px-4 bg-white/15 border border-white/25 rounded-2xl text-white placeholder:text-white/40 placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-teal-400 focus:bg-white/20 transition-all"
                 autoFocus
               />
@@ -370,7 +689,7 @@ export default function AdminPortalPage() {
 
             {pinError && (
               <p className="text-xs font-semibold text-rose-300 animate-shake">
-                ⚠️ PIN salah! Gunakan PIN default: <strong>123456</strong>
+                ⚠️ PIN salah! Silakan coba lagi.
               </p>
             )}
 
@@ -382,11 +701,10 @@ export default function AdminPortalPage() {
             </button>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
+          <div className="mt-8 pt-6 border-t border-white/10 text-xs text-white/50">
             <Link href="/" className="hover:text-white transition-colors">
               ← Kembali ke Website
             </Link>
-            <span>PIN Standar: 123456</span>
           </div>
         </div>
       </div>
@@ -428,36 +746,23 @@ export default function AdminPortalPage() {
 
           {/* Right Action Buttons */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {activeTab === 'bookings' ? (
-              <button
-                onClick={() => setShowWalkInModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer active:scale-98"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">Tambah Pasien Walk-in</span>
-                <span className="sm:hidden">Pasien</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => setShowDoctorModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer active:scale-98"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Tambah Dokter</span>
-              </button>
-            )}
+            {renderAddButton()}
 
             {/* Refresh Live */}
             <button
               onClick={() => {
                 fetchBookings();
                 fetchDoctors();
+                fetchServices();
+                fetchTestimonials();
+                fetchFaqs();
+                fetchBlog();
               }}
-              disabled={isLoadingBookings || isLoadingDoctors}
+              disabled={isLoadingBookings || isLoadingDoctors || isLoadingServices || isLoadingTestimonials || isLoadingFaqs || isLoadingBlog}
               title="Perbarui Data dari Google Sheets"
               className="p-2 sm:p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all cursor-pointer active:scale-95"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoadingBookings || isLoadingDoctors ? 'animate-spin text-primary' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoadingBookings || isLoadingDoctors || isLoadingServices || isLoadingTestimonials || isLoadingFaqs || isLoadingBlog ? 'animate-spin text-primary' : ''}`} />
             </button>
 
             {/* Logout */}
@@ -472,7 +777,7 @@ export default function AdminPortalPage() {
         </div>
 
         {/* ── MAIN TABS SWITCHER ── */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 border-t border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 border-t border-slate-100 overflow-x-auto whitespace-nowrap">
           <button
             type="button"
             onClick={() => setActiveTab('bookings')}
@@ -504,76 +809,94 @@ export default function AdminPortalPage() {
               {doctorsList.length}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('services')}
+            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === 'services'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Layanan</span>
+            <span className="bg-violet-50 text-violet-700 text-[11px] px-2 py-0.5 rounded-full font-bold">
+              {servicesList.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('testimonials')}
+            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === 'testimonials'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>Testimoni</span>
+            <span className="bg-rose-50 text-rose-700 text-[11px] px-2 py-0.5 rounded-full font-bold">
+              {testimonialsList.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('faqs')}
+            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === 'faqs'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <HelpCircle className="w-4 h-4" />
+            <span>FAQ</span>
+            <span className="bg-blue-50 text-blue-700 text-[11px] px-2 py-0.5 rounded-full font-bold">
+              {faqsList.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('blog')}
+            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === 'blog'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>Blog</span>
+            <span className="bg-slate-100 text-slate-600 text-[11px] px-2 py-0.5 rounded-full font-bold">
+              {blogList.length}
+            </span>
+          </button>
         </div>
       </header>
 
       {/* ── MAIN CONTENT CONTAINER ── */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
 
+        {/* ── RINGKASAN KLINIK: reservasi + dokter + konten Sheets ── */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
+          <StatCard label="Total Reservasi" value={stats.total} icon={<Users className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-slate-900" />
+          <StatCard label="Jadwal Hari Ini" value={stats.todayCount} icon={<Calendar className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-emerald-600" />
+          <StatCard label="Pending Konfirmasi" value={stats.pendingCount} icon={<Clock3 className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-amber-500" />
+          <StatCard label="Dikonfirmasi" value={stats.confirmedCount} icon={<UserCheck className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-blue-600" />
+          <StatCard label="Tim Dokter" value={stats.doctorsCount} icon={<Stethoscope className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-teal-600" />
+          <StatCard label="Layanan" value={stats.servicesCount} icon={<Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-violet-600" />
+          <StatCard label="Testimoni" value={stats.testimonialsCount} icon={<MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-rose-500" />
+          <StatCard label="FAQ" value={stats.faqsCount} icon={<HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-blue-600" />
+          <StatCard label="Artikel Blog" value={stats.blogCount} icon={<FileText className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-slate-700" />
+        </div>
+
         {/* ═══════════════════════════════════════════
             TAB 1: ANTRIAN & RESERVASI PASIEN
             ═══════════════════════════════════════════ */}
         {activeTab === 'bookings' && (
           <>
-            {/* ── KPI METRICS CARDS ── */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
-              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
-                <div>
-                  <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                    Total Reservasi
-                  </p>
-                  <h3 className="text-xl sm:text-3xl font-black text-slate-900">
-                    {stats.total}
-                  </h3>
-                </div>
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-teal-50 text-primary flex items-center justify-center shrink-0">
-                  <Users className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
-                <div>
-                  <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                    Jadwal Hari Ini
-                  </p>
-                  <h3 className="text-xl sm:text-3xl font-black text-emerald-600">
-                    {stats.todayCount}
-                  </h3>
-                </div>
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <Calendar className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
-                <div>
-                  <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                    Pending Konfirmasi
-                  </p>
-                  <h3 className="text-xl sm:text-3xl font-black text-amber-500">
-                    {stats.pendingCount}
-                  </h3>
-                </div>
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                  <Clock3 className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
-                <div>
-                  <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                    Dikonfirmasi
-                  </p>
-                  <h3 className="text-xl sm:text-3xl font-black text-blue-600">
-                    {stats.confirmedCount}
-                  </h3>
-                </div>
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                  <UserCheck className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-              </div>
-            </div>
-
             {/* ── FILTER & SEARCH ── */}
             <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs mb-6">
               <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4">
@@ -895,6 +1218,281 @@ export default function AdminPortalPage() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════
+            TAB 3: LAYANAN (TAB 'LAYANAN' SHEETS)
+            ═══════════════════════════════════════════ */}
+        {activeTab === 'services' && (
+          <div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                  Daftar Layanan Klinik
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Tersimpan di Tab <strong>Layanan</strong> Google Sheets dan tampil di halaman layanan website.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowServiceModal(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Tambah Layanan</span>
+              </button>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              {isLoadingServices ? (
+                <div className="p-12 text-center text-slate-400">
+                  <RefreshCw className="w-8 h-8 animate-spin mx-auto text-primary mb-3" />
+                  <p className="text-sm font-semibold">Mengambil data layanan dari Google Sheets...</p>
+                </div>
+              ) : servicesList.length === 0 ? (
+                <div className="p-12 text-center text-slate-400">
+                  <Sparkles className="w-10 h-10 mx-auto text-slate-300 mb-3" />
+                  <p className="text-base font-bold text-slate-700">Belum Ada Layanan di Tab "Layanan"</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Klik tombol "+ Tambah Layanan" untuk memasukkan layanan pertama.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <th className="py-3.5 px-4">ID</th>
+                        <th className="py-3.5 px-4">Nama Layanan</th>
+                        <th className="py-3.5 px-4">Slug</th>
+                        <th className="py-3.5 px-4">Deskripsi</th>
+                        <th className="py-3.5 px-4">Durasi</th>
+                        <th className="py-3.5 px-4">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                      {servicesList.map((sv) => (
+                        <tr key={sv.id || sv.slug} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-3.5 px-4 font-mono font-bold text-primary">{sv.id}</td>
+                          <td className="py-3.5 px-4 font-bold text-slate-900">{sv.title}</td>
+                          <td className="py-3.5 px-4 font-mono text-xs text-slate-500">{sv.slug}</td>
+                          <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">{sv.shortDescription || sv.description}</td>
+                          <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{sv.duration}</td>
+                          <td className="py-3.5 px-4">
+                            <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                              {sv.status || 'Aktif'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════
+            TAB 4: TESTIMONI (TAB 'TESTIMONI' SHEETS)
+            ═══════════════════════════════════════════ */}
+        {activeTab === 'testimonials' && (
+          <div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                  Testimoni Pasien
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Tersimpan di Tab <strong>Testimoni</strong> Google Sheets dan tampil di halaman utama website.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowTestimonialModal(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Tambah Testimoni</span>
+              </button>
+            </div>
+
+            {isLoadingTestimonials ? (
+              <div className="p-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">
+                <RefreshCw className="w-8 h-8 animate-spin mx-auto text-primary mb-3" />
+                <p className="text-sm font-semibold">Mengambil data testimoni dari Google Sheets...</p>
+              </div>
+            ) : testimonialsList.length === 0 ? (
+              <div className="p-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">
+                <MessageSquare className="w-10 h-10 mx-auto text-slate-300 mb-3" />
+                <p className="text-base font-bold text-slate-700">Belum Ada Testimoni di Tab "Testimoni"</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Klik tombol "+ Tambah Testimoni" untuk memasukkan testimoni pertama.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {testimonialsList.map((t, idx) => (
+                  <div
+                    key={`${t.name}-${idx}`}
+                    className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition-all"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-amber-500 text-sm tracking-widest" aria-label={`Rating ${t.rating} dari 5`}>
+                        {'★'.repeat(Math.max(0, Math.min(5, Number(t.rating) || 0)))}
+                        {'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t.rating) || 0)))}
+                      </span>
+                      <span className="text-[11px] text-slate-400 font-medium">{t.timeAgo}</span>
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed mb-4">"{t.text}"</p>
+                    <div className="pt-3 border-t border-slate-100 flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-black text-sm">
+                        {(t.name || '?').charAt(0)}
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-slate-900 leading-tight">{t.name}</p>
+                        <p className="text-[11px] text-slate-500">{t.role}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════
+            TAB 5: FAQ (TAB 'FAQ' SHEETS)
+            ═══════════════════════════════════════════ */}
+        {activeTab === 'faqs' && (
+          <div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                  Pertanyaan yang Sering Diajukan (FAQ)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Tersimpan di Tab <strong>FAQ</strong> Google Sheets dan tampil di bagian FAQ website.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowFaqModal(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Tambah FAQ</span>
+              </button>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              {isLoadingFaqs ? (
+                <div className="p-12 text-center text-slate-400">
+                  <RefreshCw className="w-8 h-8 animate-spin mx-auto text-primary mb-3" />
+                  <p className="text-sm font-semibold">Mengambil data FAQ dari Google Sheets...</p>
+                </div>
+              ) : faqsList.length === 0 ? (
+                <div className="p-12 text-center text-slate-400">
+                  <HelpCircle className="w-10 h-10 mx-auto text-slate-300 mb-3" />
+                  <p className="text-base font-bold text-slate-700">Belum Ada FAQ di Tab "FAQ"</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Klik tombol "+ Tambah FAQ" untuk memasukkan pertanyaan pertama.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <th className="py-3.5 px-4">Pertanyaan</th>
+                        <th className="py-3.5 px-4">Jawaban</th>
+                        <th className="py-3.5 px-4">Kategori</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                      {faqsList.map((f, idx) => (
+                        <tr key={`${f.question}-${idx}`} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-3.5 px-4 font-bold text-slate-900 align-top">{f.question}</td>
+                          <td className="py-3.5 px-4 text-slate-600 align-top max-w-md">{f.answer}</td>
+                          <td className="py-3.5 px-4 align-top">
+                            <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 whitespace-nowrap">
+                              {f.category || 'Umum'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════
+            TAB 6: BLOG (TAB 'BLOG' SHEETS)
+            ═══════════════════════════════════════════ */}
+        {activeTab === 'blog' && (
+          <div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                  Artikel Blog
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Tersimpan di Tab <strong>Blog</strong> Google Sheets. Isi artikel lengkap masih dibaca dari file
+                  artikel per-slug di website — tab ini mengelola daftar artikelnya.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowBlogModal(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-all shadow-sm cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Tambah Artikel</span>
+              </button>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              {isLoadingBlog ? (
+                <div className="p-12 text-center text-slate-400">
+                  <RefreshCw className="w-8 h-8 animate-spin mx-auto text-primary mb-3" />
+                  <p className="text-sm font-semibold">Mengambil data blog dari Google Sheets...</p>
+                </div>
+              ) : blogList.length === 0 ? (
+                <div className="p-12 text-center text-slate-400">
+                  <FileText className="w-10 h-10 mx-auto text-slate-300 mb-3" />
+                  <p className="text-base font-bold text-slate-700">Belum Ada Artikel di Tab "Blog"</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Klik tombol "+ Tambah Artikel" untuk memasukkan artikel pertama.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <th className="py-3.5 px-4">Slug</th>
+                        <th className="py-3.5 px-4">Judul</th>
+                        <th className="py-3.5 px-4">Layanan</th>
+                        <th className="py-3.5 px-4">Tanggal</th>
+                        <th className="py-3.5 px-4">Waktu Baca</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                      {blogList.map((p) => (
+                        <tr key={p.slug} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-3.5 px-4 font-mono text-xs text-slate-500">{p.slug}</td>
+                          <td className="py-3.5 px-4 font-bold text-slate-900 max-w-xs">{p.title}</td>
+                          <td className="py-3.5 px-4 text-slate-600">{p.service}</td>
+                          <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{p.date}</td>
+                          <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{p.readTime}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -1277,6 +1875,402 @@ export default function AdminPortalPage() {
         </div>
       )}
 
+      {/* ═══════════════════════════════════════════
+          MODAL 3: TAMBAH LAYANAN
+          ═══════════════════════════════════════════ */}
+      {showServiceModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Tambah Layanan Baru</h3>
+                <p className="text-xs text-slate-500">
+                  Data otomatis masuk ke Tab <strong>Layanan</strong> di Google Sheets
+                </p>
+              </div>
+              <button
+                onClick={() => setShowServiceModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleServiceSubmit} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Nama Layanan <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newServiceTitle}
+                  onChange={(e) => setNewServiceTitle(e.target.value)}
+                  placeholder="Contoh: Scaling & Polishing"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Slug (opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={newServiceSlug}
+                    onChange={(e) => setNewServiceSlug(e.target.value)}
+                    placeholder="Otomatis dari nama"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Durasi
+                  </label>
+                  <input
+                    type="text"
+                    value={newServiceDuration}
+                    onChange={(e) => setNewServiceDuration(e.target.value)}
+                    placeholder="Contoh: 45–60 Menit"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Deskripsi Singkat
+                </label>
+                <textarea
+                  rows={3}
+                  value={newServiceDesc}
+                  onChange={(e) => setNewServiceDesc(e.target.value)}
+                  placeholder="Contoh: Pembersihan karang gigi profesional untuk gigi yang lebih bersih dan sehat."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Status
+                </label>
+                <select
+                  value={newServiceStatus}
+                  onChange={(e) => setNewServiceStatus(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                >
+                  <option value="Aktif">Aktif</option>
+                  <option value="Nonaktif">Nonaktif</option>
+                </select>
+              </div>
+
+              <div className="pt-3 flex gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowServiceModal(false)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingService}
+                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                >
+                  {isSubmittingService ? 'Menyimpan...' : 'Simpan Layanan ke Google Sheets'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════
+          MODAL 4: TAMBAH TESTIMONI
+          ═══════════════════════════════════════════ */}
+      {showTestimonialModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Tambah Testimoni Baru</h3>
+                <p className="text-xs text-slate-500">
+                  Data otomatis masuk ke Tab <strong>Testimoni</strong> di Google Sheets
+                </p>
+              </div>
+              <button
+                onClick={() => setShowTestimonialModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleTestimonialSubmit} className="space-y-3.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Nama Pasien <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newTestiName}
+                    onChange={(e) => setNewTestiName(e.target.value)}
+                    placeholder="Contoh: Siti Nurhaliza"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Peran
+                  </label>
+                  <input
+                    type="text"
+                    value={newTestiRole}
+                    onChange={(e) => setNewTestiRole(e.target.value)}
+                    placeholder="Contoh: Pasien tetap"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Ulasan <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={newTestiText}
+                  onChange={(e) => setNewTestiText(e.target.value)}
+                  placeholder="Contoh: Dokter sangat ramah dan detail sekali dalam menjelaskan..."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Rating
+                </label>
+                <select
+                  value={newTestiRating}
+                  onChange={(e) => setNewTestiRating(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"
+                >
+                  <option value={5}>★★★★★ (5)</option>
+                  <option value={4}>★★★★☆ (4)</option>
+                  <option value={3}>★★★☆☆ (3)</option>
+                  <option value={2}>★★☆☆☆ (2)</option>
+                  <option value={1}>★☆☆☆☆ (1)</option>
+                </select>
+              </div>
+
+              <div className="pt-3 flex gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowTestimonialModal(false)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingTestimonial}
+                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                >
+                  {isSubmittingTestimonial ? 'Menyimpan...' : 'Simpan Testimoni ke Google Sheets'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════
+          MODAL 5: TAMBAH FAQ
+          ═══════════════════════════════════════════ */}
+      {showFaqModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Tambah FAQ Baru</h3>
+                <p className="text-xs text-slate-500">
+                  Data otomatis masuk ke Tab <strong>FAQ</strong> di Google Sheets
+                </p>
+              </div>
+              <button
+                onClick={() => setShowFaqModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleFaqSubmit} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Pertanyaan <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newFaqQuestion}
+                  onChange={(e) => setNewFaqQuestion(e.target.value)}
+                  placeholder="Contoh: Apakah scaling menyakitkan?"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Jawaban <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={newFaqAnswer}
+                  onChange={(e) => setNewFaqAnswer(e.target.value)}
+                  placeholder="Contoh: Tidak. Kami menggunakan anestesi lokal sehingga Anda merasa nyaman."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Kategori
+                </label>
+                <input
+                  type="text"
+                  value={newFaqCategory}
+                  onChange={(e) => setNewFaqCategory(e.target.value)}
+                  placeholder="Contoh: Scaling, Umum, Behel"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div className="pt-3 flex gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowFaqModal(false)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingFaq}
+                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                >
+                  {isSubmittingFaq ? 'Menyimpan...' : 'Simpan FAQ ke Google Sheets'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════
+          MODAL 6: TAMBAH ARTIKEL BLOG
+          ═══════════════════════════════════════════ */}
+      {showBlogModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Tambah Artikel Blog</h3>
+                <p className="text-xs text-slate-500">
+                  Data otomatis masuk ke Tab <strong>Blog</strong> di Google Sheets. Tanggal diisi otomatis
+                  hari ini; isi artikel lengkap tetap ditulis di file artikel per-slug website.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowBlogModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleBlogSubmit} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Judul Artikel <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newBlogTitle}
+                  onChange={(e) => setNewBlogTitle(e.target.value)}
+                  placeholder="Contoh: Kenapa Scaling Setiap 6 Bulan Itu Penting"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Slug (opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={newBlogSlug}
+                    onChange={(e) => setNewBlogSlug(e.target.value)}
+                    placeholder="Otomatis dari judul"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Layanan Terkait
+                  </label>
+                  <input
+                    type="text"
+                    value={newBlogService}
+                    onChange={(e) => setNewBlogService(e.target.value)}
+                    placeholder="Contoh: Scaling & Polishing"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Deskripsi Singkat
+                </label>
+                <textarea
+                  rows={3}
+                  value={newBlogDesc}
+                  onChange={(e) => setNewBlogDesc(e.target.value)}
+                  placeholder="Contoh: Penjelasan singkat kenapa scaling rutin penting untuk kesehatan gigi dan gusi."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+
+              <div className="pt-3 flex gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowBlogModal(false)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingBlog}
+                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                >
+                  {isSubmittingBlog ? 'Menyimpan...' : 'Simpan Artikel ke Google Sheets'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
+
