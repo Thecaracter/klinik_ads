@@ -57,7 +57,7 @@ export default function DigitalTicketModal({ ticket, onClose }) {
           <button
             onClick={onClose}
             aria-label="Tutup Struk"
-            className="absolute -top-10 right-0 sm:-top-11 sm:-right-2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors backdrop-blur-sm z-20 cursor-pointer"
+            className="absolute -top-12 right-0 sm:-top-12 sm:-right-2 w-11 h-11 min-h-11 min-w-11 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors backdrop-blur-sm z-20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
@@ -229,7 +229,7 @@ export default function DigitalTicketModal({ ticket, onClose }) {
                 <button
                   type="button"
                   onClick={handleOpenWhatsApp}
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all hover:-translate-y-0.5 cursor-pointer active:scale-98"
+                  className="w-full py-3 px-4 min-h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all hover:-translate-y-0.5 cursor-pointer active:scale-98"
                 >
                   <svg className="w-4 h-4 fill-currentColor shrink-0" viewBox="0 0 24 24">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
@@ -242,7 +242,7 @@ export default function DigitalTicketModal({ ticket, onClose }) {
                   <button
                     type="button"
                     onClick={handlePrint}
-                    className="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-98"
+                    className="py-2.5 px-3 min-h-11 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-98"
                   >
                     <Printer className="w-3.5 h-3.5 shrink-0" />
                     <span>Cetak / PDF</span>
@@ -252,7 +252,7 @@ export default function DigitalTicketModal({ ticket, onClose }) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors cursor-pointer active:scale-98"
+                    className="py-2.5 px-3 min-h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors cursor-pointer active:scale-98"
                   >
                     <span>Selesai</span>
                   </button>

@@ -640,7 +640,8 @@ export default function AdminPortalPage() {
       return (
         <button onClick={() => setShowDoctorModal(true)} className={btnClass}>
           <Plus className="w-4 h-4" />
-          <span>Tambah Dokter</span>
+          <span className="hidden sm:inline">Tambah Dokter</span>
+          <span className="sm:hidden">Dokter</span>
         </button>
       );
     }
@@ -648,7 +649,8 @@ export default function AdminPortalPage() {
       return (
         <button onClick={() => setShowServiceModal(true)} className={btnClass}>
           <Plus className="w-4 h-4" />
-          <span>Tambah Layanan</span>
+          <span className="hidden sm:inline">Tambah Layanan</span>
+          <span className="sm:hidden">Layanan</span>
         </button>
       );
     }
@@ -656,7 +658,8 @@ export default function AdminPortalPage() {
       return (
         <button onClick={() => setShowTestimonialModal(true)} className={btnClass}>
           <Plus className="w-4 h-4" />
-          <span>Tambah Testimoni</span>
+          <span className="hidden sm:inline">Tambah Testimoni</span>
+          <span className="sm:hidden">Testimoni</span>
         </button>
       );
     }
@@ -664,14 +667,16 @@ export default function AdminPortalPage() {
       return (
         <button onClick={() => setShowFaqModal(true)} className={btnClass}>
           <Plus className="w-4 h-4" />
-          <span>Tambah FAQ</span>
+          <span className="hidden sm:inline">Tambah FAQ</span>
+          <span className="sm:hidden">FAQ</span>
         </button>
       );
     }
     return (
       <button onClick={() => setShowBlogModal(true)} className={btnClass}>
         <Plus className="w-4 h-4" />
-        <span>Tambah Artikel</span>
+        <span className="hidden sm:inline">Tambah Artikel</span>
+        <span className="sm:hidden">Artikel</span>
       </button>
     );
   };
@@ -785,7 +790,7 @@ export default function AdminPortalPage() {
               }}
               disabled={isLoadingBookings || isLoadingDoctors || isLoadingServices || isLoadingTestimonials || isLoadingFaqs || isLoadingBlog}
               title="Perbarui Data dari Google Sheets"
-              className="p-2 sm:p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all cursor-pointer active:scale-95"
+              className="p-2 sm:p-2.5 min-h-11 min-w-11 flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               <RefreshCw className={`w-4 h-4 ${isLoadingBookings || isLoadingDoctors || isLoadingServices || isLoadingTestimonials || isLoadingFaqs || isLoadingBlog ? 'animate-spin text-primary' : ''}`} />
             </button>
@@ -794,7 +799,7 @@ export default function AdminPortalPage() {
             <button
               onClick={handleLogout}
               title="Keluar / Kunci Portal"
-              className="p-2 sm:p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 transition-all cursor-pointer active:scale-95"
+              className="p-2 sm:p-2.5 min-h-11 min-w-11 flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -806,7 +811,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('bookings')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'bookings'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -822,7 +827,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('doctors')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'doctors'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -838,7 +843,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('services')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'services'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -854,7 +859,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('testimonials')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'testimonials'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -870,7 +875,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('faqs')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'faqs'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -886,7 +891,7 @@ export default function AdminPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab('blog')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-11 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               activeTab === 'blog'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -905,7 +910,7 @@ export default function AdminPortalPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
 
         {/* ── RINGKASAN KLINIK: reservasi + dokter + konten Sheets ── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
           <StatCard label="Total Reservasi" value={stats.total} icon={<Users className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-slate-900" />
           <StatCard label="Jadwal Hari Ini" value={stats.todayCount} icon={<Calendar className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-emerald-600" />
           <StatCard label="Pending Konfirmasi" value={stats.pendingCount} icon={<Clock3 className="w-5 h-5 sm:w-6 sm:h-6" />} tint="text-amber-500" />
@@ -932,7 +937,7 @@ export default function AdminPortalPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari nama pasien, no. WA, antrian, atau dokter..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
 
@@ -941,7 +946,7 @@ export default function AdminPortalPage() {
                     <button
                       type="button"
                       onClick={() => setDateFilter('all')}
-                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                      className={`px-3 py-2.5 min-h-11 rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                         dateFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
@@ -950,7 +955,7 @@ export default function AdminPortalPage() {
                     <button
                       type="button"
                       onClick={() => setDateFilter('today')}
-                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                      className={`px-3 py-2.5 min-h-11 rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                         dateFilter === 'today' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
@@ -959,7 +964,7 @@ export default function AdminPortalPage() {
                     <button
                       type="button"
                       onClick={() => setDateFilter('tomorrow')}
-                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                      className={`px-3 py-2.5 min-h-11 rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                         dateFilter === 'tomorrow' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
@@ -970,7 +975,7 @@ export default function AdminPortalPage() {
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-3 py-3 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="px-3 py-3 min-h-11 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="all">Semua Status</option>
                     <option value="pending">Pending</option>
@@ -1111,7 +1116,7 @@ export default function AdminPortalPage() {
                                   <button
                                     onClick={() => handleStatusChange(b.rowNumber, 'Dikonfirmasi')}
                                     disabled={isUpdatingStatus}
-                                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
+                                    className="px-2.5 py-1 min-h-11 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
                                   >
                                     Konfirmasi
                                   </button>
@@ -1120,7 +1125,7 @@ export default function AdminPortalPage() {
                                   <button
                                     onClick={() => handleStatusChange(b.rowNumber, 'Selesai')}
                                     disabled={isUpdatingStatus}
-                                    className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
+                                    className="px-2.5 py-1 min-h-11 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
                                   >
                                     Selesai
                                   </button>
@@ -1129,7 +1134,7 @@ export default function AdminPortalPage() {
                                   <button
                                     onClick={() => handleStatusChange(b.rowNumber, 'Batal')}
                                     disabled={isUpdatingStatus}
-                                    className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-semibold transition-all cursor-pointer active:scale-95"
+                                    className="px-2 py-1 min-h-11 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-semibold transition-all cursor-pointer active:scale-95"
                                   >
                                     Batal
                                   </button>
@@ -1180,7 +1185,7 @@ export default function AdminPortalPage() {
                             href={getWhatsAppReminderUrl(b)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 min-h-7 rounded-md"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-3 py-2 min-h-11 rounded-md"
                           >
                             <MessageSquare className="w-3 h-3" />
                             <span>Chat WA</span>
@@ -1373,7 +1378,7 @@ export default function AdminPortalPage() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto hidden md:block">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -1402,6 +1407,27 @@ export default function AdminPortalPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+                {/* Kartu bertumpuk untuk layar kecil (di bawah md, ganti tabel) */}
+                <div className="md:hidden space-y-3">
+                  {servicesList.map((sv) => (
+                    <article key={sv.id || sv.slug} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="font-mono font-bold text-sm text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg">
+                          {sv.id}
+                        </span>
+                        <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">
+                          {sv.status || 'Aktif'}
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-slate-900 mt-3 leading-tight">{sv.title}</h3>
+                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">{sv.shortDescription || sv.description}</p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <span className="font-mono">{sv.slug}</span>
+                        {sv.duration && <span>{sv.duration}</span>}
+                      </div>
+                    </article>
+                  ))}
                 </div>
               )}
             </div>
@@ -1513,7 +1539,7 @@ export default function AdminPortalPage() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto hidden md:block">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -1536,6 +1562,20 @@ export default function AdminPortalPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+                {/* Kartu bertumpuk untuk layar kecil (di bawah md, ganti tabel) */}
+                <div className="md:hidden space-y-3">
+                  {faqsList.map((f, idx) => (
+                    <article key={`${f.question}-${idx}`} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-bold text-slate-900 leading-snug">{f.question}</h3>
+                        <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 whitespace-nowrap shrink-0">
+                          {f.category || 'Umum'}
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-600 mt-2 leading-relaxed">{f.answer}</p>
+                    </article>
+                  ))}
                 </div>
               )}
             </div>
@@ -1581,7 +1621,7 @@ export default function AdminPortalPage() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto hidden md:block">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -1605,6 +1645,20 @@ export default function AdminPortalPage() {
                     </tbody>
                   </table>
                 </div>
+                {/* Kartu bertumpuk untuk layar kecil (di bawah md, ganti tabel) */}
+                <div className="md:hidden space-y-3">
+                  {blogList.map((p) => (
+                    <article key={p.slug} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <h3 className="font-bold text-slate-900 leading-snug">{p.title}</h3>
+                      <p className="font-mono text-xs text-slate-500 mt-1 break-all">{p.slug}</p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <span>{p.service}</span>
+                        <span>{p.date}</span>
+                        <span>{p.readTime}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -1617,7 +1671,7 @@ export default function AdminPortalPage() {
           ═══════════════════════════════════════════ */}
       {showWalkInModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
@@ -1629,7 +1683,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowWalkInModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+                className="w-11 h-11 min-h-11 min-w-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1664,7 +1718,7 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
                     Tanggal <span className="text-rose-500">*</span>
@@ -1743,18 +1797,18 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="pt-3 flex gap-2 justify-end">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowWalkInModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2.5 min-h-11 w-full sm:w-auto rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingWalkIn}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                  className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
                   {isSubmittingWalkIn ? 'Menyimpan...' : 'Simpan ke Google Sheets'}
                 </button>
@@ -1769,7 +1823,7 @@ export default function AdminPortalPage() {
           ═══════════════════════════════════════════ */}
       {showDoctorModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
@@ -1781,7 +1835,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowDoctorModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+                className="w-11 h-11 min-h-11 min-w-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1802,7 +1856,7 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
                     Spesialisasi / Role <span className="text-rose-500">*</span>
@@ -1856,7 +1910,7 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
                     Jadwal Praktik
@@ -1968,18 +2022,18 @@ export default function AdminPortalPage() {
                 </div>
               </div>
 
-              <div className="pt-3 flex gap-2 justify-end">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowDoctorModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2.5 min-h-11 w-full sm:w-auto rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingDoctor}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                  className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
                   {isSubmittingDoctor ? 'Menyimpan...' : 'Simpan Dokter ke Google Sheets'}
                 </button>
@@ -1994,7 +2048,7 @@ export default function AdminPortalPage() {
           ═══════════════════════════════════════════ */}
       {showServiceModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Tambah Layanan Baru</h3>
@@ -2004,7 +2058,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowServiceModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+                className="w-11 h-11 min-h-11 min-w-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2025,7 +2079,7 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
                     Slug (opsional)
@@ -2079,18 +2133,18 @@ export default function AdminPortalPage() {
                 </select>
               </div>
 
-              <div className="pt-3 flex gap-2 justify-end">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowServiceModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2.5 min-h-11 w-full sm:w-auto rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingService}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                  className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
                   {isSubmittingService ? 'Menyimpan...' : 'Simpan Layanan ke Google Sheets'}
                 </button>
@@ -2105,7 +2159,7 @@ export default function AdminPortalPage() {
           ═══════════════════════════════════════════ */}
       {showTestimonialModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Tambah Testimoni Baru</h3>
@@ -2115,14 +2169,14 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowTestimonialModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+                className="w-11 h-11 min-h-11 min-w-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleTestimonialSubmit} className="space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
                     Nama Pasien <span className="text-rose-500">*</span>
@@ -2181,18 +2235,18 @@ export default function AdminPortalPage() {
                 </select>
               </div>
 
-              <div className="pt-3 flex gap-2 justify-end">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowTestimonialModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2.5 min-h-11 w-full sm:w-auto rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingTestimonial}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                  className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
                   {isSubmittingTestimonial ? 'Menyimpan...' : 'Simpan Testimoni ke Google Sheets'}
                 </button>
@@ -2207,7 +2261,7 @@ export default function AdminPortalPage() {
           ═══════════════════════════════════════════ */}
       {showFaqModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Tambah FAQ Baru</h3>
@@ -2217,7 +2271,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowFaqModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+                className="w-11 h-11 min-h-11 min-w-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2265,18 +2319,18 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="pt-3 flex gap-2 justify-end">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowFaqModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2.5 min-h-11 w-full sm:w-auto rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingFaq}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                  className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
                   {isSubmittingFaq ? 'Menyimpan...' : 'Simpan FAQ ke Google Sheets'}
                 </button>
@@ -2291,7 +2345,7 @@ export default function AdminPortalPage() {
           ═══════════════════════════════════════════ */}
       {showBlogModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Tambah Artikel Blog</h3>
@@ -2302,7 +2356,7 @@ export default function AdminPortalPage() {
               </div>
               <button
                 onClick={() => setShowBlogModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+                className="w-11 h-11 min-h-11 min-w-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2323,7 +2377,7 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">
                     Slug (opsional)
@@ -2363,18 +2417,18 @@ export default function AdminPortalPage() {
                 />
               </div>
 
-              <div className="pt-3 flex gap-2 justify-end">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowBlogModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2.5 min-h-11 w-full sm:w-auto rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingBlog}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
+                  className="px-5 py-2.5 min-h-11 w-full sm:w-auto justify-center rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5"
                 >
                   {isSubmittingBlog ? 'Menyimpan...' : 'Simpan Artikel ke Google Sheets'}
                 </button>
