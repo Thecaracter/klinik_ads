@@ -8,9 +8,14 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  schedule:
+    # Setiap Senin 03:00 UTC — hanya job "perf" yang jalan di jadwal ini.
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
 
     runs-on: ubuntu-latest
 
@@ -28,3 +33,38 @@ jobs:
         cache: 'npm'
     - run: npm ci
     - run: npm run build --if-present
+
+  test:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]
+        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+    - run: npm ci
+    - run: npm test
+
+  perf:
+    # Hanya jalan terjadwal (Senin 03:00 UTC) atau saat dipicu manual.
+    # Menguji endpoint GET publik produksi — tidak menyentuh data.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Use Node.js 22.x
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22.x
+    - run: npm run test:perf
