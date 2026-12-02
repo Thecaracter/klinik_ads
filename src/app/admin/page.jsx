@@ -327,8 +327,11 @@ export default function AdminPortalPage() {
     }
   };
 
-  // Handle Logout
+  // Handle Logout — hapus juga cookie sesi di server agar token tidak
+  // tetap berlaku 12 jam setelah logout. Kegagalan request diabaikan:
+  // logout lokal tetap lanjut walau pemanggilan DELETE gagal.
   const handleLogout = () => {
+    fetch('/api/admin/auth', { method: 'DELETE' }).catch(() => {});
     setIsAuthenticated(false);
     sessionStorage.removeItem('ads_admin_auth');
     setPinInput('');
