@@ -3,130 +3,130 @@ import BlogCTA from '@/components/ui/BlogCTA';
 export default function BracesInvisalignArticle() {
   return (
     <>
-      <p>If you&apos;re reading this, you&apos;re probably weighing two options: traditional metal braces or Invisalign clear aligners. Maybe you&apos;ve gotten opinions from friends, scrolled through before-and-after posts online, or seen those Invisalign ads that make it look like you can straighten your teeth with a few invisible trays and be done in six months.</p>
+      <p>Jika Anda membaca ini, Anda mungkin sedang mempertimbangkan dua pilihan: behel logam tradisional atau aligner bening Invisalign. Mungkin Anda sudah mendapatkan pendapat dari teman, menelusuri foto sebelum-sesudah di internet, atau melihat iklan Invisalign yang membuatnya tampak seperti Anda bisa meluruskan gigi dengan beberapa tray tak terlihat dan selesai dalam enam bulan.</p>
 
-      <p>As someone who works with both systems regularly, I want to give you the comparison you actually need — not the one either company wants you to hear. Both are excellent tools. Neither is universally &quot;better.&quot; The right choice depends almost entirely on your specific situation.</p>
+      <p>Sebagai seseorang yang bekerja dengan kedua sistem secara rutin, saya ingin memberikan perbandingan yang benar-benar Anda butuhkan — bukan perbandingan yang diinginkan kedua perusahaan untuk Anda dengar. Keduanya adalah alat yang sangat baik. Tidak ada yang secara universal &quot;lebih baik.&quot; Pilihan yang tepat hampir sepenuhnya bergantung pada situasi spesifik Anda.</p>
 
-      <h2>How They Work: The Fundamental Difference</h2>
+      <h2>Cara Kerjanya: Perbedaan Mendasar</h2>
 
-      <p><strong>Traditional braces</strong> use brackets bonded to each tooth, connected by a metal wire. The orthodontist periodically adjusts the wire, applying controlled pressure that moves teeth into their planned positions. Braces work 24/7 and can address virtually any complexity of alignment issue.</p>
+      <p><strong>Behel tradisional</strong> menggunakan braket yang direkatkan pada setiap gigi, dihubungkan oleh kawat logam. Ortodontis secara berkala menyesuaikan kawat, menerapkan tekanan terkendali yang menggerakkan gigi ke posisi yang direncanakan. Behel bekerja 24/7 dan bisa menangani hampir semua tingkat kerumitan masalah keselarasan.</p>
 
-      <p><strong>Invisalign</strong> uses a series of custom-made clear plastic trays (called aligners) that fit snugly over your teeth. Each set of aligners is slightly different, gradually shifting your teeth as you progress through the series. You wear them 20-22 hours a day, removing them only to eat, drink anything other than water, and brush your teeth.</p>
+      <p><strong>Invisalign</strong> menggunakan serangkaian tray plastik bening yang dibuat khusus (disebut aligner) yang pas menutupi gigi Anda. Setiap set aligner sedikit berbeda, secara bertahap menggeser gigi Anda saat Anda melewati seri tersebut. Anda memakainya 20-22 jam sehari, melepasnya hanya untuk makan, minum apa pun selain air, dan menyikat gigi.</p>
 
-      <p>Both accomplish the same fundamental goal — moving teeth through bone using sustained, gentle pressure. The mechanism is different, but the biological process is identical.</p>
+      <p>Keduanya mencapai tujuan mendasar yang sama — menggerakkan gigi melalui tulang menggunakan tekanan lembut yang berkelanjutan. Mekanismenya berbeda, tetapi proses biologisnya identik.</p>
 
-      <h2>Cases Where Braces Are the Stronger Option</h2>
+      <h2>Kasus di Mana Behel Adalah Pilihan yang Lebih Kuat</h2>
 
-      <p>Let me be upfront about where traditional braces still have an edge:</p>
+      <p>Izinkan saya jujur tentang di mana behel tradisional masih memiliki keunggulan:</p>
 
       <ul>
-        <li><strong>Severe crowding or rotations</strong> — braces can grab individual teeth and rotate them precisely in ways that aligners sometimes struggle with</li>
-        <li><strong>Significant bite issues</strong> — deep overbites, underbites, crossbites, and open bites are often treated more efficiently with braces and some auxiliary appliances (rubber bands, expanders)</li>
-        <li><strong>Patient compliance concerns</strong> — braces work whether you cooperate or not. Invisalign only works if you actually wear the trays. For teenagers (or adults) who are forgetful, braces eliminate the compliance variable</li>
-        <li><strong>Complex tooth movements</strong> — moving roots significantly, closing large extraction gaps, or correcting severe skeletal discrepancies are typically better handled with braces</li>
+        <li><strong>Berjejal parah atau rotasi</strong> — behel bisa memegang gigi satu per satu dan memutarnya dengan presisi dengan cara yang terkadang sulit dilakukan aligner</li>
+        <li><strong>Masalah gigitan yang signifikan</strong> — overbite dalam, underbite, crossbite, dan open bite sering kali ditangani lebih efisien dengan behel dan beberapa alat bantu (karet gelang, expander)</li>
+        <li><strong>Kekhawatiran kepatuhan pasien</strong> — behel bekerja baik Anda bekerja sama atau tidak. Invisalign hanya bekerja jika Anda benar-benar memakai tray. Untuk remaja (atau orang dewasa) yang pelupa, behel menghilangkan variabel kepatuhan</li>
+        <li><strong>Pergerakan gigi yang kompleks</strong> — menggerakkan akar secara signifikan, menutup celah pencabutan yang besar, atau mengoreksi perbedaan skeletal yang parah biasanya lebih baik ditangani dengan behel</li>
       </ul>
 
-      <h2>Cases Where Invisalign Shines</h2>
+      <h2>Kasus di Mana Invisalign Unggul</h2>
 
-      <p>There are plenty of scenarios where aligners are equally effective — or a better fit:</p>
-
-      <ul>
-        <li><strong>Mild to moderate crowding or spacing</strong> — Invisalign handles these beautifully and predictably</li>
-        <li><strong>Cosmetic concerns</strong> — if you&apos;re an adult professional who can&apos;t or doesn&apos;t want visible metal in their mouth, aligners are a game-changer</li>
-        <li><strong>Hygiene</strong> — removable aligners mean you can brush and floss normally. With braces, cleaning around brackets takes significantly more effort, and cavities and gum problems during treatment are genuinely common</li>
-        <li><strong>Comfort</strong> — no brackets to irritate your cheeks, no wires to poke. Aligners feel tight for the first day or two of a new set but are generally much more comfortable</li>
-        <li><strong>Dietary freedom</strong> — no food restrictions since you remove them to eat. With braces, the list of things you can&apos;t eat is long and real (popcorn, nuts, corn on the cob, hard candy, even certain bread crusts)</li>
-      </ul>
-
-      <BlogCTA 
-        title="Have questions about adult orthodontics?" 
-        text="It's never too late to fix your bite. Call us to discuss discreet options like clear aligners." 
-      />
-
-      <h2>The Cost Comparison</h2>
-
-      <p>This is often a deciding factor, so let me give you real numbers:</p>
-
-      <p>Traditional metal braces typically range from $3,000 to $7,000 depending on complexity and duration. Ceramic (tooth-colored) braces cost slightly more — roughly $4,000 to $8,000.</p>
-
-      <p>Invisalign ranges from $3,500 to $8,000, though simple cases might be treated under their Invisalign Lite or Express programs for less. Complex cases requiring more aligners push toward the higher end.</p>
-
-      <p>In practice, the cost difference between the two is smaller than people expect. Most orthodontists offer payment plans, and many dental insurance plans cover orthodontics up to a certain amount regardless of the system used.</p>
-
-      <h2>Treatment Duration: Setting Real Expectations</h2>
-
-      <p>Those &quot;6-month smile&quot; ads? They&apos;re referring to very mild cases. Here&apos;s a more realistic picture:</p>
+      <p>Ada banyak skenario di mana aligner sama efektifnya — atau lebih cocok:</p>
 
       <ul>
-        <li><strong>Mild alignment issues:</strong> 6-12 months with either system</li>
-        <li><strong>Moderate crowding or bite correction:</strong> 12-18 months</li>
-        <li><strong>Complex cases:</strong> 18-30 months, sometimes longer</li>
+        <li><strong>Berjejal atau celah ringan hingga sedang</strong> — Invisalign menanganinya dengan sangat baik dan bisa diprediksi</li>
+        <li><strong>Kekhawatiran kosmetik</strong> — jika Anda seorang profesional dewasa yang tidak bisa atau tidak ingin ada logam yang terlihat di mulut Anda, aligner adalah pengubah permainan</li>
+        <li><strong>Kebersihan</strong> — aligner yang bisa dilepas berarti Anda bisa menyikat gigi dan menggunakan benang gigi secara normal. Dengan behel, membersihkan di sekitar braket membutuhkan usaha yang jauh lebih besar, dan lubang gigi serta masalah gusi selama perawatan benar-benar umum terjadi</li>
+        <li><strong>Kenyamanan</strong> — tidak ada braket yang mengiritasi pipi Anda, tidak ada kawat yang menusuk. Aligner terasa ketat selama satu atau dua hari pertama dari set baru tetapi umumnya jauh lebih nyaman</li>
+        <li><strong>Kebebasan pola makan</strong> — tidak ada batasan makanan karena Anda melepasnya untuk makan. Dengan behel, daftar hal yang tidak bisa Anda makan panjang dan nyata (popcorn, kacang, jagung rebus, permen keras, bahkan kerak roti tertentu)</li>
       </ul>
 
       <BlogCTA 
-        title="Ready for a straighter smile?" 
-        text="Book an orthodontic consultation to compare braces and aligners for your specific teeth." 
+        title="Punya pertanyaan tentang ortodontik dewasa?" 
+        text="Tidak pernah terlambat untuk memperbaiki gigitan Anda. Hubungi kami untuk membahas pilihan yang tidak mencolok seperti aligner bening." 
       />
 
-      <p>Braces can sometimes be faster for complex cases because the orthodontist has more control. Invisalign might take slightly longer because it depends on patient compliance. But for straightforward cases, the timelines are comparable.</p>
+      <h2>Perbandingan Biaya</h2>
 
-      <h2>What Nobody Tells You: The Refinement Phase</h2>
+      <p>Ini sering menjadi faktor penentu, jadi izinkan saya memberikan angka nyata:</p>
 
-      <p>With Invisalign specifically, there&apos;s something patients don&apos;t always anticipate: refinements. After you finish your initial set of aligners, your teeth might be 85-90% of the way there. At that point, we do new scans and order additional aligners to fine-tune the result. Most patients need 1-2 rounds of refinements, adding a few months to the overall timeline.</p>
+      <p>Behel logam tradisional biasanya berkisar antara $3,000 hingga $7,000 tergantung kerumitan dan durasi. Behel keramik (sewarna gigi) sedikit lebih mahal — kira-kira $4,000 hingga $8,000.</p>
 
-      <p>This isn&apos;t a failure — it&apos;s a normal part of the process. Teeth sometimes move slightly differently than predicted, and refinements address that. With braces, these adjustments happen in real-time at each appointment, so there&apos;s no distinct &quot;refinement phase&quot; — but the total treatment time is often similar.</p>
+      <p>Invisalign berkisar antara $3,500 hingga $8,000, meskipun kasus sederhana mungkin ditangani dengan program Invisalign Lite atau Express dengan biaya lebih rendah. Kasus kompleks yang memerlukan lebih banyak aligner mendorong biaya ke arah yang lebih tinggi.</p>
 
-      <h2>Adult Orthodontics: You&apos;re Not Too Old</h2>
+      <p>Dalam praktiknya, perbedaan biaya antara keduanya lebih kecil daripada yang dibayangkan orang. Kebanyakan ortodontis menawarkan rencana pembayaran, dan banyak rencana asuransi gigi menanggung ortodontik hingga jumlah tertentu terlepas dari sistem yang digunakan.</p>
 
-      <p>About a third of my orthodontic patients are adults, and that number keeps growing. There&apos;s no biological upper age limit for moving teeth. I&apos;ve treated patients in their 50s and 60s with great results.</p>
+      <h2>Durasi Perawatan: Menetapkan Ekspektasi yang Realistis</h2>
 
-      <p>A few things are different with adult treatment: teeth move slightly slower than in adolescents, gum recession needs to be considered, and some adults have bone loss from old periodontal disease that affects treatment planning. But these are manageable, not deal-breakers.</p>
+      <p>Iklan &quot;senyum 6 bulan&quot; itu? Iklan tersebut merujuk pada kasus yang sangat ringan. Inilah gambaran yang lebih realistis:</p>
 
-      <p>If you&apos;ve wanted straighter teeth for years and kept putting it off because you thought you were too old — you&apos;re not.</p>
+      <ul>
+        <li><strong>Masalah keselarasan ringan:</strong> 6-12 bulan dengan salah satu sistem</li>
+        <li><strong>Berjejal sedang atau koreksi gigitan:</strong> 12-18 bulan</li>
+        <li><strong>Kasus kompleks:</strong> 18-30 bulan, terkadang lebih lama</li>
+      </ul>
 
-      <h2>Retainers: The Part People Forget About</h2>
+      <BlogCTA 
+        title="Siap untuk senyum yang lebih lurus?" 
+        text="Pesan konsultasi ortodontik untuk membandingkan behel dan aligner untuk gigi spesifik Anda." 
+      />
 
-      <p>I want to emphasize this because it&apos;s the most common mistake that undoes all the work: <strong>retainers are forever.</strong> Not just the first year. Forever.</p>
+      <p>Behel terkadang bisa lebih cepat untuk kasus kompleks karena ortodontis memiliki kontrol yang lebih besar. Invisalign mungkin memakan waktu sedikit lebih lama karena bergantung pada kepatuhan pasien. Tetapi untuk kasus yang sederhana, linimasanya sebanding.</p>
 
-      <p>Teeth have a natural tendency to drift back toward their original positions, especially in the first two years after treatment. After that, the movement slows but never completely stops. I&apos;ve seen patients whose teeth shifted significantly just months after stopping retainer use.</p>
+      <h2>Apa yang Tidak Diberitahukan kepada Anda: Fase Penyempurnaan</h2>
 
-      <p>Most people settle into wearing a retainer at night only, which is minimal effort. We also offer permanent retainers — a thin wire bonded behind your front teeth that you never have to think about. Either way, commit to this phase. The investment you made in treatment only pays off if you maintain the result.</p>
+      <p>Khusus dengan Invisalign, ada sesuatu yang tidak selalu diantisipasi pasien: penyempurnaan (refinement). Setelah Anda menyelesaikan set aligner awal, gigi Anda mungkin sudah 85-90% mencapai hasil. Pada titik itu, kami melakukan pemindaian baru dan memesan aligner tambahan untuk menyempurnakan hasilnya. Kebanyakan pasien membutuhkan 1-2 putaran penyempurnaan, menambah beberapa bulan pada linimasa keseluruhan.</p>
 
-      <h2>Frequently Asked Questions</h2>
+      <p>Ini bukan kegagalan — ini adalah bagian normal dari proses. Gigi terkadang bergerak sedikit berbeda dari yang diprediksi, dan penyempurnaan mengatasi hal itu. Dengan behel, penyesuaian ini terjadi secara real-time pada setiap janji temu, jadi tidak ada fase &quot;penyempurnaan&quot; yang berbeda — tetapi total waktu perawatan sering kali serupa.</p>
+
+      <h2>Ortodontik Dewasa: Anda Tidak Terlalu Tua</h2>
+
+      <p>Sekitar sepertiga pasien ortodontik saya adalah orang dewasa, dan jumlah itu terus bertambah. Tidak ada batas usia biologis atas untuk menggerakkan gigi. Saya pernah merawat pasien berusia 50-an dan 60-an dengan hasil yang bagus.</p>
+
+      <p>Beberapa hal berbeda dengan perawatan dewasa: gigi bergerak sedikit lebih lambat daripada pada remaja, resesi gusi perlu dipertimbangkan, dan beberapa orang dewasa memiliki kehilangan tulang akibat penyakit periodontal lama yang memengaruhi perencanaan perawatan. Tetapi hal-hal ini bisa dikelola, bukan penghalang.</p>
+
+      <p>Jika Anda sudah bertahun-tahun menginginkan gigi yang lebih lurus dan terus menundanya karena mengira Anda terlalu tua — Anda tidak terlalu tua.</p>
+
+      <h2>Retainer: Bagian yang Dilupakan Orang</h2>
+
+      <p>Saya ingin menekankan hal ini karena ini adalah kesalahan paling umum yang membatalkan semua kerja keras: <strong>retainer selamanya.</strong> Bukan hanya tahun pertama. Selamanya.</p>
+
+      <p>Gigi memiliki kecenderungan alami untuk kembali ke posisi semula, terutama dalam dua tahun pertama setelah perawatan. Setelah itu, pergerakannya melambat tetapi tidak pernah berhenti sepenuhnya. Saya pernah melihat pasien yang giginya bergeser secara signifikan hanya beberapa bulan setelah berhenti menggunakan retainer.</p>
+
+      <p>Kebanyakan orang akhirnya memakai retainer hanya pada malam hari, yang merupakan usaha minimal. Kami juga menawarkan retainer permanen — kawat tipis yang direkatkan di belakang gigi depan Anda yang tidak perlu Anda pikirkan. Bagaimanapun, berkomitmenlah pada fase ini. Investasi yang Anda lakukan dalam perawatan hanya terbayar jika Anda mempertahankan hasilnya.</p>
+
+      <h2>Pertanyaan yang Sering Diajukan</h2>
 
       <div className="faq-item">
-        <h3>Can Invisalign fix my bite, or is it just cosmetic?</h3>
-        <p>Modern Invisalign can treat many bite issues — overbites, underbites, crossbites, and open bites — especially mild to moderate ones. Severe skeletal discrepancies still benefit more from braces, sometimes in combination with jaw surgery. During your consultation, we can assess whether your bite issue is within Invisalign&apos;s capabilities.</p>
+        <h3>Bisakah Invisalign memperbaiki gigitan saya, atau hanya kosmetik?</h3>
+        <p>Invisalign modern bisa menangani banyak masalah gigitan — overbite, underbite, crossbite, dan open bite — terutama yang ringan hingga sedang. Perbedaan skeletal yang parah masih lebih baik ditangani dengan behel, terkadang dikombinasikan dengan operasi rahang. Selama konsultasi, kami bisa menilai apakah masalah gigitan Anda berada dalam kemampuan Invisalign.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Do braces hurt?</h3>
-        <p>There&apos;s some discomfort after initial placement and after adjustments — a sore, achey feeling that lasts 2-4 days. It&apos;s not sharp pain, more like the feeling of having worked out a muscle you haven&apos;t used. Soft foods and over-the-counter pain relief manage it easily. Invisalign has a similar but generally milder version of this — tightness and pressure with each new aligner for about 48 hours.</p>
+        <h3>Apakah behel terasa sakit?</h3>
+        <p>Ada sedikit ketidaknyamanan setelah pemasangan awal dan setelah penyesuaian — rasa nyeri dan pegal yang berlangsung 2-4 hari. Ini bukan nyeri tajam, lebih seperti perasaan setelah melatih otot yang belum pernah digunakan. Makanan lunak dan obat pereda nyeri yang dijual bebas bisa mengatasinya dengan mudah. Invisalign memiliki versi yang serupa tetapi umumnya lebih ringan — rasa ketat dan tekanan dengan setiap aligner baru selama sekitar 48 jam.</p>
       </div>
 
       <div className="faq-item">
-        <h3>What are those little bumps on teeth with Invisalign?</h3>
-        <p>Those are &quot;attachments&quot; — small tooth-colored bumps bonded to certain teeth that give the aligners better grip for specific movements. Not every tooth gets them, and they&apos;re removed at the end of treatment. They&apos;re slightly visible up close but much less noticeable than brackets.</p>
+        <h3>Apa benjolan kecil pada gigi dengan Invisalign itu?</h3>
+        <p>Itu adalah &quot;attachment&quot; — benjolan kecil sewarna gigi yang direkatkan pada gigi tertentu yang memberikan cengkeraman yang lebih baik bagi aligner untuk pergerakan tertentu. Tidak setiap gigi mendapatkannya, dan attachment dilepas di akhir perawatan. Attachment sedikit terlihat dari dekat tetapi jauh lebih tidak terlihat daripada braket.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Can I play sports with braces or Invisalign?</h3>
-        <p>Yes to both. With braces, we strongly recommend a mouthguard — a special orthodontic one that fits over brackets. With Invisalign, the aligners themselves offer some protection, but a mouthguard is still wise for contact sports.</p>
+        <h3>Bisakah saya berolahraga dengan behel atau Invisalign?</h3>
+        <p>Ya, keduanya bisa. Dengan behel, kami sangat menyarankan mouthguard — mouthguard ortodontik khusus yang pas menutupi braket. Dengan Invisalign, aligner itu sendiri memberikan perlindungan, tetapi mouthguard tetap bijaksana untuk olahraga kontak.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Will orthodontic treatment change my face shape?</h3>
-        <p>In cases with significant bite correction, yes — and usually for the better. Correcting an underbite or severe overbite can noticeably improve facial profile and jaw alignment. For simple alignment cases, the changes are limited to your smile and won&apos;t significantly alter your facial structure.</p>
+        <h3>Apakah perawatan ortodontik akan mengubah bentuk wajah saya?</h3>
+        <p>Dalam kasus dengan koreksi gigitan yang signifikan, ya — dan biasanya ke arah yang lebih baik. Mengoreksi underbite atau overbite yang parah bisa secara nyata memperbaiki profil wajah dan keselarasan rahang. Untuk kasus keselarasan sederhana, perubahannya terbatas pada senyum Anda dan tidak akan mengubah struktur wajah Anda secara signifikan.</p>
       </div>
 
       <div className="faq-item">
-        <h3>What happens if I lose an Invisalign tray?</h3>
-        <p>Don&apos;t panic. If you&apos;re close to switching to the next set, move to that one. If you&apos;re early in the current set, go back to the previous one while we order a replacement. The key is not to go without any aligner, because teeth can shift out of position surprisingly quickly.</p>
+        <h3>Apa yang terjadi jika saya kehilangan tray Invisalign?</h3>
+        <p>Jangan panik. Jika Anda hampir beralih ke set berikutnya, lanjutkan ke set itu. Jika Anda masih di awal set saat ini, kembali ke set sebelumnya sementara kami memesan pengganti. Kuncinya adalah jangan sampai tidak memakai aligner sama sekali, karena gigi bisa bergeser dari posisinya dengan sangat cepat.</p>
       </div>
 
       <hr />
 
-      <p>Whether you end up choosing braces or Invisalign, the destination is the same: healthier alignment, better function, and a smile you actually feel good about. The first step is a proper assessment — we&apos;ll look at your teeth, take some scans, and give you an honest recommendation based on your specific case, preference, and budget. No pressure toward either option.</p>
+      <p>Baik Anda akhirnya memilih behel atau Invisalign, tujuannya sama: keselarasan yang lebih sehat, fungsi yang lebih baik, dan senyum yang benar-benar membuat Anda merasa baik. Langkah pertama adalah penilaian yang tepat — kami akan melihat gigi Anda, melakukan pemindaian, dan memberi Anda rekomendasi jujur berdasarkan kasus spesifik, preferensi, dan anggaran Anda. Tanpa tekanan ke arah salah satu pilihan.</p>
     </>
   );
 }

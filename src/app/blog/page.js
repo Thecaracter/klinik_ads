@@ -1,15 +1,19 @@
 import BlogList from '@/components/sections/BlogList';
 import ParallaxRing from '@/components/ui/ParallaxRing';
+import { getBlogPostsFromSheets } from '@/lib/sheetsContent';
 
 export const metadata = {
-  title: 'Dental Health Blog | Expert Oral Care Tips & Guides',
-  description: 'Expert dental advice, treatment guides, and oral health tips from our experienced team of dentists in New York.',
+  title: 'Blog Kesehatan Gigi | Tips & Panduan Perawatan Gigi',
+  description: 'Saran dokter gigi, panduan perawatan, dan tips kesehatan gigi dari tim dokter berpengalaman kami di Pluit, Jakarta Utara.',
   alternates: {
     canonical: '/blog',
   }
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  // Baca artikel di server supaya halaman pertama sudah berisi data —
+  // sumber tetap HANYA Google Sheets.
+  const posts = await getBlogPostsFromSheets().catch(() => []);
   return (
     <>
       <section className="relative pt-[110px] pb-[36px] overflow-hidden bg-gradient-to-br from-[var(--color-primary-dark)] to-[var(--color-primary)] border-b border-white/10 text-center px-4">
@@ -20,13 +24,13 @@ export default function BlogPage() {
         <div className="max-w-[1200px] mx-auto relative z-10 flex flex-col items-center">
           <div className="w-10 h-1 bg-[var(--color-accent)] mb-4 rounded-full opacity-80" />
           <span className="inline-block text-[10px] font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)] mb-2">
-            Our Blog
+            Blog Kami
           </span>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3 text-white">
-            Dental Health Insights
+            Wawasan Kesehatan Gigi
           </h1>
           <p className="text-white/60 text-[1.05rem] max-w-2xl leading-relaxed">
-            Practical advice and honest treatment guides written by our dentists — not marketing teams.
+            Saran praktis dan panduan perawatan yang jujur, ditulis oleh dokter gigi kami — bukan tim pemasaran.
           </p>
         </div>
       </section>
@@ -37,9 +41,8 @@ export default function BlogPage() {
         <ParallaxRing className="absolute top-20 -left-20 w-[300px] h-[300px]" ringStyle="bg-donut-ring" speed={0.15} />
         <ParallaxRing className="absolute bottom-20 -right-20 w-[400px] h-[400px]" ringStyle="bg-donut-ring-lg" speed={0.2} />
         
-        <BlogList />
+        <BlogList initialPosts={posts} />
       </section>
     </>
   );
 }
-

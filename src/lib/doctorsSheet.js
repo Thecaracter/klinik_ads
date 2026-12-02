@@ -15,6 +15,12 @@
  */
 
 import { readData } from './googleSheets';
+import { getCachedSheet } from './sheetCache';
+
+// Daftar dokter jarang berubah: cache 60 detik (lihat sheetCache.js).
+// Jadwal slot sendiri selalu dibaca segar dari Sheet1, jadi cache ini
+// tidak memengaruhi ketersediaan slot.
+const DOCTORS_CACHE_MS = 60 * 1000;
 
 const DAY_MAP = {
   minggu: 0,
@@ -181,11 +187,13 @@ export function parseDoctorsRows(allRows) {
  * Melempar error kalau Sheets tidak bisa dibaca, supaya pemanggil
  * bisa membedakan "kosong" dan "gagal".
  */
-export async function getDoctorsFromSheets() {
-  const res = await readData('Dokter', 'A1:I50');
-  const allRows =
-    res?.data?.values || res?.values || (Array.isArray(res?.data) ? res.data : []);
-  return parseDoctorsRows(allRows);
+export async function getDoctorsFromSheets({ forceRefresh = false } = {}) {
+  return getCachedSheet('doctors', DOCTORS_CACHE_MS, async () => {
+    const res = await readData('Dokter', 'A1:I50');
+    const allRows =
+      res?.data?.values || res?.values || (Array.isArray(res?.data) ? res.data : []);
+    return parseDoctorsRows(allRows);
+  }, forceRefresh);
 }
 
 export default {

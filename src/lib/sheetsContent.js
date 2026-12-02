@@ -14,6 +14,13 @@
  */
 
 import { readData } from './googleSheets';
+import { getCachedSheet } from './sheetCache';
+
+// Konten Sheets jarang berubah: simpan hasil baca selama 60 detik supaya
+// kunjungan berikutnya tidak menunggu Apps Script (~2,5 detik) lagi.
+// Admin selalu memanggil getter dengan { forceRefresh: true } supaya
+// setelah tambah/ubah/hapus, dashboard langsung menampilkan data baru.
+const CONTENT_CACHE_MS = 60 * 1000;
 
 /**
  * Ubah nilai mentah Apps Script menjadi array baris.
@@ -55,73 +62,81 @@ function rowsToObjects(allRows) {
  * Layanan — tab 'Layanan'.
  * @returns {Promise<Array<{id,title,slug,shortDescription,description,duration,status}>>}
  */
-export async function getServicesFromSheets() {
-  const res = await readData('Layanan', 'A1:F50');
-  return rowsToObjects(extractRows(res))
-    .filter((row) => String(row['Nama Layanan'] || '').trim())
-    .map((row) => ({
-      rowNumber: row.rowNumber,
-      id: String(row['ID Layanan'] || '').trim(),
-      title: String(row['Nama Layanan'] || '').trim(),
-      slug: String(row['Slug'] || '').trim(),
-      shortDescription: String(row['Deskripsi Singkat'] || '').trim(),
-      description: String(row['Deskripsi Singkat'] || '').trim(),
-      duration: String(row['Durasi'] || '').trim(),
-      status: String(row['Status'] || 'Aktif').trim(),
-    }));
+export async function getServicesFromSheets({ forceRefresh = false } = {}) {
+  return getCachedSheet('services', CONTENT_CACHE_MS, async () => {
+    const res = await readData('Layanan', 'A1:F50');
+    return rowsToObjects(extractRows(res))
+      .filter((row) => String(row['Nama Layanan'] || '').trim())
+      .map((row) => ({
+        rowNumber: row.rowNumber,
+        id: String(row['ID Layanan'] || '').trim(),
+        title: String(row['Nama Layanan'] || '').trim(),
+        slug: String(row['Slug'] || '').trim(),
+        shortDescription: String(row['Deskripsi Singkat'] || '').trim(),
+        description: String(row['Deskripsi Singkat'] || '').trim(),
+        duration: String(row['Durasi'] || '').trim(),
+        status: String(row['Status'] || 'Aktif').trim(),
+      }));
+  }, forceRefresh);
 }
 
 /**
  * Testimoni — tab 'Testimoni'.
  * @returns {Promise<Array<{name,role,timeAgo,text,rating}>>}
  */
-export async function getTestimonialsFromSheets() {
-  const res = await readData('Testimoni', 'A1:E50');
-  return rowsToObjects(extractRows(res))
-    .filter((row) => String(row['Nama'] || '').trim())
-    .map((row) => ({
-      rowNumber: row.rowNumber,
-      name: String(row['Nama'] || '').trim(),
-      role: String(row['Peran'] || '').trim(),
-      timeAgo: String(row['Waktu'] || '').trim(),
-      text: String(row['Ulasan'] || '').trim(),
-      rating: Number(row['Rating']) || 0,
-    }));
+export async function getTestimonialsFromSheets({ forceRefresh = false } = {}) {
+  return getCachedSheet('testimonials', CONTENT_CACHE_MS, async () => {
+    const res = await readData('Testimoni', 'A1:E50');
+    return rowsToObjects(extractRows(res))
+      .filter((row) => String(row['Nama'] || '').trim())
+      .map((row) => ({
+        rowNumber: row.rowNumber,
+        name: String(row['Nama'] || '').trim(),
+        role: String(row['Peran'] || '').trim(),
+        timeAgo: String(row['Waktu'] || '').trim(),
+        text: String(row['Ulasan'] || '').trim(),
+        rating: Number(row['Rating']) || 0,
+      }));
+  }, forceRefresh);
 }
 
 /**
  * FAQ — tab 'FAQ'.
  * @returns {Promise<Array<{question,answer,category}>>}
  */
-export async function getFaqsFromSheets() {
-  const res = await readData('FAQ', 'A1:C50');
-  return rowsToObjects(extractRows(res))
-    .filter((row) => String(row['Pertanyaan'] || '').trim())
-    .map((row) => ({
-      rowNumber: row.rowNumber,
-      question: String(row['Pertanyaan'] || '').trim(),
-      answer: String(row['Jawaban'] || '').trim(),
-      category: String(row['Kategori'] || '').trim(),
-    }));
+export async function getFaqsFromSheets({ forceRefresh = false } = {}) {
+  return getCachedSheet('faqs', CONTENT_CACHE_MS, async () => {
+    const res = await readData('FAQ', 'A1:C50');
+    return rowsToObjects(extractRows(res))
+      .filter((row) => String(row['Pertanyaan'] || '').trim())
+      .map((row) => ({
+        rowNumber: row.rowNumber,
+        question: String(row['Pertanyaan'] || '').trim(),
+        answer: String(row['Jawaban'] || '').trim(),
+        category: String(row['Kategori'] || '').trim(),
+      }));
+  }, forceRefresh);
 }
 
 /**
  * Blog — tab 'Blog'.
  * @returns {Promise<Array<{slug,title,description,service,date,readTime}>>}
  */
-export async function getBlogPostsFromSheets() {
-  const res = await readData('Blog', 'A1:F50');
-  return rowsToObjects(extractRows(res))
-    .filter((row) => String(row['Slug'] || '').trim())
-    .map((row) => ({
-      rowNumber: row.rowNumber,
-      slug: String(row['Slug'] || '').trim(),
-      title: String(row['Judul'] || '').trim(),
-      description: String(row['Deskripsi'] || '').trim(),
-      service: String(row['Layanan'] || '').trim(),
-      date: String(row['Tanggal'] || '').trim(),
-      readTime: String(row['Waktu Baca'] || '').trim(),
-    }));
+export async function getBlogPostsFromSheets({ forceRefresh = false } = {}) {
+  return getCachedSheet('blog', CONTENT_CACHE_MS, async () => {
+    const res = await readData('Blog', 'A1:F50');
+    return rowsToObjects(extractRows(res))
+      .filter((row) => String(row['Slug'] || '').trim())
+      .map((row) => ({
+        rowNumber: row.rowNumber,
+        slug: String(row['Slug'] || '').trim(),
+        title: String(row['Judul'] || '').trim(),
+        description: String(row['Deskripsi'] || '').trim(),
+        service: String(row['Layanan'] || '').trim(),
+        date: String(row['Tanggal'] || '').trim(),
+        readTime: String(row['Waktu Baca'] || '').trim(),
+      }));
+  }, forceRefresh);
 }
 
 export default {

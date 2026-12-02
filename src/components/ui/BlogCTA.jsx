@@ -1,8 +1,8 @@
 import { siteInfo } from '@/data/siteData';
 
 export default function BlogCTA({ 
-  title = "Need help? Talk to our dentist", 
-  text = "We're here to answer your questions and provide honest advice." 
+  title = "Butuh bantuan? Bicara dengan dokter kami", 
+  text = "Kami siap menjawab pertanyaan Anda dan memberikan saran yang jujur." 
 }) {
   return (
     <div className="my-10 p-6 bg-white border border-[rgba(160,210,235,0.2)] rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5 not-prose break-inside-avoid">
@@ -17,7 +17,7 @@ export default function BlogCTA({
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px]">
           <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.2 2 2 0 012.2 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
         </svg>
-        Call Now
+        Telepon Sekarang
       </a>
     </div>
   );

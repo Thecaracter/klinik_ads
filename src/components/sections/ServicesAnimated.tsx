@@ -66,11 +66,15 @@ const cardVariants = {
   },
 };
 
-export default function Services({ isHomePage = false }) {
-  const [servicesList, setServicesList] = useState<SheetService[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+export default function Services({ isHomePage = false, initialServices = null }: { isHomePage?: boolean; initialServices?: SheetService[] | null }) {
+  const [servicesList, setServicesList] = useState<SheetService[]>(
+    initialServices ? initialServices.filter((s: SheetService) => s.status === 'Aktif') : []
+  );
+  // Kalau halaman sudah membawa data dari server, tidak perlu fetch lagi.
+  const [isLoading, setIsLoading] = useState(!initialServices);
 
   useEffect(() => {
+    if (initialServices) return;
     // Sumber data layanan HANYA Google Sheets via /api/services.
     fetch('/api/services')
       .then((res) => res.json())
@@ -81,7 +85,7 @@ export default function Services({ isHomePage = false }) {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [initialServices]);
 
   const displayedServices = isHomePage
     ? servicesList.slice(0, 6)

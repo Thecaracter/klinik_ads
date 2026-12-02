@@ -7,11 +7,13 @@ import { Calendar, Clock, Award, ArrowRight, CheckCircle2 } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
-export default function Doctors() {
-  const [doctorsList, setDoctorsList] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+export default function Doctors({ initialDoctors = null }) {
+  const [doctorsList, setDoctorsList] = useState(initialDoctors || []);
+  // Kalau halaman sudah membawa data dari server, tidak perlu fetch lagi.
+  const [isLoading, setIsLoading] = useState(!initialDoctors);
 
   useEffect(() => {
+    if (initialDoctors) return;
     // Sumber data dokter HANYA Google Sheets via /api/doctors.
     fetch('/api/doctors')
       .then((res) => res.json())
@@ -22,7 +24,7 @@ export default function Doctors() {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [initialDoctors]);
 
   if (isLoading) {
     return (
@@ -84,7 +86,6 @@ export default function Doctors() {
                     src={doc.photo || 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=600&h=600&fit=crop'}
                     alt={doc.name}
                     fill
-                    unoptimized
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />

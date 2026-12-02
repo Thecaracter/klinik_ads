@@ -101,7 +101,9 @@ export default function Footer() {
                 { Icon: FacebookIcon, href: config.social.facebook },
                 { Icon: InstagramIcon, href: config.social.instagram },
                 { Icon: TwitterIcon, href: config.social.twitter },
-              ].map(({ Icon, href }, i) => (
+                // Tautan '#' (akun belum ada) disembunyikan — ikon mati yang
+                // tidak ke mana-mana lebih buruk daripada tidak ada ikon.
+              ].filter(({ href }) => href && !String(href).startsWith('#')).map(({ Icon, href }, i) => (
                 <a
                   key={i}
                   href={href}
@@ -194,7 +196,7 @@ export default function Footer() {
       <div className="relative z-10 border-t border-white/[0.06]">
         <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28 py-4 lg:py-5 pb-20 md:pb-5 flex flex-col sm:flex-row justify-between items-center gap-2.5">
           <p className="text-white/30 text-[0.75rem] lg:text-[0.8rem]">
-            © {year} {siteInfo.name}. All rights reserved.
+            © {year} {siteInfo.name}. Hak cipta dilindungi.
           </p>
           <div className="flex items-center gap-5 text-[0.75rem] lg:text-[0.8rem]">
             <Link href="/privacy" className="text-white/30 hover:text-white/60 transition-colors">

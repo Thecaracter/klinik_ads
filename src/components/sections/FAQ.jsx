@@ -6,12 +6,14 @@ import { siteInfo } from "@/data/siteData";
 import config from "@/config";
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
-export default function FAQ() {
+export default function FAQ({ initialFaqs = null }) {
   const [openIndex, setOpenIndex] = useState(0);
-  const [faqData, setFaqData] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [faqData, setFaqData] = useState(initialFaqs || []);
+  // Kalau halaman sudah membawa data dari server, tidak perlu fetch lagi.
+  const [isLoading, setIsLoading] = useState(!initialFaqs);
 
   useEffect(() => {
+    if (initialFaqs) return;
     // Sumber daftar FAQ HANYA Google Sheets via /api/faqs.
     // (Judul/subjudul section tetap dari config — tidak ada di Sheet.)
     fetch('/api/faqs')
@@ -23,7 +25,7 @@ export default function FAQ() {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [initialFaqs]);
 
   const toggleFAQ = (index) => {
     setOpenIndex(openIndex === index ? null : index);

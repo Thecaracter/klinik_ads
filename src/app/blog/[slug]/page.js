@@ -35,7 +35,7 @@ export async function generateMetadata({ params }) {
   const post = blogPosts.find((p) => p.slug === slug);
   if (!post) return {};
   return {
-    title: `${post.title} | DentalCare Blog`,
+    title: `${post.title} | Blog ADS Dental Studio`,
     description: post.description,
   };
 }
@@ -59,7 +59,7 @@ export default async function BlogPostPage({ params }) {
         <div className="max-w-[1200px] mx-auto relative z-10">
           <Link href="/blog" className="inline-flex items-center gap-1.5 text-[12px] text-white/60 hover:text-white mb-4 transition-colors">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4"><polyline points="15 18 9 12 15 6"/></svg>
-            Back to Blog
+            Kembali ke Blog
           </Link>
           <div className="w-10 h-1 bg-[var(--color-accent)] mb-4 rounded-full opacity-80" />
           <span className="block text-[10px] font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)] mb-2">
@@ -69,7 +69,7 @@ export default async function BlogPostPage({ params }) {
             {post.title}
           </h1>
           <div className="flex items-center gap-4 text-[13px] text-white/55">
-            <span>{new Date(post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+            <span>{new Date(post.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             <span>·</span>
             <span>{post.readTime}</span>
           </div>
@@ -88,13 +88,13 @@ export default async function BlogPostPage({ params }) {
 
         {/* CTA */}
         <div className="max-w-3xl mx-auto mt-12 p-8 bg-white rounded-2xl border border-[rgba(160,210,235,0.2)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] text-center relative z-10">
-          <h3 className="text-xl font-bold text-[var(--color-text-dark)] mb-2">Have Questions About {post.service}?</h3>
-          <p className="text-[var(--color-text-light)] text-[15px] mb-5">Our team is here to help. Book a consultation and get personalized advice.</p>
+          <h3 className="text-xl font-bold text-[var(--color-text-dark)] mb-2">Punya Pertanyaan tentang {post.service}?</h3>
+          <p className="text-[var(--color-text-light)] text-[15px] mb-5">Tim kami siap membantu. Booking konsultasi dan dapatkan saran yang sesuai dengan kondisi Anda.</p>
           <Link
             href="/contact"
             className="inline-flex items-center gap-2 bg-primary text-white font-semibold text-[15px] py-3.5 px-8 rounded-xl shadow-sm hover:-translate-y-0.5 transition-all duration-200"
           >
-            Book a Consultation
+            Booking Konsultasi
           </Link>
         </div>
       </section>

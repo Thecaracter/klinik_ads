@@ -8,7 +8,7 @@ import { getDoctorsFromSheets, parseActiveDays } from '@/lib/doctorsSheet';
 export async function GET() {
   try {
     // Sumber data HANYA Google Sheets (tab 'Dokter') — tanpa fallback lokal.
-    const doctors = await getDoctorsFromSheets();
+    const doctors = await getDoctorsFromSheets({ forceRefresh: true });
 
     if (!doctors || doctors.length === 0) {
       return NextResponse.json({
@@ -50,7 +50,7 @@ export async function POST(request) {
       return NextResponse.json({ ok: false, error: 'Nama dokter wajib diisi.' }, { status: 400 });
     }
 
-    const existingDoctors = await getDoctorsFromSheets();
+    const existingDoctors = await getDoctorsFromSheets({ forceRefresh: true });
     const nextSeq = String(existingDoctors.length + 1).padStart(2, '0');
     const doctorId = body.id || `DRG-${nextSeq}`;
     const doctorName = String(name).trim();
@@ -79,8 +79,10 @@ export async function POST(request) {
           kodeDokter: doctorId,
         });
 
-        if (driveRes?.status === 'success' && driveRes?.data?.imageUrl) {
-          directPhotoUrl = driveRes.data.imageUrl;
+        // Apps Script mengembalikan { fileUrl } (bukan imageUrl) — terima keduanya.
+        const uploadedUrl = driveRes?.data?.fileUrl || driveRes?.data?.imageUrl;
+        if (driveRes?.status === 'success' && uploadedUrl) {
+          directPhotoUrl = uploadedUrl;
           console.log('Foto dokter berhasil diunggah ke Google Drive:', directPhotoUrl);
         } else {
           // Foto tidak diunggah — biarkan URL foto kosong, jangan simpan lokal.
@@ -91,14 +93,12 @@ export async function POST(request) {
       }
     }
 
-    // Format Foto untuk sel Google Sheets: Formula =IMAGE("url")
+    // Simpan URL foto polos (bukan formula =IMAGE): formula =IMAGE dibaca
+    // sebagai objek kosong oleh Apps Script readData, sehingga foto dokter
+    // tidak pernah tampil. URL polos dibaca normal oleh extractPhotoUrl.
     let photoCell = '';
     if (directPhotoUrl) {
-      if (directPhotoUrl.startsWith('http')) {
-        photoCell = `=IMAGE("${directPhotoUrl}")`;
-      } else {
-        photoCell = directPhotoUrl;
-      }
+      photoCell = directPhotoUrl;
     }
 
     // Cek format header tab Dokter di Google Sheets
@@ -252,17 +252,20 @@ export async function PUT(request) {
           mimeType: body.photoMimeType || 'image/jpeg',
           kodeDokter: doctorId,
         });
-        if (driveRes?.status === 'success' && driveRes?.data?.imageUrl) {
-          directPhotoUrl = driveRes.data.imageUrl;
+        // Apps Script mengembalikan { fileUrl } (bukan imageUrl) — terima keduanya.
+        const uploadedUrl = driveRes?.data?.fileUrl || driveRes?.data?.imageUrl;
+        if (driveRes?.status === 'success' && uploadedUrl) {
+          directPhotoUrl = uploadedUrl;
         }
       } catch (uploadErr) {
         console.error('Error uploading photo (PUT):', uploadErr);
       }
     }
 
+    // Simpan URL foto polos (bukan formula =IMAGE) — lihat catatan di POST.
     let photoCell = '';
     if (directPhotoUrl) {
-      photoCell = directPhotoUrl.startsWith('http') ? `=IMAGE("${directPhotoUrl}")` : directPhotoUrl;
+      photoCell = directPhotoUrl;
     }
 
     const is9Col = await detectSchema9Col();
