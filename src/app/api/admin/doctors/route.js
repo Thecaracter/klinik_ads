@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
+import { isAdminRequest } from '@/lib/adminAuth';
 import { readData, appendRow, updateCell, deleteRow, uploadDrivePhoto } from '@/lib/googleSheets';
 import { getDoctorsFromSheets, parseActiveDays } from '@/lib/doctorsSheet';
 
 
 
 
-export async function GET() {
+export async function GET(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     // Sumber data HANYA Google Sheets (tab 'Dokter') — tanpa fallback lokal.
     const doctors = await getDoctorsFromSheets({ forceRefresh: true });
@@ -30,6 +34,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const {
@@ -220,6 +227,9 @@ async function detectSchema9Col() {
 }
 
 export async function PUT(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const rowNumber = validRowNumber(body.rowNumber);
@@ -296,6 +306,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const rowNumber = validRowNumber(body.rowNumber);

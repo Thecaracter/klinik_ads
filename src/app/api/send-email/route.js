@@ -21,6 +21,11 @@ export async function POST(req) {
       }, { status: 500 });
     }
 
+    // Penerima notifikasi klinik: bisa diatur lewat env opsional
+    // CONTACT_NOTIFICATION_EMAIL; bila tidak diset, pakai akun pengirim
+    // (GMAIL_USER) supaya notifikasi tidak terkirim ke alamat lain.
+    const notifyEmail = process.env.CONTACT_NOTIFICATION_EMAIL || gmailUser;
+
     const { name, email, phone, service } = await req.json();
 
     if (!name || !phone || !service) {
@@ -44,7 +49,7 @@ export async function POST(req) {
     try {
       await transporter.sendMail({
         from: `"Clinic Alerts" <${gmailUser}>`, 
-        to: "jeevankart.in@gmail.com", 
+        to: notifyEmail, 
         replyTo: email || undefined,
         subject: `New Lead: ${name} — ${service}`,
         html: `
@@ -72,7 +77,7 @@ export async function POST(req) {
     if (isValidEmail && !clinicEmailError) {
       try {
         await transporter.sendMail({
-          from: `"DentalCare" <${gmailUser}>`, 
+          from: `"ADA Dental Studio" <${gmailUser}>`, 
           to: email,
           subject: "Your Consultation Request Has Been Received",
           html: `
@@ -97,7 +102,7 @@ export async function POST(req) {
                         <tr>
                           <td style="padding: 48px 32px 24px 32px; text-align: center;">
                             <div style="font-size: 26px; font-weight: 900; color: #111827; letter-spacing: -0.06em; line-height: 1; display: inline-block;">
-                              DentalCare
+                              ADA Dental Studio
                             </div>
                             <div style="margin-top: 28px; border-top: 1px solid #f3f4f6;"></div>
                           </td>
@@ -156,7 +161,7 @@ export async function POST(req) {
                         <!-- Main CTA -->
                         <tr>
                           <td style="padding: 0 40px 48px 40px; text-align: center;">
-                            <a href="tel:+15551234567" style="display: inline-block; background-color: #0f172a; color: #ffffff; padding: 16px 36px; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 10px; letter-spacing: -0.01em;">
+                            <a href="tel:+6285772282795" style="display: inline-block; background-color: #0f172a; color: #ffffff; padding: 16px 36px; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 10px; letter-spacing: -0.01em;">
                               Contact Clinic
                             </a>
                           </td>
@@ -175,13 +180,12 @@ export async function POST(req) {
                               <tr>
                                 <td>
                                   <div style="font-size: 13px; color: #64748b; line-height: 1.6;">
-                                    <strong style="color: #111827;">DentalCare Clinic</strong><br>
-                                    123 Dental Street, Medical District<br>
-                                    New York, NY 10001, USA
+                                    <strong style="color: #111827;">ADA Dental Studio</strong><br>
+                                    Jl. Pluit Karang Indah Timur No.57, Pluit, Jakarta Utara 14450
                                   </div>
                                   <div style="margin-top: 16px; font-size: 13px; color: #64748b;">
-                                    <strong style="color: #111827;">Phone:</strong> +1 (555) 123-4567<br>
-                                    <a href="https://wa.me/15551234567?text=Hello%2C%20I%20would%20like%20to%20book%20an%20appointment" style="color: #0ea5e9; text-decoration: none; font-weight: 600; border-bottom: 1px solid #0ea5e9;">Message on WhatsApp &rarr;</a>
+                                    <strong style="color: #111827;">Phone:</strong> +62 857-7228-2795<br>
+                                    <a href="https://wa.me/6285772282795?text=Halo%2C%20saya%20ingin%20booking%20jadwal%20konsultasi" style="color: #0ea5e9; text-decoration: none; font-weight: 600; border-bottom: 1px solid #0ea5e9;">Message on WhatsApp &rarr;</a>
                                   </div>
                                 </td>
                               </tr>
@@ -196,7 +200,7 @@ export async function POST(req) {
                         <tr>
                           <td style="padding: 24px 32px; text-align: center;">
                             <div style="font-size: 12px; color: #94a3b8; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;">
-                              DentalCare &mdash; Private Dental Clinic
+                              ADA Dental Studio &mdash; Private Dental Clinic
                             </div>
                           </td>
                         </tr>
