@@ -18,10 +18,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const service = services.find((s) => s.slug === slug);
-  if (!service) return { title: 'Treatment Not Found' };
+  if (!service) return { title: 'Layanan Tidak Ditemukan' };
   
   return {
-    title: `${service.title} in NY | ${config.name}`,
+    title: `${service.title} di Pluit | ${config.name}`,
     description: service.shortDescription,
     alternates: {
       canonical: `/services/${service.slug}`,
@@ -69,9 +69,9 @@ export default async function TreatmentPage({ params }) {
         {/* Breadcrumb */}
         <div className="max-w-[1200px] mx-auto px-6 py-4 relative z-20">
           <div className="flex items-center text-[0.7rem] md:text-sm text-slate-500 font-medium tracking-wide">
-            <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">Home</Link>
+            <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">Beranda</Link>
             <ChevronRight className="w-3 h-3 mx-2 text-slate-300" />
-            <Link href="/services" className="hover:text-[var(--color-primary)] transition-colors">Services</Link>
+            <Link href="/services" className="hover:text-[var(--color-primary)] transition-colors">Layanan</Link>
             <ChevronRight className="w-3 h-3 mx-2 text-slate-300" />
             <span className="text-[var(--color-primary)] font-semibold">{service.title}</span>
           </div>
@@ -128,19 +128,19 @@ export default async function TreatmentPage({ params }) {
             <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 lg:p-8 flex flex-wrap justify-between items-center gap-6 divide-x divide-slate-100">
               <div className="flex flex-col pl-4 first:pl-0 flex-1">
                 <div className="flex items-center gap-2 text-slate-400 mb-1.5">
-                  <Clock className="w-4 h-4 stroke-[2.5]" /> <span className="text-xs font-bold uppercase tracking-wider">Duration</span>
+                  <Clock className="w-4 h-4 stroke-[2.5]" /> <span className="text-xs font-bold uppercase tracking-wider">Durasi</span>
                 </div>
                 <div className="text-[var(--color-text-dark)] font-black text-xl">{service.highlights.duration}</div>
               </div>
               <div className="flex flex-col pl-8 flex-1">
                 <div className="flex items-center gap-2 text-slate-400 mb-1.5">
-                  <Activity className="w-4 h-4 stroke-[2.5]" /> <span className="text-xs font-bold uppercase tracking-wider">Pain Level</span>
+                  <Activity className="w-4 h-4 stroke-[2.5]" /> <span className="text-xs font-bold uppercase tracking-wider">Tingkat Nyeri</span>
                 </div>
                 <div className="text-[var(--color-text-dark)] font-black text-xl">{service.highlights.painLevel}</div>
               </div>
               <div className="flex flex-col pl-8 flex-1">
                 <div className="flex items-center gap-2 text-slate-400 mb-1.5">
-                  <CalendarDays className="w-4 h-4 stroke-[2.5]" /> <span className="text-xs font-bold uppercase tracking-wider">Recovery</span>
+                  <CalendarDays className="w-4 h-4 stroke-[2.5]" /> <span className="text-xs font-bold uppercase tracking-wider">Pemulihan</span>
                 </div>
                 <div className="text-[var(--color-text-dark)] font-black text-xl">{service.highlights.recovery}</div>
               </div>
@@ -155,7 +155,7 @@ export default async function TreatmentPage({ params }) {
             {/* MAIN CONTENT (Left) */}
             <div className="w-full lg:w-2/3">
               <ScrollReveal>
-                <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-6 tracking-tight">Overview</h2>
+                <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-6 tracking-tight">Ringkasan</h2>
                 <div className="prose prose-lg text-[var(--color-text-light)] max-w-none mb-12">
                   {service.longDescription.map((p, idx) => (
                     <p key={idx} className="mb-5 leading-relaxed text-[1.05rem]">{p}</p>
@@ -166,7 +166,7 @@ export default async function TreatmentPage({ params }) {
               <ScrollReveal>
                 <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-sm border border-slate-100 mb-12">
                   <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-text-dark)] mb-8 flex items-center gap-3">
-                    <ShieldCheck className="w-8 h-8 text-emerald-500" /> Key Benefits
+                    <ShieldCheck className="w-8 h-8 text-emerald-500" /> Manfaat Utama
                   </h2>
                   <div className="grid sm:grid-cols-2 gap-y-5 gap-x-6">
                     {service.benefits.map((benefit, idx) => (
@@ -180,7 +180,7 @@ export default async function TreatmentPage({ params }) {
               </ScrollReveal>
 
               <ScrollReveal>
-                <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-10 tracking-tight">The Procedure</h2>
+                <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-10 tracking-tight">Tahapan Perawatan</h2>
                 <div className="space-y-6 lg:space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-[1px] md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-transparent before:via-[var(--color-primary)]/20 before:to-transparent">
                   {service.procedure.map((step, idx) => (
                     <div key={idx} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
@@ -199,7 +199,7 @@ export default async function TreatmentPage({ params }) {
               {/* FAQs */}
               {service.faqs && (
                 <ScrollReveal className="mt-20">
-                  <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-10 tracking-tight">Frequently Asked Questions</h2>
+                  <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-10 tracking-tight">Pertanyaan yang Sering Diajukan</h2>
                   <div className="space-y-5">
                     {service.faqs.map((faq, idx) => (
                       <div key={idx} className="bg-white hover:bg-zinc-50 transition-colors rounded-2xl p-6 shadow-sm border border-slate-100">
@@ -244,9 +244,9 @@ export default async function TreatmentPage({ params }) {
                     <span className="font-bold text-[var(--color-text-dark)] text-lg">5.0</span>
                   </div>
                   <p className="text-[var(--color-text-light)] italic text-sm mb-5 leading-relaxed">
-                    "The best dental experience I've ever had. Truly painless and the results are unbelievable. High-end all the way."
+                    "Pengalaman perawatan gigi terbaik yang pernah saya rasakan. Benar-benar minim rasa sakit dan hasilnya luar biasa."
                   </p>
-                  <p className="text-xs font-black text-slate-400 uppercase tracking-widest pl-4 border-l-2 border-[var(--color-primary)]">— Verified Patient</p>
+                  <p className="text-xs font-black text-slate-400 uppercase tracking-widest pl-4 border-l-2 border-[var(--color-primary)]">— Pasien Terverifikasi</p>
                 </div>
               </div>
             </div>
@@ -260,8 +260,8 @@ export default async function TreatmentPage({ params }) {
             <div className="max-w-[1200px] mx-auto px-4 md:px-6">
               <div className="flex flex-col md:flex-row md:justify-between md:items-end mb-10 gap-4">
                 <div>
-                  <h2 className="text-3xl lg:text-4xl font-black text-[var(--color-text-dark)] mb-2 tracking-tight">Related Treatments</h2>
-                  <p className="text-[var(--color-text-light)]">Explore other services that complement your comprehensive care.</p>
+                  <h2 className="text-3xl lg:text-4xl font-black text-[var(--color-text-dark)] mb-2 tracking-tight">Layanan Terkait</h2>
+                  <p className="text-[var(--color-text-light)]">Jelajahi layanan lain yang melengkapi perawatan Anda.</p>
                 </div>
                 <Link href="/services" className="hidden md:flex items-center gap-2 text-[var(--color-primary)] font-bold hover:gap-3 transition-all shrink-0">
                   Lihat Semua Layanan <ArrowRight className="w-4 h-4" />
@@ -284,7 +284,7 @@ export default async function TreatmentPage({ params }) {
                         <h3 className="text-xl font-bold text-[var(--color-text-dark)] mb-3 group-hover:text-[var(--color-primary)] transition-colors leading-tight">{rel.title}</h3>
                         <p className="text-[var(--color-text-light)] line-clamp-2 text-sm md:text-[0.9rem] mb-6 leading-relaxed">{rel.shortDescription || rel.description}</p>
                         <div className="flex items-center gap-2 text-[var(--color-primary)] font-bold text-sm tracking-wide uppercase">
-                          Explore <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                          Jelajahi <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                         </div>
                       </div>
                     </div>

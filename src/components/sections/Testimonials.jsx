@@ -15,11 +15,13 @@ const getInitials = (name) =>
     .join('')
     .toUpperCase() || '?';
 
-export default function Testimonials() {
-  const [testimonials, setTestimonials] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+export default function Testimonials({ initialTestimonials = null }) {
+  const [testimonials, setTestimonials] = useState(initialTestimonials || []);
+  // Kalau halaman sudah membawa data dari server, tidak perlu fetch lagi.
+  const [isLoading, setIsLoading] = useState(!initialTestimonials);
 
   useEffect(() => {
+    if (initialTestimonials) return;
     // Sumber data testimoni HANYA Google Sheets via /api/testimonials.
     fetch('/api/testimonials')
       .then((res) => res.json())
@@ -30,7 +32,7 @@ export default function Testimonials() {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [initialTestimonials]);
 
   if (isLoading) {
     return (

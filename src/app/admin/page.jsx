@@ -162,6 +162,15 @@ export default function AdminPortalPage() {
 
   // Today & Tomorrow strings for filter
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+
+  // Format tanggal blog sebagai tanggal Indonesia ("15 Mar 2026"), bukan
+  // ISO mentah ("2026-03-14T17:00:00.000Z"). Kalau tidak bisa diparse,
+  // tampilkan apa adanya.
+  const formatIdDate = (raw) => {
+    const d = new Date(String(raw || ''));
+    if (Number.isNaN(d.getTime())) return String(raw || '');
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
   const tomorrowStr = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
@@ -2085,7 +2094,7 @@ export default function AdminPortalPage() {
                           <td className="py-3.5 px-4 font-mono text-xs text-slate-500">{p.slug}</td>
                           <td className="py-3.5 px-4 font-bold text-slate-900 max-w-xs">{p.title}</td>
                           <td className="py-3.5 px-4 text-slate-600">{p.service}</td>
-                          <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{p.date}</td>
+                          <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{formatIdDate(p.date)}</td>
                           <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{p.readTime}</td>
                           <td className="py-3.5 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
@@ -2122,7 +2131,7 @@ export default function AdminPortalPage() {
                       <p className="font-mono text-xs text-slate-500 mt-1 break-all">{p.slug}</p>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
                         <span>{p.service}</span>
-                        <span>{p.date}</span>
+                        <span>{formatIdDate(p.date)}</span>
                         <span>{p.readTime}</span>
                       </div>
                       <div className="flex gap-2 mt-3">

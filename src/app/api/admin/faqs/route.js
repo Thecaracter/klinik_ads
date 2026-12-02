@@ -14,7 +14,7 @@ import { getFaqsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
   try {
-    const faqs = await getFaqsFromSheets();
+    const faqs = await getFaqsFromSheets({ forceRefresh: true });
 
     if (!faqs || faqs.length === 0) {
       return NextResponse.json({

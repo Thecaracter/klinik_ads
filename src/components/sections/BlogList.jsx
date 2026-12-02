@@ -3,11 +3,21 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-export default function BlogList() {
-  const [posts, setPosts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+// Format tanggal Indonesia ("15 Mar 2026"), bukan ISO mentah.
+// Kalau tanggal tidak bisa diparse, tampilkan apa adanya.
+function formatIdDate(raw) {
+  const d = new Date(String(raw || ''));
+  if (Number.isNaN(d.getTime())) return String(raw || '');
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export default function BlogList({ initialPosts = null, limit = 0 }) {
+  const [posts, setPosts] = useState(initialPosts || []);
+  // Kalau halaman sudah membawa data dari server, tidak perlu fetch lagi.
+  const [isLoading, setIsLoading] = useState(!initialPosts);
 
   useEffect(() => {
+    if (initialPosts) return;
     // Sumber data blog HANYA Google Sheets via /api/blog.
     fetch('/api/blog')
       .then((res) => res.json())
@@ -18,7 +28,9 @@ export default function BlogList() {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [initialPosts]);
+
+  const displayedPosts = limit > 0 ? posts.slice(0, limit) : posts;
 
   if (isLoading) {
     return (
@@ -40,7 +52,7 @@ export default function BlogList() {
 
   return (
     <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
-      {posts.map((post) => (
+      {displayedPosts.map((post) => (
         <Link
           key={post.slug}
           href={`/blog/${post.slug}`}
@@ -60,7 +72,7 @@ export default function BlogList() {
               {post.description}
             </p>
             <div className="flex items-center justify-between text-[0.78rem] text-[var(--color-text-light)]">
-              <span>{new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+              <span>{formatIdDate(post.date)}</span>
               <span>{post.readTime}</span>
             </div>
           </div>

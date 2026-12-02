@@ -25,6 +25,16 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
+  // /layanan selama ini 404 — rute layanan yang benar adalah /services.
+  async redirects() {
+    return [
+      {
+        source: '/layanan',
+        destination: '/services',
+        permanent: true,
+      },
+    ];
+  },
   outputFileTracingRoot: __dirname,
 };
 

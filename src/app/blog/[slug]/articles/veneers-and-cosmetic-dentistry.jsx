@@ -3,146 +3,146 @@ import BlogCTA from '@/components/ui/BlogCTA';
 export default function VeneersArticle() {
   return (
     <>
-      <p>Social media has made cosmetic dentistry more visible than ever. Every other smile makeover video shows someone going from &quot;normal&quot; teeth to perfectly straight, blazing-white veneers in what looks like an afternoon. What those videos don&apos;t show is the nuance behind those decisions — the irreversible commitment, the preparation process, and the honest conversations that should happen before anyone goes down this road.</p>
+      <p>Media sosial telah membuat kedokteran gigi kosmetik lebih terlihat dari sebelumnya. Hampir setiap video makeover senyum menunjukkan seseorang berubah dari gigi &quot;normal&quot; menjadi veneer yang sangat lurus dan putih menyilaukan dalam waktu yang tampak seperti satu sore. Apa yang tidak ditunjukkan video-video itu adalah nuansa di balik keputusan tersebut — komitmen yang tidak bisa dibatalkan, proses persiapan, dan percakapan jujur yang seharusnya terjadi sebelum siapa pun menempuh jalan ini.</p>
 
-      <p>I do a lot of cosmetic work, and I love the transformations we achieve for patients. But I also believe strongly in informed consent. So here&apos;s the unfiltered guide to veneers and cosmetic dentistry — what&apos;s possible, what the trade-offs are, and how to make smart decisions about changing your smile.</p>
+      <p>Saya melakukan banyak pekerjaan kosmetik, dan saya menyukai transformasi yang kami capai untuk pasien. Tetapi saya juga sangat percaya pada informed consent. Jadi inilah panduan tanpa filter tentang veneer dan kedokteran gigi kosmetik — apa yang mungkin dilakukan, apa saja pertimbangannya, dan cara membuat keputusan cerdas tentang mengubah senyum Anda.</p>
 
-      <h2>What Veneers Actually Are</h2>
+      <h2>Apa Sebenarnya Veneer Itu</h2>
 
-      <p>A veneer is a thin shell — usually porcelain, sometimes composite resin — that&apos;s bonded to the front surface of a tooth. Think of it like a custom-fitted contact lens for your tooth. It changes the tooth&apos;s color, shape, size, or length.</p>
+      <p>Veneer adalah lapisan tipis — biasanya porselen, terkadang resin komposit — yang direkatkan pada permukaan depan gigi. Bayangkan seperti lensa kontak yang dibuat khusus untuk gigi Anda. Veneer mengubah warna, bentuk, ukuran, atau panjang gigi.</p>
 
-      <p>Porcelain veneers are the gold standard. They&apos;re stain-resistant, translucent like natural enamel, and incredibly durable — a good set of porcelain veneers lasts 15-20 years or more. They require removing a thin layer of enamel (about 0.5mm) from the tooth surface to create space for the veneer without making the tooth look bulky.</p>
+      <p>Veneer porselen adalah standar emas. Veneer ini tahan noda, tembus cahaya seperti enamel alami, dan sangat tahan lama — satu set veneer porselen yang baik bertahan 15-20 tahun atau lebih. Veneer ini memerlukan penghilangan lapisan tipis enamel (sekitar 0,5 mm) dari permukaan gigi untuk menciptakan ruang bagi veneer tanpa membuat gigi terlihat tebal.</p>
 
-      <p>Composite veneers are made from tooth-colored filling material applied directly to the tooth in one appointment. They&apos;re less expensive and less invasive (sometimes requiring no enamel removal at all), but they don&apos;t last as long (5-7 years typically), can stain over time, and don&apos;t achieve the same level of natural translucency as porcelain.</p>
+      <p>Veneer komposit dibuat dari bahan tambalan sewarna gigi yang diaplikasikan langsung pada gigi dalam satu janji temu. Veneer ini lebih murah dan kurang invasif (terkadang tidak memerlukan penghilangan enamel sama sekali), tetapi tidak bertahan lama (biasanya 5-7 tahun), bisa bernoda seiring waktu, dan tidak mencapai tingkat translusensi alami yang sama seperti porselen.</p>
 
-      <h2>What Cosmetic Dentistry Can Fix</h2>
+      <h2>Apa yang Bisa Diperbaiki oleh Kedokteran Gigi Kosmetik</h2>
 
-      <p>Cosmetic dentistry is broader than just veneers. Here&apos;s the full spectrum of what we can address:</p>
+      <p>Kedokteran gigi kosmetik lebih luas daripada sekadar veneer. Inilah spektrum lengkap dari apa yang bisa kami tangani:</p>
 
       <ul>
-        <li><strong>Discolored teeth</strong> that don&apos;t respond to whitening — tetracycline staining, fluorosis, or teeth darkened after root canal treatment</li>
-        <li><strong>Chips and minor fractures</strong> — bonding or veneers can restore the original shape seamlessly</li>
-        <li><strong>Gaps between teeth</strong> — veneers or bonding can close diastemas without orthodontics</li>
-        <li><strong>Misshapen or uneven teeth</strong> — peg laterals, worn-down teeth, teeth that are disproportionately small</li>
-        <li><strong>Mild alignment issues</strong> — slightly crooked teeth can sometimes be camouflaged with veneers (though this has limits)</li>
-        <li><strong>Gummy smile</strong> — laser gum contouring can rebalance the tooth-to-gum ratio</li>
-        <li><strong>Old, discolored fillings</strong> — replacing visible metal or stained composite fillings with modern tooth-colored materials</li>
+        <li><strong>Gigi yang berubah warna</strong> yang tidak merespons pemutihan — pewarnaan tetrasiklin, fluorosis, atau gigi yang menggelap setelah perawatan saluran akar</li>
+        <li><strong>Retak dan patahan kecil</strong> — bonding atau veneer bisa mengembalikan bentuk aslinya dengan mulus</li>
+        <li><strong>Celah di antara gigi</strong> — veneer atau bonding bisa menutup diastema tanpa ortodontik</li>
+        <li><strong>Gigi yang bentuknya tidak beraturan atau tidak rata</strong> — peg laterals, gigi yang aus, gigi yang terlalu kecil secara tidak proporsional</li>
+        <li><strong>Masalah keselarasan ringan</strong> — gigi yang sedikit miring terkadang bisa disamarkan dengan veneer (meskipun ada batasnya)</li>
+        <li><strong>Senyum gummy</strong> — kontur gusi dengan laser bisa menyeimbangkan kembali rasio gigi terhadap gusi</li>
+        <li><strong>Tambalan lama yang berubah warna</strong> — mengganti tambalan logam yang terlihat atau tambalan komposit yang bernoda dengan bahan modern sewarna gigi</li>
       </ul>
 
       <BlogCTA 
-        title="Thinking about changing your smile?" 
-        text="Book a cosmetic consultation to discuss what's possible for your teeth." 
+        title="Berpikir untuk mengubah senyum Anda?" 
+        text="Pesan konsultasi kosmetik untuk membahas apa yang mungkin dilakukan untuk gigi Anda." 
       />
 
-      <h2>The Process: Getting Porcelain Veneers</h2>
+      <h2>Prosesnya: Mendapatkan Veneer Porselen</h2>
 
-      <p>This isn&apos;t a walk in, walk out situation. Veneers done properly involve careful planning:</p>
+      <p>Ini bukan situasi datang lalu pulang begitu saja. Veneer yang dilakukan dengan benar melibatkan perencanaan yang cermat:</p>
 
-      <p><strong>Consultation and design:</strong> We discuss what you want to change, take photos and impressions, and sometimes create a digital mockup or wax model so you can preview the result before committing. This planning phase is arguably the most important step — it&apos;s where we make sure expectations are aligned.</p>
+      <p><strong>Konsultasi dan desain:</strong> Kami membahas apa yang ingin Anda ubah, mengambil foto dan cetakan, dan terkadang membuat mockup digital atau model lilin agar Anda bisa melihat hasil sebelum berkomitmen. Fase perencanaan ini bisa dibilang langkah terpenting — di sinilah kami memastikan ekspektasi selaras.</p>
 
-      <p><strong>Preparation:</strong> On the preparation day, we remove a thin layer of enamel from the front of each tooth receiving a veneer. This is done under local anesthesia and is painless. Impressions are taken and sent to a dental lab where skilled technicians craft each veneer by hand. You leave with temporary veneers.</p>
+      <p><strong>Persiapan:</strong> Pada hari persiapan, kami menghilangkan lapisan tipis enamel dari bagian depan setiap gigi yang menerima veneer. Ini dilakukan dengan anestesi lokal dan tidak sakit. Cetakan diambil dan dikirim ke laboratorium gigi tempat teknisi terampil membuat setiap veneer dengan tangan. Anda pulang dengan veneer sementara.</p>
 
-      <p><strong>Bonding:</strong> When the permanent veneers arrive (usually 1-2 weeks later), we try them on, make any necessary adjustments, and then permanently bond them to your teeth with specialized dental cement. Each veneer is individually color-matched and positioned.</p>
+      <p><strong>Perekatan (bonding):</strong> Ketika veneer permanen tiba (biasanya 1-2 minggu kemudian), kami mencobanya, melakukan penyesuaian yang diperlukan, lalu merekatkannya secara permanen pada gigi Anda dengan semen gigi khusus. Setiap veneer dicocokkan warnanya secara individual dan diposisikan.</p>
 
-      <p>The entire process typically requires 2-3 appointments over 2-3 weeks.</p>
+      <p>Seluruh proses biasanya memerlukan 2-3 janji temu selama 2-3 minggu.</p>
 
-      <h2>The Irreversibility Conversation</h2>
+      <h2>Percakapan tentang Ketidakbisaan Membatalkan</h2>
 
-      <p>This is the part I believe every patient needs to fully understand: <strong>traditional porcelain veneers are irreversible.</strong> Once enamel is removed, it doesn&apos;t grow back. You will always need veneers or crowns on those teeth going forward.</p>
+      <p>Inilah bagian yang saya yakini perlu dipahami sepenuhnya oleh setiap pasien: <strong>veneer porselen tradisional tidak bisa dibatalkan.</strong> Begitu enamel dihilangkan, enamel tidak tumbuh kembali. Anda akan selalu membutuhkan veneer atau mahkota pada gigi-gigi tersebut ke depannya.</p>
 
-      <p>This doesn&apos;t mean veneers are a bad choice — far from it. But it means the decision shouldn&apos;t be impulsive. It&apos;s a lifelong commitment. Those veneers will eventually need replacement (every 15-20 years), and each replacement may require slightly more tooth reduction.</p>
+      <p>Ini tidak berarti veneer adalah pilihan yang buruk — jauh dari itu. Tetapi ini berarti keputusan tidak boleh impulsif. Ini adalah komitmen seumur hidup. Veneer tersebut pada akhirnya perlu diganti (setiap 15-20 tahun), dan setiap penggantian mungkin memerlukan sedikit lebih banyak pengurangan gigi.</p>
 
-      <p>This is also why I sometimes steer younger patients toward more conservative options first. If you&apos;re 25 and your main concern is slight unevenness, maybe orthodontics and whitening achieve a similar result without modifying tooth structure permanently. Veneers will always be an option later — you can&apos;t undo them once they&apos;re done.</p>
+      <p>Inilah juga mengapa saya terkadang mengarahkan pasien yang lebih muda ke pilihan yang lebih konservatif terlebih dahulu. Jika Anda berusia 25 tahun dan kekhawatiran utama Anda adalah sedikit ketidakrataan, mungkin ortodontik dan pemutihan mencapai hasil yang serupa tanpa mengubah struktur gigi secara permanen. Veneer akan selalu menjadi pilihan di kemudian hari — Anda tidak bisa membatalkannya begitu sudah dipasang.</p>
 
-      <h2>Composite Bonding: The Underrated Alternative</h2>
+      <h2>Bonding Komposit: Alternatif yang Kurang Dihargai</h2>
 
-      <p>For minor cosmetic issues, composite bonding is something I wish more patients knew about. It&apos;s essentially sculpting tooth-colored resin directly onto the tooth to change its shape, close small gaps, repair chips, or cover stains.</p>
+      <p>Untuk masalah kosmetik kecil, bonding komposit adalah sesuatu yang saya harap lebih banyak pasien ketahui. Pada dasarnya ini adalah pembentukan resin sewarna gigi langsung pada gigi untuk mengubah bentuknya, menutup celah kecil, memperbaiki retakan, atau menutupi noda.</p>
 
-      <p>The advantages are significant: it&apos;s done in a single visit, it&apos;s conservative (usually no enamel removal needed), it&apos;s much less expensive than porcelain veneers, and it&apos;s reversible. The trade-off is durability — composite can chip and stain over time and needs touch-ups or replacement every 5-8 years.</p>
+      <p>Keuntungannya signifikan: dilakukan dalam satu kunjungan, konservatif (biasanya tidak perlu menghilangkan enamel), jauh lebih murah daripada veneer porselen, dan bisa dibatalkan. Pertimbangannya adalah daya tahan — komposit bisa retak dan bernoda seiring waktu dan perlu perawatan ulang atau penggantian setiap 5-8 tahun.</p>
 
-      <p>For many patients, bonding is the perfect middle ground between doing nothing and committing to full veneers.</p>
+      <p>Bagi banyak pasien, bonding adalah jalan tengah yang sempurna antara tidak melakukan apa-apa dan berkomitmen pada veneer penuh.</p>
 
-      <h2>Cost Realities</h2>
+      <h2>Realita Biaya</h2>
 
-      <p>Cosmetic dentistry is an investment, and I want to be transparent about costs:</p>
+      <p>Kedokteran gigi kosmetik adalah investasi, dan saya ingin transparan tentang biayanya:</p>
 
       <ul>
-        <li><strong>Composite bonding:</strong> $250-600 per tooth</li>
-        <li><strong>Porcelain veneers:</strong> $1,000-2,500 per tooth</li>
-        <li><strong>Gum contouring:</strong> $300-800 per tooth</li>
-        <li><strong>Full smile makeover (8-10 veneers):</strong> $8,000-20,000+</li>
+        <li><strong>Bonding komposit:</strong> $250-600 per gigi</li>
+        <li><strong>Veneer porselen:</strong> $1,000-2,500 per gigi</li>
+        <li><strong>Kontur gusi:</strong> $300-800 per gigi</li>
+        <li><strong>Makeover senyum penuh (8-10 veneer):</strong> $8,000-20,000+</li>
       </ul>
 
-      <p>Most dental insurance considers cosmetic work elective and doesn&apos;t cover it. Some practices offer financing plans to make it manageable. My advice: be realistic about your budget, prioritize the teeth that matter most to you, and don&apos;t feel pressured to do everything at once. Sometimes changing just the four front teeth makes a dramatic difference.</p>
+      <p>Sebagian besar asuransi gigi menganggap pekerjaan kosmetik sebagai elektif dan tidak menanggungnya. Beberapa praktik menawarkan rencana pembiayaan untuk membuatnya terjangkau. Saran saya: bersikaplah realistis tentang anggaran Anda, prioritaskan gigi yang paling penting bagi Anda, dan jangan merasa tertekan untuk melakukan semuanya sekaligus. Terkadang mengubah hanya empat gigi depan sudah membuat perbedaan yang dramatis.</p>
 
-      <h2>Red Flags to Watch For</h2>
+      <h2>Tanda Bahaya yang Perlu Diwaspadai</h2>
 
-      <p>Not every cosmetic dental experience is created equal. Here&apos;s what should concern you:</p>
+      <p>Tidak setiap pengalaman kedokteran gigi kosmetik diciptakan sama. Inilah yang seharusnya membuat Anda khawatir:</p>
 
       <ul>
-        <li>Any dentist who pushes veneers without exploring less invasive alternatives first</li>
-        <li>Promises of a &quot;perfect&quot; result without showing you a preview or mockup</li>
-        <li>Extremely low prices — quality lab work and materials have a real cost. Cut-rate veneers often look fake, fit poorly, and fail early</li>
-        <li>No discussion of the irreversibility or the maintenance commitment</li>
-        <li>Pressure to do more teeth than you&apos;re comfortable with</li>
+        <li>Dokter gigi mana pun yang mendorong veneer tanpa menjelajahi alternatif yang kurang invasif terlebih dahulu</li>
+        <li>Janji hasil yang &quot;sempurna&quot; tanpa menunjukkan pratinjau atau mockup kepada Anda</li>
+        <li>Harga yang sangat rendah — pekerjaan dan bahan laboratorium yang berkualitas memiliki biaya nyata. Veneer murahan sering terlihat palsu, pasnya buruk, dan cepat gagal</li>
+        <li>Tidak ada pembahasan tentang ketidakbisaan membatalkan atau komitmen perawatan</li>
+        <li>Tekanan untuk mengerjakan lebih banyak gigi daripada yang Anda rasa nyaman</li>
       </ul>
 
       <blockquote>
-        <p>A good cosmetic dentist should feel like a collaborator, not a salesperson. They should ask about your goals, show you options, and make sure you understand exactly what you&apos;re getting into.</p>
+        <p>Dokter gigi kosmetik yang baik seharusnya terasa seperti kolaborator, bukan penjual. Mereka seharusnya bertanya tentang tujuan Anda, menunjukkan pilihan, dan memastikan Anda memahami dengan tepat apa yang akan Anda jalani.</p>
       </blockquote>
 
       <BlogCTA 
-        title="Looking for an honest second opinion?" 
-        text="Give us a call. We focus on conservative, long-lasting cosmetic dentistry." 
+        title="Mencari opini kedua yang jujur?" 
+        text="Hubungi kami. Kami fokus pada kedokteran gigi kosmetik yang konservatif dan tahan lama." 
       />
 
-      <h2>Caring for Your Cosmetic Work</h2>
+      <h2>Merawat Pekerjaan Kosmetik Anda</h2>
 
-      <p>Veneers and cosmetic restorations need care to last:</p>
+      <p>Veneer dan restorasi kosmetik memerlukan perawatan agar bertahan lama:</p>
 
       <ul>
-        <li>Brush and floss normally — veneers sit on top of your natural tooth, and the junction between veneer and tooth is vulnerable to decay if neglected</li>
-        <li>Avoid using your teeth as tools — no biting nails, tearing packages, or chewing ice</li>
-        <li>If you grind your teeth at night, a custom night guard is essential. Grinding is the number one cause of veneer failure</li>
-        <li>Regular dental checkups so we can monitor the condition of your restorations</li>
-        <li>Composite bonding may stain with heavy coffee or wine consumption — professional polishing can help</li>
+        <li>Sikat gigi dan gunakan benang gigi secara normal — veneer berada di atas gigi alami Anda, dan sambungan antara veneer dan gigi rentan terhadap kerusakan jika diabaikan</li>
+        <li>Hindari menggunakan gigi Anda sebagai alat — jangan menggigit kuku, merobek kemasan, atau mengunyah es</li>
+        <li>Jika Anda menggemeretakkan gigi di malam hari, night guard custom sangat penting. Menggemeretakkan gigi adalah penyebab nomor satu kegagalan veneer</li>
+        <li>Pemeriksaan gigi rutin agar kami bisa memantau kondisi restorasi Anda</li>
+        <li>Bonding komposit bisa bernoda dengan konsumsi kopi atau anggur yang berat — pemolesan profesional bisa membantu</li>
       </ul>
 
-      <h2>Frequently Asked Questions</h2>
+      <h2>Pertanyaan yang Sering Diajukan</h2>
 
       <div className="faq-item">
-        <h3>Do veneers look fake?</h3>
-        <p>Well-made porcelain veneers should look natural, not &quot;perfect.&quot; The best cosmetic work incorporates subtle variations in color, translucency, and texture that mimic natural teeth. The obvious, overly uniform &quot;chicklet&quot; look you sometimes see is actually a sign of poor cosmetic work, not good work.</p>
+        <h3>Apakah veneer terlihat palsu?</h3>
+        <p>Veneer porselen yang dibuat dengan baik seharusnya terlihat alami, bukan &quot;sempurna.&quot; Pekerjaan kosmetik terbaik menggabungkan variasi halus dalam warna, translusensi, dan tekstur yang meniru gigi alami. Tampilan &quot;chicklet&quot; yang terlalu seragam dan mencolok yang terkadang Anda lihat sebenarnya adalah tanda pekerjaan kosmetik yang buruk, bukan pekerjaan yang baik.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Can I still get cavities with veneers?</h3>
-        <p>Yes. The veneer covers the front of the tooth, but the rest of the tooth is still natural and still susceptible to decay. Good oral hygiene remains just as important — arguably more important, since a cavity on a veneered tooth can compromise the entire restoration.</p>
+        <h3>Apakah saya masih bisa berlubang dengan veneer?</h3>
+        <p>Ya. Veneer menutupi bagian depan gigi, tetapi sisa gigi masih alami dan masih rentan terhadap kerusakan. Kebersihan mulut yang baik tetap sama pentingnya — bahkan bisa dibilang lebih penting, karena lubang pada gigi yang diberi veneer bisa membahayakan seluruh restorasi.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Can veneers fix severely crooked teeth?</h3>
-        <p>They can camouflage mild misalignment, but using veneers to mask significantly crooked teeth often requires excessive tooth reduction and can look unnatural. In most cases, I&apos;d recommend orthodontics first to align the teeth, then veneers if additional cosmetic changes are still desired. Better foundation, better result.</p>
+        <h3>Bisakah veneer memperbaiki gigi yang sangat miring?</h3>
+        <p>Veneer bisa menyamarkan ketidaksejajaran ringan, tetapi menggunakan veneer untuk menutupi gigi yang sangat miring sering kali memerlukan pengurangan gigi yang berlebihan dan bisa terlihat tidak alami. Dalam sebagian besar kasus, saya akan merekomendasikan ortodontik terlebih dahulu untuk meluruskan gigi, lalu veneer jika masih diinginkan perubahan kosmetik tambahan. Fondasi yang lebih baik, hasil yang lebih baik.</p>
       </div>
 
       <div className="faq-item">
-        <h3>How long do veneers actually last?</h3>
-        <p>Porcelain veneers: 15-25 years with proper care. I have patients with veneers from 20 years ago that still look great. Composite veneers: 5-8 years before they typically need refinishing or replacement. Longevity depends heavily on your habits (grinding, diet) and maintenance.</p>
+        <h3>Berapa lama sebenarnya veneer bertahan?</h3>
+        <p>Veneer porselen: 15-25 tahun dengan perawatan yang tepat. Saya memiliki pasien dengan veneer dari 20 tahun lalu yang masih terlihat bagus. Veneer komposit: 5-8 tahun sebelum biasanya perlu diperbarui atau diganti. Ketahanan sangat bergantung pada kebiasaan Anda (menggemeretakkan gigi, pola makan) dan perawatan.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Is the preparation painful?</h3>
-        <p>No. We numb the teeth before removing enamel, so you&apos;ll feel nothing during the procedure. The temporary veneers you wear for a week or two might feel a bit unusual, and there can be some sensitivity to temperature, but it&apos;s temporary.</p>
+        <h3>Apakah persiapannya menyakitkan?</h3>
+        <p>Tidak. Kami membius gigi sebelum menghilangkan enamel, jadi Anda tidak akan merasakan apa pun selama prosedur. Veneer sementara yang Anda kenakan selama satu atau dua minggu mungkin terasa sedikit tidak biasa, dan bisa ada sedikit sensitivitas terhadap suhu, tetapi itu sementara.</p>
       </div>
 
       <div className="faq-item">
-        <h3>What happens if a veneer chips or comes off?</h3>
-        <p>Porcelain veneers rarely chip, but it can happen — usually from trauma or biting something very hard. Minor chips can sometimes be polished smooth. If a veneer debonds, it can often be recemented. If it breaks, a new veneer will need to be fabricated. This is inconvenient but not an emergency.</p>
+        <h3>Apa yang terjadi jika veneer retak atau lepas?</h3>
+        <p>Veneer porselen jarang retak, tetapi bisa terjadi — biasanya akibat trauma atau menggigit sesuatu yang sangat keras. Retakan kecil terkadang bisa dipoles hingga halus. Jika veneer terlepas, veneer sering kali bisa direkatkan kembali. Jika veneer pecah, veneer baru perlu dibuat. Ini merepotkan tetapi bukan darurat.</p>
       </div>
 
       <hr />
 
-      <p>Cosmetic dentistry can genuinely change how you feel about your smile — and by extension, your confidence in everyday interactions. But the best outcomes come from thoughtful planning, honest conversations, and choosing the right procedure for your specific situation. If you&apos;re curious about what&apos;s possible for your teeth, the first step is simply coming in for a conversation. We&apos;ll look at your situation, explore the options, and find an approach that aligns with your goals, your budget, and your long-term dental health.</p>
+      <p>Kedokteran gigi kosmetik benar-benar bisa mengubah perasaan Anda tentang senyum Anda — dan dengan demikian, kepercayaan diri Anda dalam interaksi sehari-hari. Tetapi hasil terbaik berasal dari perencanaan yang matang, percakapan yang jujur, dan memilih prosedur yang tepat untuk situasi spesifik Anda. Jika Anda penasaran tentang apa yang mungkin dilakukan untuk gigi Anda, langkah pertama hanyalah datang untuk berbincang. Kami akan melihat situasi Anda, menjelajahi pilihan-pilihannya, dan menemukan pendekatan yang selaras dengan tujuan, anggaran, dan kesehatan gigi jangka panjang Anda.</p>
     </>
   );
 }

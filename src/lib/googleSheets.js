@@ -117,7 +117,10 @@ export async function deleteRow(sheetName = 'Sheet1', row = 2) {
 export async function uploadDrivePhoto({ base64, fileName, mimeType, row, range, kodeDokter }) {
   return sendRequest({
     action: 'uploadDrivePhoto',
+    // Apps Script membaca field "base64Data" (bukan "base64") — field lama
+    // tetap dikirim untuk kompatibilitas, tapi base64Data yang dipakai.
     base64,
+    base64Data: base64,
     fileName,
     mimeType,
     row,

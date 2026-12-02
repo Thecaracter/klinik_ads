@@ -147,11 +147,13 @@ export const clinicConfig = {
   ],
 
   footerQuickLinks: [
-    { label: 'Layanan Gigi', href: '#services' },
-    { label: 'Profil Dokter', href: '#doctors' },
-    { label: 'Testimoni Pasien', href: '#testimonials' },
-    { label: 'Lokasi & Jam Buka', href: '#location' },
-    { label: 'Booking Jadwal', href: '#appointment' },
+    // Pakai path absolut (/#...) supaya tautan tetap bekerja dari halaman
+    // mana pun, bukan hanya dari homepage.
+    { label: 'Layanan Gigi', href: '/#services' },
+    { label: 'Profil Dokter', href: '/#doctors' },
+    { label: 'Testimoni Pasien', href: '/#testimonials' },
+    { label: 'Lokasi & Jam Buka', href: '/#location' },
+    { label: 'Booking Jadwal', href: '/#appointment' },
   ],
 
   // ══════════════════════════════════════
@@ -235,7 +237,7 @@ export const clinicConfig = {
         { question: 'Berapa harga scaling?', answer: 'Harga akan dikonfirmasi setelah konsultasi. Hubungi kami via WhatsApp.' },
         { question: 'Berapa sering harus scaling?', answer: 'Disarankan setiap 6 bulan untuk menjaga kesehatan gigi.' },
       ],
-      relatedTreatments: ['general-dentistry'],
+      relatedTreatments: ['tambal-gigi', 'whitening-bleaching'],
     },
     {
       id: 'tambal',

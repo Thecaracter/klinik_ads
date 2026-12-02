@@ -1,7 +1,7 @@
 import config from '@/config';
 import PageHeader from '@/components/ui/PageHeader';
 import Testimonials from '@/components/sections/Testimonials';
-
+import { getTestimonialsFromSheets } from '@/lib/sheetsContent';
 
 
 
@@ -13,7 +13,10 @@ export const metadata = {
   }
 };
 
-export default function TestimonialsPage() {
+export default async function TestimonialsPage() {
+  // Baca testimoni di server supaya halaman pertama sudah berisi data —
+  // sumber tetap HANYA Google Sheets.
+  const testimonials = await getTestimonialsFromSheets().catch(() => []);
   return (
     <>
       <PageHeader 
@@ -21,7 +24,7 @@ export default function TestimonialsPage() {
         description={config.pages.testimonials.pageHeader.description}
       />
       <div className="pt-20">
-        <Testimonials />
+        <Testimonials initialTestimonials={testimonials} />
       </div>
     </>
   );

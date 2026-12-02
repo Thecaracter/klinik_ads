@@ -14,7 +14,7 @@ import { getTestimonialsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
   try {
-    const testimonials = await getTestimonialsFromSheets();
+    const testimonials = await getTestimonialsFromSheets({ forceRefresh: true });
 
     if (!testimonials || testimonials.length === 0) {
       return NextResponse.json({

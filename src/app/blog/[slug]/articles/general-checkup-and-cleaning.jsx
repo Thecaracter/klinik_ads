@@ -3,127 +3,127 @@ import BlogCTA from '@/components/ui/BlogCTA';
 export default function GeneralCheckupArticle() {
   return (
     <>
-      <p>I&apos;ll be honest with you — as a dentist, the most frustrating part of my job isn&apos;t performing complex surgeries or dealing with difficult cases. It&apos;s seeing patients who come in with problems that could have been caught six months ago during a simple checkup. A small cavity that could&apos;ve been filled in ten minutes has now turned into a root canal. A bit of early gum disease that was completely reversible is now threatening to loosen teeth.</p>
+      <p>Saya jujur saja — sebagai dokter gigi, bagian paling membuat frustrasi dari pekerjaan saya bukanlah melakukan operasi yang rumit atau menangani kasus-kasus sulit. Melainkan melihat pasien datang dengan masalah yang sebenarnya bisa ketahuan enam bulan lalu, saat pemeriksaan sederhana. Lubang kecil yang sebenarnya bisa ditambal dalam sepuluh menit kini berubah menjadi perawatan saluran akar. Sedikit penyakit gusi dini yang sebenarnya sepenuhnya bisa dipulihkan kini mengancam membuat gigi goyang.</p>
 
-      <p>I get it, though. Life gets busy. You feel fine, nothing hurts, so why bother going to the dentist? I hear this reasoning all the time, and I don&apos;t blame people for thinking this way. But here&apos;s the thing about dental problems: by the time they hurt, you&apos;re usually past the easy-fix stage.</p>
+      <p>Saya mengerti, kok. Hidup memang sibuk. Anda merasa baik-baik saja, tidak ada yang sakit, jadi kenapa repot-repot ke dokter gigi? Saya sering sekali mendengar alasan seperti ini, dan saya tidak menyalahkan orang yang berpikir begitu. Tapi begini soal masalah gigi: ketika sudah terasa sakit, biasanya Anda sudah melewati tahap yang mudah diperbaiki.</p>
 
-      <h2>What Actually Happens During a Dental Checkup</h2>
+      <h2>Apa yang Sebenarnya Terjadi Saat Pemeriksaan Gigi</h2>
 
-      <p>A lot of people think a checkup is just someone poking around your mouth and telling you to floss more. It&apos;s actually quite a bit more involved than that, even though a good dentist makes it feel effortless.</p>
+      <p>Banyak orang mengira pemeriksaan itu sekadar seseorang mengutak-atik mulut Anda lalu menyuruh Anda lebih sering memakai benang gigi. Sebenarnya prosesnya jauh lebih mendalam dari itu, meskipun dokter gigi yang baik membuatnya terasa mudah.</p>
 
-      <p>When you sit in the chair, we&apos;re looking at a lot more than just cavities. We examine your gums, checking pocket depths around each tooth — that tells us if there&apos;s bone loss happening below the surface. We look at your tongue, cheeks, and the roof of your mouth for anything unusual. We check your bite alignment, look at old fillings and crowns for signs of wear, and screen for oral cancer (yes, every visit).</p>
+      <p>Saat Anda duduk di kursi, kami melihat jauh lebih banyak hal daripada sekadar lubang gigi. Kami memeriksa gusi Anda, mengukur kedalaman kantong gusi di sekitar setiap gigi — itu memberi tahu kami apakah ada pengeroposan tulang yang terjadi di bawah permukaan. Kami memeriksa lidah, pipi, dan langit-langit mulut untuk mencari hal yang tidak biasa. Kami memeriksa keselarasan gigitan, melihat tambalan dan mahkota lama untuk tanda-tanda keausan, dan melakukan skrining kanker mulut (ya, di setiap kunjungan).</p>
 
-      <p>The X-rays we take aren&apos;t just looking for dark spots on teeth. We&apos;re checking bone levels, looking for cysts or tumors in the jaw, checking on the roots of teeth, and identifying infections that might be brewing without any symptoms at all.</p>
+      <p>Rontgen yang kami ambil bukan hanya untuk mencari bintik gelap pada gigi. Kami memeriksa kadar tulang, mencari kista atau tumor di rahang, memeriksa akar gigi, dan mengidentifikasi infeksi yang mungkin sedang berkembang tanpa gejala apa pun.</p>
 
-      <p>Then comes the cleaning — and this isn&apos;t the same as brushing at home, no matter how good your electric toothbrush is. Our hygienists remove calculus (hardened plaque) that literally cannot be removed with a toothbrush. Once plaque hardens, it&apos;s bonded to your tooth surface. Only professional instruments can safely remove it.</p>
+      <p>Lalu tibalah pembersihan — dan ini tidak sama dengan menyikat gigi di rumah, sebaik apa pun sikat gigi elektrik Anda. Hygienist kami menghilangkan kalkulus (plak yang mengeras) yang secara harfiah tidak bisa dihilangkan dengan sikat gigi. Begitu plak mengeras, ia menempel pada permukaan gigi. Hanya instrumen profesional yang bisa menghilangkannya dengan aman.</p>
 
-      <h2>Why Twice a Year Isn&apos;t Arbitrary</h2>
+      <h2>Mengapa Dua Kali Setahun Bukan Angka Sembarangan</h2>
 
-      <p>Patients sometimes ask me why we recommend every six months specifically. Is it just to get more appointments? No — and frankly, I&apos;d rather see you for a quick cleaning than a three-hour emergency visit.</p>
+      <p>Pasien kadang bertanya kenapa kami merekomendasikan setiap enam bulan secara spesifik. Apakah hanya untuk menambah janji temu? Tidak — dan sejujurnya, saya lebih senang melihat Anda untuk pembersihan cepat daripada kunjungan darurat tiga jam.</p>
 
-      <p>The six-month interval is based on how dental disease progresses. Most cavities take somewhere between six months to a year to reach a point where they need treatment. Gum disease can progress significantly in that window too. By seeing you every six months, we catch things in their earliest, most treatable stage.</p>
+      <p>Interval enam bulan didasarkan pada cara penyakit gigi berkembang. Sebagian besar lubang gigi membutuhkan waktu sekitar enam bulan hingga satu tahun untuk mencapai titik yang memerlukan perawatan. Penyakit gusi juga bisa berkembang cukup jauh dalam rentang waktu itu. Dengan menemui Anda setiap enam bulan, kami menangkap masalah pada tahap paling awal dan paling mudah diobati.</p>
 
-      <p>Some patients need to come more frequently — every three or four months. If you have a history of gum disease, if you're diabetic, if you smoke, or if you tend to accumulate tartar quickly, more frequent visits are genuinely in your best interest. On the other hand, some patients with excellent home care and no history of problems might be fine stretching to once a year. We adjust based on your specific situation.</p>
-
-      <BlogCTA 
-        title="Due for a checkup?" 
-        text="Don't wait until it hurts. Schedule your routine cleaning and exam today." 
-      />
-
-      <h2>The Part Nobody Talks About: What We&apos;re Really Looking For</h2>
-
-      <p>Beyond the obvious cavity check, here&apos;s what trained eyes are watching for during every examination:</p>
-
-      <ul>
-        <li><strong>Early signs of grinding or clenching</strong> — wear patterns on teeth, jaw tension, small fracture lines. Most people who grind at night have no idea they&apos;re doing it until significant damage is already done.</li>
-        <li><strong>Oral cancer screening</strong> — we check every surface inside your mouth. Oral cancer caught early has a survival rate above 80%. Caught late, it drops dramatically. This screening alone makes routine visits worthwhile.</li>
-        <li><strong>Signs of systemic health issues</strong> — your mouth can show early indicators of diabetes, vitamin deficiencies, acid reflux, and even some autoimmune conditions. We&apos;ve referred patients to their physicians based on what we&apos;ve seen in their mouths.</li>
-        <li><strong>TMJ problems</strong> — jaw joint issues that can cause headaches, ear pain, and difficulty chewing.</li>
-        <li><strong>Medications affecting your mouth</strong> — hundreds of common medications cause dry mouth, which dramatically increases cavity risk.</li>
-      </ul>
-
-      <h2>What Professional Cleaning Does That Brushing Can&apos;t</h2>
-
-      <p>Even patients with impeccable brushing habits develop tartar. It tends to build up behind the lower front teeth and along the gum line of upper molars — areas that are naturally harder to reach. This isn&apos;t a reflection of poor hygiene; it&apos;s just how saliva and mineral deposits work.</p>
-
-      <p>Professional cleaning removes this buildup, polishes the tooth surfaces to make them smoother (which actually makes it harder for plaque to stick in the future), and gets into the spaces between teeth and just below the gum line where your toothbrush simply cannot reach effectively.</p>
-
-      <p>If you&apos;ve ever noticed your teeth feel incredibly smooth after a professional cleaning — almost like glass — that&apos;s because we&apos;ve removed a layer of buildup you&apos;ve gradually gotten used to. It&apos;s a bit like cleaning a window you didn&apos;t realize was dirty.</p>
-
-      <h2>The Cost Argument (It&apos;s Not What You Think)</h2>
-
-      <p>I understand that dental visits cost money. But let me give you some real numbers from what I see in practice:</p>
-
-      <ul>
-        <li>A routine checkup and cleaning: typically $150-300</li>
-        <li>A filling caught early: $150-350</li>
-        <li>That same cavity ignored until it needs a root canal and crown: $2,000-3,500</li>
-        <li>Early gum disease treatment: $200-400</li>
-        <li>Advanced gum disease requiring surgery: $1,500-4,000+ per quadrant</li>
-        <li>An extraction followed by an implant to replace the tooth: $3,000-5,000</li>
-      </ul>
-
-      <p>Two cleanings a year is genuinely one of the best investments you can make in your long-term health. I&apos;m not saying this to fill my schedule — I&apos;m saying it because I see the alternative every single day.</p>
-
-      <h2>What About Dental Anxiety?</h2>
-
-      <p>If you avoid checkups because of anxiety or fear, you&apos;re not alone — dental anxiety is incredibly common, and there&apos;s no judgment here. Modern dentistry has come a long way, and there are many things we can do to make the experience more comfortable.</p>
-
-      <p>For routine cleanings, we can use numbing gel before any scraping, adjust the water temperature if sensitivity is an issue, and take breaks whenever you need them. Some offices offer noise-cancelling headphones, weighted blankets, or even nitrous oxide (laughing gas) for routine cleanings if anxiety is significant.</p>
-
-      <p>The irony of dental anxiety is that avoiding visits makes the next one worse — problems accumulate, treatments become more involved, and the cycle continues. A routine checkup is about as gentle as dental visits get. It&apos;s the best place to start if you&apos;ve been away for a while.</p>
-
-      <h2>How to Make the Most of Your Visit</h2>
-
-      <p>A few things that actually help us help you better:</p>
-
-      <ul>
-        <li>Bring a list of medications you take, including supplements. Many affect your oral health in ways you wouldn't expect.</li>
-        <li>Mention any changes you've noticed, even small ones — bleeding gums, sensitivity to hot or cold, a rough spot on a tooth, a sore that doesn't heal.</li>
-        <li>Be honest about your home care routine. We're not going to scold you. We'd rather know the truth so we can give you realistic advice.</li>
-        <li>If something hurts during the cleaning, speak up immediately. There's no reason to endure discomfort silently.</li>
-      </ul>
+      <p>Sebagian pasien perlu datang lebih sering — setiap tiga atau empat bulan. Jika Anda memiliki riwayat penyakit gusi, jika Anda menderita diabetes, jika Anda merokok, atau jika Anda cenderung cepat menumpuk karang gigi, kunjungan yang lebih sering benar-benar demi kebaikan Anda. Di sisi lain, sebagian pasien dengan perawatan di rumah yang sangat baik dan tanpa riwayat masalah mungkin cukup datang setahun sekali. Kami menyesuaikan berdasarkan situasi spesifik Anda.</p>
 
       <BlogCTA 
-        title="Nervous about visiting the dentist?" 
-        text="Call our team. We specialize in gentle, judgment-free care for anxious patients." 
+        title="Sudah waktunya kontrol?" 
+        text="Jangan tunggu sampai sakit. Jadwalkan pembersihan dan pemeriksaan rutin Anda hari ini." 
       />
 
-      <h2>Frequently Asked Questions</h2>
+      <h2>Bagian yang Tidak Pernah Dibicarakan: Apa yang Sebenarnya Kami Cari</h2>
+
+      <p>Di luar pemeriksaan lubang gigi yang sudah jelas, inilah yang diperhatikan oleh mata terlatih selama setiap pemeriksaan:</p>
+
+      <ul>
+        <li><strong>Tanda-tanda awal menggemeretakkan atau mengatupkan gigi</strong> — pola keausan pada gigi, ketegangan rahang, garis retak kecil. Kebanyakan orang yang menggemeretakkan gigi di malam hari tidak menyadari mereka melakukannya sampai kerusakan yang signifikan sudah terjadi.</li>
+        <li><strong>Skrining kanker mulut</strong> — kami memeriksa setiap permukaan di dalam mulut Anda. Kanker mulut yang terdeteksi dini memiliki tingkat kesintasan di atas 80%. Jika terlambat, angkanya turun drastis. Skrining ini saja sudah membuat kunjungan rutin sangat berharga.</li>
+        <li><strong>Tanda-tanda masalah kesehatan sistemik</strong> — mulut Anda bisa menunjukkan indikator awal diabetes, kekurangan vitamin, refluks asam, bahkan beberapa kondisi autoimun. Kami pernah merujuk pasien ke dokter mereka berdasarkan apa yang kami lihat di mulut mereka.</li>
+        <li><strong>Masalah TMJ</strong> — masalah sendi rahang yang bisa menyebabkan sakit kepala, nyeri telinga, dan kesulitan mengunyah.</li>
+        <li><strong>Obat-obatan yang memengaruhi mulut Anda</strong> — ratusan obat yang umum digunakan menyebabkan mulut kering, yang secara dramatis meningkatkan risiko lubang gigi.</li>
+      </ul>
+
+      <h2>Apa yang Dilakukan Pembersihan Profesional yang Tidak Bisa Dilakukan Sikat Gigi</h2>
+
+      <p>Bahkan pasien dengan kebiasaan menyikat gigi yang sempurna pun tetap mengembangkan karang gigi. Karang gigi cenderung menumpuk di belakang gigi depan bawah dan di sepanjang garis gusi gigi geraham atas — area yang secara alami lebih sulit dijangkau. Ini bukan cerminan kebersihan yang buruk; ini hanya cara kerja air liur dan endapan mineral.</p>
+
+      <p>Pembersihan profesional menghilangkan penumpukan ini, memoles permukaan gigi agar lebih halus (yang sebenarnya membuat plak lebih sulit menempel di kemudian hari), dan menjangkau ruang di antara gigi serta tepat di bawah garis gusi yang tidak bisa dijangkau sikat gigi Anda secara efektif.</p>
+
+      <p>Jika Anda pernah merasa gigi Anda terasa sangat halus setelah pembersihan profesional — hampir seperti kaca — itu karena kami telah menghilangkan lapisan penumpukan yang secara bertahap sudah biasa Anda rasakan. Rasanya seperti membersihkan jendela yang tidak Anda sadari kotor.</p>
+
+      <h2>Argumen soal Biaya (Tidak Seperti yang Anda Kira)</h2>
+
+      <p>Saya memahami bahwa kunjungan ke dokter gigi membutuhkan biaya. Tapi izinkan saya memberikan angka nyata dari apa yang saya lihat dalam praktik:</p>
+
+      <ul>
+        <li>Pemeriksaan dan pembersihan rutin: biasanya $150-300</li>
+        <li>Tambalan yang ketahuan sejak dini: $150-350</li>
+        <li>Lubang yang sama yang diabaikan sampai perlu perawatan saluran akar dan mahkota: $2,000-3,500</li>
+        <li>Perawatan penyakit gusi dini: $200-400</li>
+        <li>Penyakit gusi lanjut yang memerlukan operasi: $1,500-4,000+ per kuadran</li>
+        <li>Pencabutan yang dilanjutkan dengan implan untuk menggantikan gigi: $3,000-5,000</li>
+      </ul>
+
+      <p>Dua kali pembersihan setahun benar-benar salah satu investasi terbaik yang bisa Anda lakukan untuk kesehatan jangka panjang Anda. Saya tidak mengatakan ini untuk mengisi jadwal saya — saya mengatakannya karena saya melihat alternatifnya setiap hari.</p>
+
+      <h2>Bagaimana dengan Kecemasan terhadap Dokter Gigi?</h2>
+
+      <p>Jika Anda menghindari pemeriksaan karena cemas atau takut, Anda tidak sendirian — kecemasan terhadap dokter gigi sangat umum, dan tidak ada penilaian di sini. Kedokteran gigi modern sudah berkembang pesat, dan ada banyak hal yang bisa kami lakukan untuk membuat pengalaman Anda lebih nyaman.</p>
+
+      <p>Untuk pembersihan rutin, kami bisa menggunakan gel mati rasa sebelum pengerokan, menyesuaikan suhu air jika sensitivitas menjadi masalah, dan beristirahat kapan pun Anda membutuhkannya. Beberapa klinik menawarkan headphone peredam bising, selimut pemberat, atau bahkan nitrous oxide (gas tertawa) untuk pembersihan rutin jika kecemasannya signifikan.</p>
+
+      <p>Ironisnya, kecemasan terhadap dokter gigi membuat kunjungan berikutnya menjadi lebih buruk — masalah menumpuk, perawatan menjadi lebih rumit, dan siklusnya terus berlanjut. Pemeriksaan rutin adalah kunjungan dokter gigi yang paling ringan. Ini tempat terbaik untuk memulai jika Anda sudah lama tidak berkunjung.</p>
+
+      <h2>Cara Memaksimalkan Kunjungan Anda</h2>
+
+      <p>Beberapa hal yang benar-benar membantu kami membantu Anda dengan lebih baik:</p>
+
+      <ul>
+        <li>Bawa daftar obat yang Anda konsumsi, termasuk suplemen. Banyak obat memengaruhi kesehatan mulut Anda dengan cara yang tidak Anda duga.</li>
+        <li>Sebutkan perubahan apa pun yang Anda perhatikan, sekecil apa pun — gusi berdarah, sensitivitas terhadap panas atau dingin, bagian kasar pada gigi, sariawan yang tidak kunjung sembuh.</li>
+        <li>Jujurlah tentang rutinitas perawatan di rumah Anda. Kami tidak akan memarahi Anda. Kami lebih suka mengetahui kebenarannya agar bisa memberi saran yang realistis.</li>
+        <li>Jika ada yang terasa sakit selama pembersihan, segera katakan. Tidak ada alasan untuk menahan ketidaknyamanan dalam diam.</li>
+      </ul>
+
+      <BlogCTA 
+        title="Gugup berkunjung ke dokter gigi?" 
+        text="Hubungi tim kami. Kami ahli dalam perawatan yang lembut dan tanpa penilaian untuk pasien yang cemas." 
+      />
+
+      <h2>Pertanyaan yang Sering Diajukan</h2>
 
       <div className="faq-item">
-        <h3>I haven&apos;t been to the dentist in several years. Will you judge me?</h3>
-        <p>Absolutely not. We see patients who haven&apos;t visited in 5, 10, even 20 years. The fact that you&apos;re coming in now is what matters. We&apos;ll assess where things stand and make a practical plan — no lectures, I promise.</p>
+        <h3>Saya sudah bertahun-tahun tidak ke dokter gigi. Apakah Anda akan menghakimi saya?</h3>
+        <p>Tentu saja tidak. Kami sering menemui pasien yang belum berkunjung selama 5, 10, bahkan 20 tahun. Fakta bahwa Anda datang sekarang adalah yang terpenting. Kami akan menilai kondisi saat ini dan membuat rencana yang praktis — tanpa ceramah, saya janji.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Do dental cleanings hurt?</h3>
-        <p>For most people, cleanings are painless or mildly uncomfortable at worst. If you have sensitive gums or significant buildup, there might be some tenderness. We can numb areas that are bothering you and take things slowly.</p>
+        <h3>Apakah pembersihan gigi terasa sakit?</h3>
+        <p>Bagi kebanyakan orang, pembersihan tidak sakit atau paling-paling hanya sedikit tidak nyaman. Jika gusi Anda sensitif atau penumpukannya signifikan, mungkin ada sedikit rasa ngilu. Kami bisa membius area yang mengganggu dan melakukannya dengan perlahan.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Are dental X-rays safe?</h3>
-        <p>Modern digital X-rays use extremely low radiation — a full set of dental X-rays exposes you to less radiation than you&apos;d get on a short airplane flight. We also use lead aprons and only take X-rays when diagnostically necessary.</p>
+        <h3>Apakah rontgen gigi aman?</h3>
+        <p>Rontgen digital modern menggunakan radiasi yang sangat rendah — satu set lengkap rontgen gigi memaparkan Anda pada radiasi yang lebih sedikit daripada yang Anda dapatkan dalam penerbangan pesawat singkat. Kami juga menggunakan celemek timbal dan hanya mengambil rontgen saat diperlukan secara diagnostik.</p>
       </div>
 
       <div className="faq-item">
-        <h3>My teeth feel fine. Do I really need to come in?</h3>
-        <p>This is the most common thing we hear, and unfortunately, most dental problems don&apos;t cause pain until they&apos;re advanced. Cavities, gum disease, and even infections can be completely pain-free in their early stages. That&apos;s exactly when we want to catch them.</p>
+        <h3>Gigi saya terasa baik-baik saja. Apakah saya benar-benar perlu datang?</h3>
+        <p>Ini hal yang paling sering kami dengar, dan sayangnya, sebagian besar masalah gigi tidak menimbulkan rasa sakit sampai sudah lanjut. Lubang gigi, penyakit gusi, bahkan infeksi bisa sepenuhnya tanpa rasa sakit pada tahap awal. Justru pada saat itulah kami ingin menemukannya.</p>
       </div>
 
       <div className="faq-item">
-        <h3>How long does a typical checkup appointment take?</h3>
-        <p>Usually about 45 minutes to an hour, including X-rays, examination, and cleaning. If it&apos;s been a while since your last visit, we might need a bit more time for a thorough assessment.</p>
+        <h3>Berapa lama janji temu pemeriksaan biasanya?</h3>
+        <p>Biasanya sekitar 45 menit hingga satu jam, termasuk rontgen, pemeriksaan, dan pembersihan. Jika sudah lama sejak kunjungan terakhir Anda, kami mungkin membutuhkan sedikit waktu lebih untuk penilaian yang menyeluruh.</p>
       </div>
 
       <div className="faq-item">
-        <h3>Can you tell if I floss just by looking?</h3>
-        <p>Yes, honestly. The condition of your gum tissue between teeth is a pretty clear indicator. But again, we&apos;re not here to make you feel guilty — we&apos;re here to help you find a routine that works for your life.</p>
+        <h3>Apakah Anda bisa tahu saya tidak memakai benang gigi hanya dengan melihat?</h3>
+        <p>Ya, sejujurnya. Kondisi jaringan gusi di antara gigi adalah indikator yang cukup jelas. Tapi sekali lagi, kami di sini bukan untuk membuat Anda merasa bersalah — kami di sini untuk membantu Anda menemukan rutinitas yang sesuai dengan hidup Anda.</p>
       </div>
 
       <hr />
 
-      <p>If you&apos;re reading this and realizing it&apos;s been a while since your last visit, you&apos;re already taking the first step by thinking about it. Don&apos;t let another six months slip by. A checkup is the simplest, least invasive thing we do — and it&apos;s genuinely the foundation of everything else in dental care. Come in, let us take a look, and we&apos;ll go from there. No pressure, no judgment — just honest care.</p>
+      <p>Jika Anda membaca ini dan menyadari sudah lama sejak kunjungan terakhir Anda, Anda sudah mengambil langkah pertama dengan memikirkannya. Jangan biarkan enam bulan lagi berlalu begitu saja. Pemeriksaan adalah hal paling sederhana dan paling tidak invasif yang kami lakukan — dan ini benar-benar fondasi dari semua hal lain dalam perawatan gigi. Datanglah, biarkan kami melihat, dan kita lanjutkan dari sana. Tanpa tekanan, tanpa penilaian — hanya perawatan yang jujur.</p>
     </>
   );
 }

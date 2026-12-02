@@ -8,6 +8,12 @@
  */
 
 import { NextResponse } from 'next/server';
+
+// Konten Sheets jarang berubah: simpan respons GET ini selama 60 detik di
+// Data Cache Next.js, supaya kunjungan berulang tidak menunggu Apps Script
+// (~2,5 detik) lagi. Bukan data hardcoded — cache kadaluarsa sendiri dan
+// admin selalu membaca segar lewat /api/admin/* (forceRefresh).
+export const revalidate = 60;
 import { getTestimonialsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {

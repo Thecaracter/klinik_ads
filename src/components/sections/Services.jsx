@@ -30,11 +30,15 @@ const truncateText = (text, maxLength = 24) => {
   return text.substring(0, maxLength).trim() + "...";
 };
 
-export default function Services({ isHomePage = false }) {
-  const [servicesList, setServicesList] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+export default function Services({ isHomePage = false, initialServices = null }) {
+  const [servicesList, setServicesList] = useState(
+    initialServices ? initialServices.filter((s) => s.status === 'Aktif') : []
+  );
+  // Kalau halaman sudah membawa data dari server, tidak perlu fetch lagi.
+  const [isLoading, setIsLoading] = useState(!initialServices);
 
   useEffect(() => {
+    if (initialServices) return;
     // Sumber data layanan HANYA Google Sheets via /api/services.
     fetch('/api/services')
       .then((res) => res.json())
@@ -45,7 +49,7 @@ export default function Services({ isHomePage = false }) {
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [initialServices]);
 
   if (isLoading) {
     return (

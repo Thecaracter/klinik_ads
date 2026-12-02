@@ -12,6 +12,8 @@ export default function sitemap() {
     '/gallery',
     '/blog',
     '/contact',
+    '/privacy',
+    '/terms',
   ];
 
   // Dynamic routes from the live config and blog data.

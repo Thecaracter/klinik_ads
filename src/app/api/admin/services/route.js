@@ -14,7 +14,7 @@ import { getServicesFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
   try {
-    const services = await getServicesFromSheets();
+    const services = await getServicesFromSheets({ forceRefresh: true });
 
     if (!services || services.length === 0) {
       return NextResponse.json({
@@ -65,7 +65,7 @@ export async function POST(request) {
       return NextResponse.json({ ok: false, error: 'Nama layanan wajib diisi.' }, { status: 400 });
     }
 
-    const existing = await getServicesFromSheets();
+    const existing = await getServicesFromSheets({ forceRefresh: true });
     const nextSeq = String(existing.length + 1).padStart(2, '0');
     const id = String(body.id || `L-${nextSeq}`).trim();
     const slug = String(body.slug || slugify(title)).trim();

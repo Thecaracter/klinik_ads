@@ -16,7 +16,7 @@ import { getBlogPostsFromSheets } from '@/lib/sheetsContent';
 
 export async function GET() {
   try {
-    const posts = await getBlogPostsFromSheets();
+    const posts = await getBlogPostsFromSheets({ forceRefresh: true });
 
     if (!posts || posts.length === 0) {
       return NextResponse.json({
