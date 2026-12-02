@@ -123,17 +123,32 @@ export function sanitizeDoctorsList(docs) {
  * ketiga; semua slot non-libur tampil 'available'.
  */
 export function getSlotsForDate(dateStr, customDoctors = null, bookedKeys = new Set()) {
-  const dateObj = new Date(dateStr);
-  const dayOfWeek = dateObj.getDay(); // 0 = Minggu, 6 = Sabtu
+  // Parse komponen tanggal secara lokal (YYYY-MM-DD) supaya hari dalam
+  // seminggu tidak bergeser karena `new Date('YYYY-MM-DD')` diparse
+  // sebagai UTC tengah malam.
+  const [yearPart, monthPart, dayPart] = String(dateStr || '')
+    .split('-')
+    .map((n) => Number(n));
+  const dayOfWeek = new Date(yearPart || 1970, (monthPart || 1) - 1, dayPart || 1).getDay(); // 0 = Minggu, 6 = Sabtu
 
   const docList = sanitizeDoctorsList(customDoctors || DOCTORS);
 
   return docList.map((doctor) => {
     const activeDays = Array.isArray(doctor.activeDays) ? doctor.activeDays : [0, 1, 2, 3, 4, 5, 6];
-    const isDoctorActive = activeDays.includes(dayOfWeek) || dayOfWeek === 0;
+    const isDoctorActive = activeDays.includes(dayOfWeek);
 
-    const slots = TIME_SLOTS.map((slot, sIdx) => {
+    const slots = TIME_SLOTS.map((slot) => {
       const key = `${dateStr}_${doctor.id}_${slot.id}`;
+
+      // Dokter libur: semua slot 'off' — tidak ada slot yang bisa diklik
+      // dan tidak ikut dihitung di kapasitas hari itu.
+      if (!isDoctorActive) {
+        return {
+          ...slot,
+          doctorId: doctor.id,
+          status: 'off',
+        };
+      }
 
       // Terisi hanya kalau Google Sheets mencatat booking untuk slot ini.
       if (bookedKeys.has(key)) {
@@ -141,15 +156,6 @@ export function getSlotsForDate(dateStr, customDoctors = null, bookedKeys = new 
           ...slot,
           doctorId: doctor.id,
           status: 'booked',
-        };
-      }
-
-      // Slot default dinonaktifkan jika dokter libur
-      if (!isDoctorActive && sIdx % 2 === 0) {
-        return {
-          ...slot,
-          doctorId: doctor.id,
-          status: 'off',
         };
       }
 
@@ -166,8 +172,10 @@ export function getSlotsForDate(dateStr, customDoctors = null, bookedKeys = new 
     return {
       doctor,
       slots,
+      isDoctorActive,
       availableCount,
       totalCount,
+      percentageAvailable: totalCount > 0 ? Math.round((availableCount / totalCount) * 100) : 0,
     };
   });
 }
@@ -191,3 +199,4 @@ export function getTodayStats() {
     booked: item.totalCount - item.availableCount,
   }));
 }
+
