@@ -9,10 +9,14 @@
  */
 
 import { NextResponse } from 'next/server';
+import { isAdminRequest } from '@/lib/adminAuth';
 import { appendRow, updateCell, deleteRow } from '@/lib/googleSheets';
 import { getServicesFromSheets } from '@/lib/sheetsContent';
 
-export async function GET() {
+export async function GET(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const services = await getServicesFromSheets({ forceRefresh: true });
 
@@ -57,6 +61,9 @@ function slugify(text) {
 }
 
 export async function POST(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const title = String(body.title || '').trim();
@@ -112,6 +119,9 @@ function validRowNumber(value) {
 }
 
 export async function PUT(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const rowNumber = validRowNumber(body.rowNumber);
@@ -148,6 +158,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const rowNumber = validRowNumber(body.rowNumber);

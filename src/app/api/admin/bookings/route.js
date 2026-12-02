@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
+import { isAdminRequest } from '@/lib/adminAuth';
 import { readData, updateCell, appendRow, deleteRow } from '@/lib/googleSheets';
 import { DOCTORS, TIME_SLOTS } from '@/data/scheduleData';
 
 const SHEET_NAME = process.env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
 
-export async function GET() {
+export async function GET(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const res = await readData(SHEET_NAME, 'A2:K300');
     const rawRows = res?.data?.values || res?.values || (Array.isArray(res?.data) ? res.data : []);
@@ -79,6 +83,9 @@ export async function GET() {
 }
 
 export async function PATCH(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { rowNumber, status } = body;
@@ -109,6 +116,9 @@ export async function PATCH(request) {
 }
 
 export async function POST(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { name, whatsapp, service, date, time, doctorName, doctorId, notes } = body;
@@ -189,6 +199,9 @@ function validRowNumber(value) {
 }
 
 export async function PUT(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const rowNumber = validRowNumber(body.rowNumber);
@@ -231,6 +244,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const rowNumber = validRowNumber(body.rowNumber);

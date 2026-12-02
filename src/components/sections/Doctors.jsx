@@ -89,10 +89,14 @@ export default function Doctors({ initialDoctors = null }) {
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
-                  <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold text-primary shadow-sm flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                    <span>{doc.experience || '8+ Tahun Pengalaman'}</span>
-                  </div>
+                  {/* Badge pengalaman hanya bila datanya memang ada di Sheets.
+                      Jangan menampilkan klaim pengalaman karangan. */}
+                  {doc.experience ? (
+                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold text-primary shadow-sm flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                      <span>{doc.experience}</span>
+                    </div>
+                  ) : null}
                 </div>
 
                 {/* Doctor Identity */}
