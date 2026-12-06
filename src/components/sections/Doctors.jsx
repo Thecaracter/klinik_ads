@@ -63,9 +63,9 @@ export default function Doctors({ initialDoctors = null }) {
               <Award className="w-3.5 h-3.5" />
               <span>Tim Dokter Spesialis</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-text-dark tracking-tight leading-[1.15] mb-3 sm:mb-4">
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-text-dark tracking-tight leading-[1.15] mb-3 sm:mb-4">
               Ditangani Langsung Oleh <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+              <span className="text-primary">
                 Dokter Ramah & Berpengalaman
               </span>
             </h2>
@@ -140,7 +140,7 @@ export default function Doctors({ initialDoctors = null }) {
 
                   <Link
                     href="#appointment"
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs transition-all duration-200"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs transition-all duration-200"
                   >
                     <span>Konsultasi dengan Dokter</span>
                     <ArrowRight className="w-3.5 h-3.5" />

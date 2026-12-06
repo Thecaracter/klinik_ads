@@ -42,7 +42,7 @@ export default function LocationMap({ className = "" }) {
 
         {/* Header */}
         <div className="mb-8 sm:mb-10 lg:mb-14 max-w-3xl text-left">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark tracking-tight leading-[1.1] mb-3 sm:mb-4">
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] mb-3 sm:mb-4">
             Kunjungi <span className="text-primary">Klinik Kami.</span>
           </h2>
           <p className="text-slate-500 text-xs sm:text-sm md:text-base leading-relaxed font-medium mb-4 max-w-2xl">
@@ -73,7 +73,7 @@ export default function LocationMap({ className = "" }) {
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Clinic Location Map"
+                title="Peta Lokasi Klinik"
                 className="absolute inset-0 w-full h-full"
               />
             ) : (
@@ -94,7 +94,7 @@ export default function LocationMap({ className = "" }) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-2.5 rounded-full text-xs lg:text-sm font-bold hover:bg-accent hover:text-white transition-all duration-300 shadow-xl"
                   >
-                    View on Google Maps
+                    Lihat di Google Maps
                     <NavigationIcon />
                   </a>
                 </div>
@@ -105,7 +105,7 @@ export default function LocationMap({ className = "" }) {
           {/* Location Details Card */}
           <div className="bg-white rounded-2xl lg:rounded-3xl p-6 lg:p-8 shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 flex flex-col h-full group hover:-translate-y-1">
             <h3 className="text-lg lg:text-xl font-bold text-text-dark mb-5 tracking-tight">
-              Clinic Details
+              Detail Klinik
             </h3>
 
             <div className="flex flex-col gap-5 lg:gap-6 mb-8 flex-1">
@@ -116,7 +116,7 @@ export default function LocationMap({ className = "" }) {
                 </div>
                 <div>
                   <strong className="block text-xs lg:text-[13px] font-extrabold text-text-dark tracking-wider uppercase mb-0.5">
-                    Address
+                    Alamat
                   </strong>
                   <span className="text-[13px] lg:text-[14px] text-text-light leading-relaxed">
                     {siteInfo.address.street}<br />
@@ -132,7 +132,7 @@ export default function LocationMap({ className = "" }) {
                 </div>
                 <div>
                   <strong className="block text-xs lg:text-[13px] font-extrabold text-text-dark tracking-wider uppercase mb-0.5">
-                    Phone
+                    Telepon
                   </strong>
                   <a href={`tel:${siteInfo.phoneRaw}`} className="text-[13px] lg:text-[14px] text-primary hover:text-primary-dark font-semibold transition-colors">
                     {siteInfo.phone}
@@ -147,7 +147,7 @@ export default function LocationMap({ className = "" }) {
                 </div>
                 <div>
                   <strong className="block text-xs lg:text-[13px] font-extrabold text-text-dark tracking-wider uppercase mb-0.5">
-                    Hours
+                    Jam Buka
                   </strong>
                   <span className="text-[13px] lg:text-[14px] text-text-light leading-relaxed">
                     {siteInfo.hours.weekdays}<br />
@@ -162,9 +162,9 @@ export default function LocationMap({ className = "" }) {
               href={mapsLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-auto w-full inline-flex items-center justify-center gap-2 bg-linear-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white text-[13px] lg:text-[14px] font-semibold py-3 px-5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md border border-transparent hover:-translate-y-0.5"
+              className="mt-auto w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white text-[13px] lg:text-[14px] font-semibold py-3 px-5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md border border-transparent hover:-translate-y-0.5"
             >
-              Get Directions
+              Lihat Rute
               <NavigationIcon />
             </a>
           </div>

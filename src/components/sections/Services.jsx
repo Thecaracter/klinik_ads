@@ -85,11 +85,11 @@ export default function Services({ isHomePage = false, initialServices = null })
         <ScrollReveal>
           <div className="mb-10 lg:mb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="max-w-2xl text-left">
-              <h2 className="text-3xl sm:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] tracking-tight mb-6">
-                Treatments Designed for <span className="text-primary">Real Results.</span>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] tracking-tight mb-6">
+                Perawatan untuk <span className="text-primary">Hasil Nyata.</span>
               </h2>
               <p className="text-slate-500 text-[0.92rem] md:text-[1rem] leading-relaxed font-medium max-w-xl">
-                Personalized dental solutions focused on improving your smile, health, and confidence.
+                Solusi perawatan gigi personal untuk senyum, kesehatan, dan rasa percaya diri Anda.
               </p>
             </div>
 
@@ -156,7 +156,7 @@ export default function Services({ isHomePage = false, initialServices = null })
                       
                       {/* Category Label (Small + Subtle) */}
                       <span className="text-[8px] sm:text-[10px] lg:text-xs font-bold tracking-[0.2em] uppercase text-slate-400 mb-2 sm:mb-3">
-                        Specialist Care
+                        Perawatan Spesialis
                       </span>
 
                       {/* Title (Primary Focus) */}
@@ -177,12 +177,12 @@ export default function Services({ isHomePage = false, initialServices = null })
                       <div className="mt-auto">
                         {/* Micro Trust Line */}
                         <p className="text-[11px] text-slate-500 mb-5 font-medium">
-                          Performed by board-certified specialists
+                          Ditangani dokter spesialis bersertifikat
                         </p>
 
                         {/* CTA (Minimal Apple-Style) */}
                         <div className="relative inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-all duration-300 group-hover:gap-2.5">
-                          View Treatment
+                          Lihat Perawatan
                           <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" strokeWidth={2.5} />
                           <div className="absolute -bottom-0.5 left-0 w-0 h-px bg-primary transition-all duration-300 group-hover:w-full opacity-0 group-hover:opacity-100" />
                         </div>

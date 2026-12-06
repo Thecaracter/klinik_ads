@@ -65,7 +65,7 @@ export default function Testimonials({ initialTestimonials = null }) {
       <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28">
         <ScrollReveal>
           <div className="max-w-3xl mb-10 md:mb-16 text-left">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark mb-3 sm:mb-4 tracking-tight leading-[1.1]">
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark mb-3 sm:mb-4 tracking-tight leading-[1.1]">
               Kata Pasien Kami di <span className="text-primary">Google Maps.</span>
             </h2>
             <p className="text-text-light text-xs sm:text-sm lg:text-base max-w-2xl leading-relaxed font-medium mb-5 sm:mb-6">

@@ -14,6 +14,7 @@
   --color-destructive: #E74C3C;
   --font-family-heading: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-family-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
 }
 
 /* ====== Base Styles ====== */
@@ -31,19 +32,33 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ====== Hidden Scrollbar (Premium UI) ====== */
-/* Firefox */
+/* ====== Scrollbar (tipis tapi tetap terlihat — pengguna perlu tahu halaman bisa di-scroll) ====== */
 html, body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(13, 122, 111, 0.35) transparent;
 }
 
-/* Chrome, Edge, Safari */
-html::-webkit-scrollbar, body::-webkit-scrollbar {
-  display: none;
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
-*::-webkit-scrollbar {
-  display: none;
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(13, 122, 111, 0.35);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 122, 111, 0.55);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::selection {
+  background: rgba(13, 122, 111, 0.18);
 }
 
 /* ====== Custom Utilities ====== */
@@ -91,7 +106,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 }
 
 .shadow-premium-hover {
-  box-shadow: 0 12px 40px rgba(10, 58, 92, 0.12), 0 4px 12px rgba(10, 58, 92, 0.08);
+  box-shadow: 0 12px 40px rgba(13, 122, 111, 0.14), 0 4px 12px rgba(13, 122, 111, 0.10);
 }
 
 /* ====== Section Title Underline ====== */
@@ -215,15 +230,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   to { opacity: 1; transform: none; }
 }
 
-/* ====== Refined Premium Notification Nudge ====== */
-@keyframes premium-attention-nudge {
-  0%, 100% { transform: translateX(0) scale(1); }
-  20% { transform: translateX(-3px) scale(1.01); }
-  40% { transform: translateX(3px) scale(1.01); }
-  60% { transform: translateX(-2px) scale(1.01); }
-  80% { transform: translateX(2px) scale(1.01); }
-}
-
 @keyframes shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
@@ -270,39 +276,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   .skeleton-shimmer-dark {
     background: rgba(255, 255, 255, 0.08);
   }
-}
-
-/* Professional WhatsApp Shake/Giggle (4s Loop: 0.8s shake + 3.2s still) */
-@keyframes whatsapp-giggle {
-  0%, 20%, 100% { transform: scale(1) rotate(0); }
-  2%, 6%, 10%, 14%, 18% { transform: scale(1.08) rotate(-4deg); }
-  4%, 8%, 12%, 16% { transform: scale(1.08) rotate(4deg); }
-}
-
-/* Reduced motion for smaller screens */
-@media (max-width: 640px) {
-  @keyframes premium-attention-nudge {
-    0%, 100% { transform: translateX(0) scale(1); }
-    20% { transform: translateX(-2px) scale(1.005); }
-    40% { transform: translateX(2px) scale(1.005); }
-    60% { transform: translateX(-1px) scale(1.005); }
-    80% { transform: translateX(1px) scale(1.005); }
-  }
-  @keyframes whatsapp-giggle {
-    0%, 20%, 100% { transform: scale(1) rotate(0); }
-    5%, 15% { transform: scale(1.05) rotate(-2deg); }
-    10% { transform: scale(1.05) rotate(2deg); }
-  }
-}
-
-.animate-attention-nudge {
-  animation: premium-attention-nudge 450ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  will-change: transform;
-}
-
-.animate-whatsapp-giggle {
-  animation: whatsapp-giggle 4s infinite cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  animation-delay: 1000ms;
 }
 
 /* ====== RESPONSIVE ANIMATIONS & UTILITIES ====== */
@@ -606,30 +579,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-attention-nudge, .animate-whatsapp-giggle {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-/* ====== Professional Button Jiggle (4.5s Loop) ====== */
-@keyframes btn-jiggle {
-  0%, 18%, 100% { transform: scale(1) rotate(0); }
-  3%, 11% { transform: scale(1.02) rotate(-2deg); }
-  7%, 15% { transform: scale(1.02) rotate(2deg); }
-}
-
-.animate-btn-jiggle {
-  animation: btn-jiggle 4.5s infinite cubic-bezier(0.36, 0.07, 0.19, 0.97);
-  will-change: transform;
-}
-
-.animate-btn-jiggle:hover {
-  /* Pause animation so native hover transforms and transitions apply cleanly */
-  animation: none !important;
-}
-
 /* ====== Blog Article Typography ====== */
 .prose-dental h2 {
   font-size: 1.55rem; font-weight: 700;
@@ -664,7 +613,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 .prose-dental blockquote p { margin-bottom: 0; color: var(--color-text-dark); }
 .prose-dental hr {
   border: none; height: 1px;
-  background: rgba(160,210,235,0.25); margin: 2rem 0;
+  background: rgba(13,122,111,0.18); margin: 2rem 0;
 }
 .prose-dental .faq-item { margin-bottom: 1.5rem; }
 .prose-dental .faq-item h3 { font-size: 1.08rem; margin-bottom: 0.3rem; }
@@ -692,60 +641,60 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 }
 
 .bg-smile-curve {
-  background-image: url("data:image/svg+xml,%3Csvg width='500' height='500' viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 50 100 Q 250 50 450 100' fill='none' stroke='rgba(0,180,219,0.03)' stroke-width='2'/%3E%3Cpath d='M 100 400 Q 250 450 400 400' fill='none' stroke='rgba(0,180,219,0.02)' stroke-width='2'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='500' height='500' viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 50 100 Q 250 50 450 100' fill='none' stroke='rgba(13,122,111,0.05)' stroke-width='2'/%3E%3Cpath d='M 100 400 Q 250 450 400 400' fill='none' stroke='rgba(13,122,111,0.04)' stroke-width='2'/%3E%3C/svg%3E");
   background-size: cover;
   background-repeat: no-repeat;
 }
 
 .bg-dot-mesh {
-  background-image: url("data:image/svg+xml,%3Csvg%20width='20'%20height='20'%20viewBox='0%200%2020%2020'%20xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.2'%20fill='%230A3A5C0D'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20width='20'%20height='20'%20viewBox='0%200%2020%2020'%20xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.2'%20fill='%230D7A6F0D'/%3E%3C/svg%3E");
 }
 
 .bg-abstract-waves {
-  background-image: url("data:image/svg+xml,%3Csvg%20width='800'%20height='800'%20viewBox='0%200%20800%20800'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cpath%20d='M0%20400%20Q200%20300%20400%20400%20T800%20400'%20fill='none'%20stroke='%230A3A5C08'%20stroke-width='3'/%3E%3Cpath%20d='M0%20200%20Q200%20400%20400%20200%20T800%20200'%20fill='none'%20stroke='%2300B4DB0D'%20stroke-width='2.5'/%3E%3Cpath%20d='M400%200%20Q500%20200%20400%20400%20T400%20800'%20fill='none'%20stroke='%230A3A5C05'%20stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20width='800'%20height='800'%20viewBox='0%200%20800%20800'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cpath%20d='M0%20400%20Q200%20300%20400%20400%20T800%20400'%20fill='none'%20stroke='%230D7A6F0A'%20stroke-width='3'/%3E%3Cpath%20d='M0%20200%20Q200%20400%20400%20200%20T800%20200'%20fill='none'%20stroke='%230D7A6F14'%20stroke-width='2.5'/%3E%3Cpath%20d='M400%200%20Q500%20200%20400%20400%20T400%20800'%20fill='none'%20stroke='%230D7A6F08'%20stroke-width='1.5'/%3E%3C/svg%3E");
   background-size: 800px 800px;
   background-repeat: repeat;
 }
 
 .bg-radial-ring {
-  background: radial-gradient(circle, transparent 45%, rgba(0, 180, 219, 0.08) 46%, rgba(0, 180, 219, 0.04) 50%, transparent 52%);
+  background: radial-gradient(circle, transparent 45%, rgba(13, 122, 111, 0.10) 46%, rgba(13, 122, 111, 0.05) 50%, transparent 52%);
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
 .bg-radial-ring-sm {
-  background: radial-gradient(circle, transparent 40%, rgba(0, 180, 219, 0.1) 42%, rgba(0, 180, 219, 0.06) 50%, transparent 58%);
+  background: radial-gradient(circle, transparent 40%, rgba(13, 122, 111, 0.12) 42%, rgba(13, 122, 111, 0.07) 50%, transparent 58%);
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
 .bg-radial-ring-md {
-  background: radial-gradient(circle, transparent 40%, rgba(0, 180, 219, 0.07) 43%, rgba(0, 180, 219, 0.03) 53%, transparent 63%);
+  background: radial-gradient(circle, transparent 40%, rgba(13, 122, 111, 0.09) 43%, rgba(13, 122, 111, 0.04) 53%, transparent 63%);
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
 .bg-radial-ring-lg {
-  background: radial-gradient(circle, transparent 35%, rgba(0, 180, 219, 0.05) 40%, rgba(0, 180, 219, 0.02) 60%, transparent 80%);
+  background: radial-gradient(circle, transparent 35%, rgba(13, 122, 111, 0.07) 40%, rgba(13, 122, 111, 0.03) 60%, transparent 80%);
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
-/* Thick soft lavender donut ring — premium accent */
+/* Soft teal donut ring — premium accent */
 .bg-donut-ring {
-  background: radial-gradient(circle, transparent 30%, rgba(140, 130, 220, 0.12) 32%, rgba(160, 150, 240, 0.08) 48%, transparent 50%);
+  background: radial-gradient(circle, transparent 30%, rgba(13, 122, 111, 0.14) 32%, rgba(0, 168, 143, 0.10) 48%, transparent 50%);
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
 .bg-donut-ring-lg {
-  background: radial-gradient(circle, transparent 28%, rgba(140, 130, 220, 0.10) 30%, rgba(160, 150, 240, 0.06) 50%, transparent 52%);
+  background: radial-gradient(circle, transparent 28%, rgba(13, 122, 111, 0.12) 30%, rgba(0, 168, 143, 0.08) 50%, transparent 52%);
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
 .bg-svg-grid {
-  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/1000/svg'%3E%3Cpath d='M 100 0 L 0 0 0 100' fill='none' stroke='rgba(10,58,92,0.02)' stroke-width='0.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/1000/svg'%3E%3Cpath d='M 100 0 L 0 0 0 100' fill='none' stroke='rgba(13,122,111,0.03)' stroke-width='0.5'/%3E%3C/svg%3E");
 }
 
 .bg-clinical-noise {
@@ -763,7 +712,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 }
 
 .bg-radial-soft {
-  background: radial-gradient(circle at center, rgba(0, 180, 219, 0.05) 0%, transparent 80%);
+  background: radial-gradient(circle at center, rgba(13, 122, 111, 0.06) 0%, transparent 80%);
 }
 
 /* ====== Premium Preloader Animations ====== */
@@ -775,9 +724,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 }
 
 @keyframes preloader-inner-glow {
-  0% { box-shadow: 0 0 20px rgba(0, 180, 219, 0.1); transform: scale(1); }
-  50% { box-shadow: 0 0 40px rgba(0, 180, 219, 0.3); transform: scale(1.02); }
-  100% { box-shadow: 0 0 20px rgba(0, 180, 219, 0.1); transform: scale(1); }
+  0% { box-shadow: 0 0 20px rgba(13, 122, 111, 0.12); transform: scale(1); }
+  50% { box-shadow: 0 0 40px rgba(13, 122, 111, 0.35); transform: scale(1.02); }
+  100% { box-shadow: 0 0 20px rgba(13, 122, 111, 0.12); transform: scale(1); }
 }
 
 @keyframes preloader-fade-out {

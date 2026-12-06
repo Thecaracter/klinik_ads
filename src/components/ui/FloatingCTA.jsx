@@ -69,7 +69,7 @@ export default function FloatingCTA() {
         className={`w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${
           expanded
             ? 'bg-slate-800 text-white rotate-45'
-            : 'bg-emerald-500 text-white shadow-emerald-500/30 animate-[bounce_2s_infinite]'
+            : 'bg-emerald-500 text-white shadow-emerald-500/30'
         }`}
       >
         {expanded ? (

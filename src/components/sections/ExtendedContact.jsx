@@ -313,7 +313,7 @@ export default function ExtendedContact({ className = "" }) {
                 href={siteInfo.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group relative flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-[13px] font-bold tracking-tight shadow-lg shadow-emerald-500/20 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 overflow-hidden ${hasTriggered ? 'animate-whatsapp-giggle' : ''}`}
+                className="group relative flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-[13px] font-bold tracking-tight shadow-lg shadow-emerald-500/20 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 overflow-hidden"
               >
 
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">

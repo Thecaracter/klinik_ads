@@ -1,6 +1,6 @@
 import { siteInfo } from '@/data/siteData';
 import config from '@/config';
-import { Inter } from 'next/font/google';
+import { Inter, Fraunces } from 'next/font/google';
 import './globals.css';
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Footer from "@/components/layout/Footer";
@@ -9,6 +9,13 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
+});
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  display: 'swap',
+  variable: '--font-display',
 });
 
 export const metadata = {
@@ -95,7 +102,7 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="id" className={inter.variable} data-scroll-behavior="smooth">
+    <html lang="id" className={`${inter.variable} ${fraunces.variable}`} data-scroll-behavior="smooth">
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </head>

@@ -1,7 +1,7 @@
 export default function SectionTitle({ title, subtitle, className = '' }) {
   return (
     <div className={className}>
-      <h2 className="text-3xl md:text-4xl font-bold text-center text-[var(--color-text-dark)] mb-4 section-line">
+      <h2 className="font-display text-3xl md:text-4xl font-bold text-center text-[var(--color-text-dark)] mb-4 section-line">
         {title}
       </h2>
       {subtitle && (

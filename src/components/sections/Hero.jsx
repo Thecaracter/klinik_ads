@@ -72,7 +72,7 @@ export default function Hero() {
 
           {/* Heading */}
           <ScrollReveal>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-black tracking-[-0.02em] leading-[1.08] mt-5 md:mt-7 text-white">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-bold tracking-[-0.02em] leading-[1.08] mt-5 md:mt-7 text-white">
               {config.hero.title}
             </h1>
           </ScrollReveal>
@@ -89,7 +89,7 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-6 sm:mt-8 md:mt-9">
               <Link
                 href={config.hero.ctaPrimary.href}
-                className="btn-primary animate-btn-jiggle flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all"
+                className="btn-primary flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl font-bold text-xs sm:text-sm shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all"
               >
                 {config.hero.ctaPrimary.text}
                 <ArrowRight className="w-4 h-4" />

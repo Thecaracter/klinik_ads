@@ -67,7 +67,7 @@ export default async function Home() {
       <section id="artikel" className="py-16 lg:py-24 bg-white relative overflow-hidden">
         <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28 max-w-7xl mx-auto">
           <div className="max-w-3xl mb-10 md:mb-14">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-text-dark tracking-tight leading-[1.15] mb-3 sm:mb-4">
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-text-dark tracking-tight leading-[1.15] mb-3 sm:mb-4">
               Artikel Terbaru dari <span className="text-primary">Dokter Kami</span>
             </h2>
             <p className="text-slate-600 text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl">

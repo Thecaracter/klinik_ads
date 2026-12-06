@@ -112,10 +112,10 @@ function GalleryCard({ item, onInteractionStart, onInteractionEnd }) {
 
         {/* Floating Minimal Labels */}
         <div className="absolute top-2.5 left-2.5 md:top-3 md:left-3 z-4 px-2 py-1 bg-black/50 backdrop-blur-md rounded-full border border-white/10 text-white text-[8px] md:text-[9px] font-bold tracking-widest uppercase shadow-sm transition-opacity duration-300 group-hover:opacity-0 block">
-          Before
+          Sebelum
         </div>
         <div className="absolute top-2.5 right-2.5 md:top-3 md:right-3 z-4 px-2 py-1 bg-primary/80 backdrop-blur-md rounded-full border border-white/10 text-white text-[8px] md:text-[9px] font-bold tracking-widest uppercase shadow-sm transition-opacity duration-300 group-hover:opacity-0 block">
-          After
+          Sesudah
         </div>
       </div>
 
@@ -134,7 +134,7 @@ function GalleryCard({ item, onInteractionStart, onInteractionEnd }) {
         <div>
           <div className="flex items-center gap-1.5 mb-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
-            <span className="text-[9px] md:text-[10px] font-bold text-slate-400 tracking-widest uppercase">Verified</span>
+            <span className="text-[9px] md:text-[10px] font-bold text-slate-400 tracking-widest uppercase">Terverifikasi</span>
           </div>
 
           <h3 className="text-base md:text-lg lg:text-xl font-bold text-text-dark mb-2 leading-tight group-hover:text-primary transition-colors duration-300">
@@ -147,7 +147,7 @@ function GalleryCard({ item, onInteractionStart, onInteractionEnd }) {
         </div>
 
         <Link href={item.href || '/services'} className="inline-flex items-center gap-1.5 text-primary text-[10px] md:text-[11px] font-bold tracking-wider uppercase group-hover:gap-2 transition-all mt-auto w-fit">
-          Get This Result <ArrowRight className="w-3.5 h-3.5" />
+          Dapatkan Hasil Ini <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
@@ -201,15 +201,15 @@ export default function BeforeAfter() {
         <ScrollReveal>
           <div className="mb-8 sm:mb-10 lg:mb-14 flex flex-col gap-4 sm:gap-6">
             <div className="max-w-3xl text-left">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] tracking-tight mb-3 sm:mb-4">
-                See Real Smile <span className="text-primary">Transformations.</span>
+              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] tracking-tight mb-3 sm:mb-4">
+                Lihat Transformasi <span className="text-primary">Senyum Nyata.</span>
               </h2>
               <p className="text-slate-500 text-xs sm:text-sm md:text-base leading-relaxed font-medium mb-3 max-w-2xl">
-                Your transformation can start today. See what our patients achieved.
+                Transformasi Anda bisa dimulai hari ini. Lihat hasil yang diraih pasien kami.
               </p>
               <span className="inline-flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                Results in 6–12 Months
+                Hasil dalam 6–12 Bulan
               </span>
             </div>
           </div>

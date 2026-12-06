@@ -65,7 +65,7 @@ export default function FAQ({ initialFaqs = null }) {
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
         {/* Header Section */}
         <div className="mb-8 sm:mb-10 lg:mb-14 text-center">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] tracking-tight mb-4 sm:mb-6">
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] tracking-tight mb-4 sm:mb-6">
             {config.faq.heading} <span className="text-primary">{config.faq.headingAccent}</span>
           </h2>
           <p className="text-slate-500 text-xs sm:text-sm md:text-base leading-relaxed font-medium mb-6 sm:mb-8 max-w-2xl mx-auto">
