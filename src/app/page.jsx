@@ -55,8 +55,28 @@ async function loadHomeData() {
 export default async function Home() {
   const { services, doctors, testimonials, faqs, posts } = await loadHomeData();
 
+  // Schema FAQPage dari FAQ di Sheets — membantu Google menampilkan
+  // rich result FAQ untuk pencarian klinik gigi Pluit / Jakarta Utara.
+  const faqSchema = faqs.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      }
+    : null;
+
   return (
     <>
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
       <Hero />
       <ServicesAnimated isHomePage={true} initialServices={services} />
       <WhyChooseUs />

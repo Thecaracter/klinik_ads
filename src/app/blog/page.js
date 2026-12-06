@@ -3,7 +3,7 @@ import ParallaxRing from '@/components/ui/ParallaxRing';
 import { getBlogPostsFromSheets } from '@/lib/sheetsContent';
 
 export const metadata = {
-  title: 'Blog Kesehatan Gigi | Tips & Panduan Perawatan Gigi',
+  title: 'Blog Kesehatan Gigi Pluit Jakarta Utara',
   description: 'Saran dokter gigi, panduan perawatan, dan tips kesehatan gigi dari tim dokter berpengalaman kami di Pluit, Jakarta Utara.',
   alternates: {
     canonical: '/blog',
@@ -30,7 +30,7 @@ export default async function BlogPage() {
             Wawasan Kesehatan Gigi
           </h1>
           <p className="text-white/60 text-[1.05rem] max-w-2xl leading-relaxed">
-            Saran praktis dan panduan perawatan yang jujur, ditulis oleh dokter gigi kami — bukan tim pemasaran.
+            Saran praktis dan panduan perawatan yang jujur, ditulis oleh dokter gigi kami di Pluit, Jakarta Utara — bukan tim pemasaran.
           </p>
         </div>
       </section>

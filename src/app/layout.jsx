@@ -39,11 +39,18 @@ export const metadata = {
     siteName: config.name,
     locale: 'id_ID',
     type: 'website',
+    images: [
+      {
+        url: '/images/hero-bg.png',
+        alt: `${config.name} — Klinik Gigi Pluit Jakarta Utara`,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${config.name} — ${config.tagline}`,
     description: config.seo.defaultDescription,
+    images: ['/images/hero-bg.png'],
   },
 };
 
@@ -97,7 +104,17 @@ export default function RootLayout({ children }) {
         opens: '11:00',
         closes: '20:00'
       }
-    ]
+    ],
+    sameAs: [config.social.facebook, config.social.instagram].filter(
+      (u) => u && !String(u).startsWith('#')
+    ),
+    medicalSpecialty: 'Dentistry',
+    areaServed: [
+      { '@type': 'City', name: 'Jakarta Utara' },
+      { '@type': 'Neighborhood', name: 'Pluit' },
+    ],
+    currenciesAccepted: 'IDR',
+    paymentAccepted: 'Debit Card, QRIS',
   };
 
   return (

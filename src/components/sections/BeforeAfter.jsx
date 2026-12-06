@@ -78,7 +78,7 @@ function GalleryCard({ item, onInteractionStart, onInteractionEnd }) {
         <div className="absolute inset-0 z-0 overflow-hidden">
           <Image
             src={item.afterSrc}
-            alt="After treatment"
+            alt={`Hasil sesudah ${item.category} di klinik gigi Pluit`}
             fill
             className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.05]"
             sizes="(max-width: 768px) 100vw, 350px"
@@ -90,7 +90,7 @@ function GalleryCard({ item, onInteractionStart, onInteractionEnd }) {
         <div className="absolute inset-0 z-1 overflow-hidden border-r-2 border-white/80" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
           <Image
             src={item.beforeSrc}
-            alt="Before treatment"
+            alt={`Kondisi sebelum ${item.category} di klinik gigi Pluit`}
             fill
             className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.05]"
             sizes="(max-width: 768px) 100vw, 350px"

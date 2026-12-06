@@ -133,7 +133,7 @@ export default function Footer() {
             <FooterTitle>Layanan</FooterTitle>
             <ul className="space-y-2.5 lg:space-y-3">
               {topServices.map((s) => (
-                <FooterLink key={s.id} href="/services">
+                <FooterLink key={s.id} href={`/services/${s.slug}`}>
                   {s.title}
                 </FooterLink>
               ))}

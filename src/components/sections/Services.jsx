@@ -86,10 +86,10 @@ export default function Services({ isHomePage = false, initialServices = null })
           <div className="mb-10 lg:mb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="max-w-2xl text-left">
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[3.25rem] font-bold text-text-dark leading-[1.1] tracking-tight mb-6">
-                Perawatan untuk <span className="text-primary">Hasil Nyata.</span>
+                Perawatan Gigi untuk <span className="text-primary">Hasil Nyata.</span>
               </h2>
               <p className="text-slate-500 text-[0.92rem] md:text-[1rem] leading-relaxed font-medium max-w-xl">
-                Solusi perawatan gigi personal untuk senyum, kesehatan, dan rasa percaya diri Anda.
+                Solusi perawatan gigi personal untuk senyum, kesehatan, dan rasa percaya diri Anda di Pluit, Jakarta Utara.
               </p>
             </div>
 
