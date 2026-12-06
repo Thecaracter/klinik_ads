@@ -1,7 +1,13 @@
 import config from '@/config';
-import { blogPosts } from '@/data/blogData';
+import { blogPosts as configPosts } from '@/data/blogData';
+import { getServicesFromSheets, getBlogPostsFromSheets } from '@/lib/sheetsContent';
 
-export default function sitemap() {
+// Sitemap dibaca saat request (bukan saat build) supaya layanan/artikel
+// baru yang ditambahkan lewat Google Sheets ikut terdaftar — sama seperti
+// halaman detail. Kalau Sheets tidak bisa dibaca, pakai config.
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap() {
   const baseUrl = config.seo.siteUrl;
 
   const staticRoutes = [
@@ -16,9 +22,27 @@ export default function sitemap() {
     '/terms',
   ];
 
-  // Dynamic routes from the live config and blog data.
-  const serviceRoutes = config.services.map((s) => `/services/${s.slug}`);
-  const blogRoutes = blogPosts.map((p) => `/blog/${p.slug}`);
+  let serviceSlugs = config.services.map((s) => s.slug);
+  let blogSlugs = configPosts.map((p) => p.slug);
+  try {
+    const sheetServices = await getServicesFromSheets();
+    if (sheetServices.length) {
+      serviceSlugs = [...new Set([...sheetServices.map((s) => s.slug), ...serviceSlugs])];
+    }
+  } catch {
+    // Fallback ke config bila Sheets tidak terbaca.
+  }
+  try {
+    const sheetPosts = await getBlogPostsFromSheets();
+    if (sheetPosts.length) {
+      blogSlugs = [...new Set([...sheetPosts.map((p) => p.slug), ...blogSlugs])];
+    }
+  } catch {
+    // Fallback ke config bila Sheets tidak terbaca.
+  }
+
+  const serviceRoutes = serviceSlugs.map((slug) => `/services/${slug}`);
+  const blogRoutes = blogSlugs.map((slug) => `/blog/${slug}`);
 
   const routes = [...staticRoutes, ...serviceRoutes, ...blogRoutes].map((route) => ({
     url: `${baseUrl}${route}`,
