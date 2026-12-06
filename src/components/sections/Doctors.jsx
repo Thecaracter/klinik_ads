@@ -70,7 +70,7 @@ export default function Doctors({ initialDoctors = null }) {
               </span>
             </h2>
             <p className="text-slate-600 text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
-              Penjelasan perawatan yang sangat detail, komunikatif, dan tindakan minim rasa sakit untuk kenyamanan Anda dan keluarga.
+              Penjelasan perawatan yang sangat detail, komunikatif, dan tindakan minim rasa sakit untuk kenyamanan Anda dan keluarga di Pluit, Jakarta Utara.
             </p>
           </div>
         </ScrollReveal>
