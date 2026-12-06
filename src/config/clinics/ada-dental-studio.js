@@ -627,56 +627,56 @@ export const clinicConfig = {
   // ══════════════════════════════════════
   pages: {
     home: {
-      title: 'ADS - ADA Dental Studio | Klinik Gigi Pluit Jakarta Utara',
+      title: 'Klinik Gigi Pluit Jakarta Utara',
       description:
         'Klinik gigi terpercaya di Pluit Jakarta Utara dengan rating 5.0 dari 395 ulasan. Perawatan gigi nyaman, detail, dan minim rasa sakit.',
     },
     services: {
-      title: 'Layanan Gigi | ADA Dental Studio Pluit',
+      title: 'Layanan Gigi di Pluit Jakarta Utara',
       description:
-        'Scaling, tambal gigi, cabut gigi, PSA, whitening, behel. Semua layanan gigi dengan dokter ramah dan tindakan minim rasa sakit.',
+        'Scaling, tambal gigi, cabut gigi, PSA, whitening & behel di Pluit Jakarta Utara. Dokter ramah, tindakan minim rasa sakit.',
       pageHeader: {
-        title: 'Layanan Kami',
+        title: 'Layanan Gigi di Pluit, Jakarta Utara',
         description:
           'Perawatan gigi profesional dengan dokter berpengalaman dan tindakan minim rasa sakit.',
       },
     },
     about: {
-      title: 'Tentang ADA Dental Studio',
+      title: 'Tentang Klinik Gigi Pluit',
       description:
         'Klinik gigi premium di Pluit Jakarta Utara dengan dokter berpengalaman dan reputasi 5.0 bintang dari 395 ulasan pasien.',
       pageHeader: {
-        title: 'Tentang Kami',
+        title: 'Tentang Klinik Gigi Pluit',
         description:
           'Berkomitmen pada kesehatan gigi Anda dengan layanan terbaik dan dokter yang ramah.',
       },
     },
     testimonials: {
-      title: 'Testimoni Pasien | ADA Dental Studio',
+      title: 'Testimoni Pasien Klinik Gigi Pluit',
       description:
-        'Baca ulasan pasien kami dan lihat mengapa mereka memilih ADA Dental Studio untuk perawatan gigi mereka.',
+        'Baca ulasan pasien klinik gigi Pluit Jakarta Utara dan lihat mengapa mereka memilih ADA Dental Studio.',
       pageHeader: {
-        title: 'Testimoni Pasien',
+        title: 'Testimoni Pasien Klinik Gigi Pluit',
         description:
           'Dengarkan cerita pasien kami dan pengalaman mereka di ADA Dental Studio.',
       },
     },
     gallery: {
-      title: 'Galeri Sebelum & Sesudah | ADA Dental Studio',
+      title: 'Galeri Senyum Klinik Gigi Pluit',
       description:
-        'Lihat hasil perawatan gigi kami. Transformasi senyum pasien dengan hasil profesional.',
+        'Lihat hasil scaling, tambal, whitening & behel di klinik gigi Pluit Jakarta Utara. Transformasi senyum pasien.',
       pageHeader: {
-        title: 'Galeri Kami',
+        title: 'Galeri Sebelum & Sesudah',
         description:
           'Transformasi gigi yang mengubah kepercayaan diri. Lihat hasil profesional dari tim kami.',
       },
     },
     contact: {
-      title: 'Kontak & Booking | ADA Dental Studio Pluit',
+      title: 'Kontak & Booking Klinik Gigi Pluit',
       description:
-        'Hubungi kami untuk booking jadwal konsultasi. Kami siap melayani Anda setiap hari 11:00–20:00 WIB.',
+        'Klinik gigi Pluit Jakarta Utara — Jl. Pluit Karang Indah Timur No.57. Booking konsultasi setiap hari 11:00–20:00 WIB.',
       pageHeader: {
-        title: 'Kontak Kami',
+        title: 'Kontak & Booking Klinik Gigi Pluit',
         description:
           'Hubungi kami untuk booking jadwal atau pertanyaan. Kami siap membantu Anda.',
       },
