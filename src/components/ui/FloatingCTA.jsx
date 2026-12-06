@@ -44,7 +44,7 @@ export default function FloatingCTA() {
             <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
               <PhoneIcon />
             </div>
-            <span className="text-sm font-bold">Call Now</span>
+            <span className="text-sm font-bold">Telepon Sekarang</span>
           </a>
 
           {/* WhatsApp */}
@@ -65,7 +65,7 @@ export default function FloatingCTA() {
       {/* Main toggle button */}
       <button
         onClick={() => setExpanded(!expanded)}
-        aria-label="Contact options"
+        aria-label="Opsi kontak"
         className={`w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${
           expanded
             ? 'bg-slate-800 text-white rotate-45'
@@ -84,3 +84,4 @@ export default function FloatingCTA() {
     </div>
   );
 }
+

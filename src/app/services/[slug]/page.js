@@ -1,25 +1,26 @@
 import { notFound } from 'next/navigation';
+import { getServiceDetail } from '@/lib/detailContent';
 import { services } from '@/data/siteData';
 import config from '@/config';
 import Image from 'next/image';
 import Link from 'next/link';
-import { 
-  CheckCircle2, ArrowRight, Clock, Star, PhoneCall, 
-  ChevronRight, Activity, CalendarDays, ShieldCheck 
+import {
+  CheckCircle2, ArrowRight, Clock, Star, PhoneCall,
+  ChevronRight, Activity, CalendarDays, ShieldCheck
 } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 
-export async function generateStaticParams() {
-  return services.map((service) => ({
-    slug: service.slug,
-  }));
-}
+// Halaman detail dibaca saat request (bukan prerender saat build) supaya
+// data layanan selalu mengikuti Google Sheets — sama seperti halaman
+// daftar layanan. generateStaticParams sengaja tidak dipakai: build
+// tidak boleh bergantung pada Apps Script.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const service = services.find((s) => s.slug === slug);
+  const service = await getServiceDetail(slug);
   if (!service) return { title: 'Layanan Tidak Ditemukan' };
-  
+
   return {
     title: `${service.title} di Pluit | ${config.name}`,
     description: service.shortDescription,
@@ -31,14 +32,15 @@ export async function generateMetadata({ params }) {
 
 export default async function TreatmentPage({ params }) {
   const { slug } = await params;
-  const service = services.find((s) => s.slug === slug);
-  
+  const service = await getServiceDetail(slug);
+
   if (!service) {
     notFound();
   }
 
-  // Get related treatments
-  const relatedTreatments = service.relatedTreatments 
+  // Get related treatments (dari config; untuk layanan yang hanya ada
+  // di Sheets, pakai 3 layanan config lainnya sebagai terkait).
+  const relatedTreatments = service.relatedTreatments
     ? service.relatedTreatments.map(slug => services.find(s => s.slug === slug)).filter(Boolean)
     : [];
 
@@ -56,6 +58,8 @@ export default async function TreatmentPage({ params }) {
     }))
   } : null;
 
+  const ServiceIcon = service.icon;
+
   return (
     <>
       {faqSchema && (
@@ -64,7 +68,7 @@ export default async function TreatmentPage({ params }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
         />
       )}
-      
+
       <div className="bg-zinc-50 pt-16 md:pt-20 lg:pt-24 pb-16 min-h-screen">
         {/* Breadcrumb */}
         <div className="max-w-[1200px] mx-auto px-6 py-4 relative z-20">
@@ -80,12 +84,12 @@ export default async function TreatmentPage({ params }) {
         {/* HERO SECTION */}
         <section className="max-w-[1200px] mx-auto px-4 md:px-6 mb-16 lg:mb-24">
           <div className="relative rounded-[20px] lg:rounded-[3rem] overflow-hidden bg-primary shadow-2xl flex flex-col md:flex-row min-h-0 md:min-h-[460px] lg:min-h-[540px] items-stretch">
-            
+
             {/* Image Side (Shows at Top on Mobile, Right on Desktop) */}
             <div className="relative w-full md:w-1/2 h-[220px] md:h-auto md:min-h-full order-1 md:order-2 overflow-hidden bg-slate-900/10">
               <div className="hidden md:block absolute inset-0 bg-primary/40 z-10 w-full md:w-[35%] h-full pointer-events-none"></div>
-              <Image 
-                src={service.image} 
+              <Image
+                src={service.image}
                 alt={service.title}
                 fill
                 className="object-cover z-0"
@@ -97,18 +101,25 @@ export default async function TreatmentPage({ params }) {
             {/* Content Side (Always First on Mobile for UX, First on Desktop for Layout) */}
             <div className="relative w-full md:w-1/2 px-6 py-10 md:p-10 lg:p-14 xl:p-16 flex flex-col justify-center z-20 order-2 md:order-1">
               <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-emerald-300 px-3 py-1.5 rounded-full text-[10px] font-bold tracking-wide uppercase shadow-sm mb-6 w-fit">
-                <service.icon className="w-3.5 h-3.5" />
+                {ServiceIcon && <ServiceIcon className="w-3.5 h-3.5" />}
                 Perawatan Premium
               </div>
-              
+
               <h1 className="text-[1.75rem] sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-5 leading-[1.2] tracking-tight">
                 {service.title}
               </h1>
-              
+
               <p className="text-blue-50/90 text-sm lg:text-base xl:text-lg leading-relaxed mb-8 max-w-xl">
                 {service.description}
               </p>
-              
+
+              {/* Durasi dari Sheets — tampil bila tidak ada highlights bar (layanan baru dari Sheets). */}
+              {!service.highlights && service.duration && (
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-full text-xs font-bold mb-8 w-fit">
+                  <Clock className="w-3.5 h-3.5" /> Durasi: {service.duration}
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row gap-3 mt-2">
                 <Link href="/contact" className="bg-white text-primary px-8 py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 shrink-0">
                   Booking Konsultasi <ArrowRight className="w-4 h-4" />
@@ -151,7 +162,7 @@ export default async function TreatmentPage({ params }) {
         {/* CONTENT & SIDEBAR */}
         <section className="max-w-[1200px] mx-auto px-4 md:px-6 mb-16 lg:mb-24">
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
-            
+
             {/* MAIN CONTENT (Left) */}
             <div className="w-full lg:w-2/3">
               <ScrollReveal>
@@ -163,38 +174,42 @@ export default async function TreatmentPage({ params }) {
                 </div>
               </ScrollReveal>
 
-              <ScrollReveal>
-                <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-sm border border-slate-100 mb-12">
-                  <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-text-dark)] mb-8 flex items-center gap-3">
-                    <ShieldCheck className="w-8 h-8 text-emerald-500" /> Manfaat Utama
-                  </h2>
-                  <div className="grid sm:grid-cols-2 gap-y-5 gap-x-6">
-                    {service.benefits.map((benefit, idx) => (
-                      <div key={idx} className="flex items-start gap-3">
-                        <CheckCircle2 className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
-                        <span className="text-[var(--color-text-dark)] font-semibold">{benefit}</span>
+              {service.benefits.length > 0 && (
+                <ScrollReveal>
+                  <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-sm border border-slate-100 mb-12">
+                    <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-text-dark)] mb-8 flex items-center gap-3">
+                      <ShieldCheck className="w-8 h-8 text-emerald-500" /> Manfaat Utama
+                    </h2>
+                    <div className="grid sm:grid-cols-2 gap-y-5 gap-x-6">
+                      {service.benefits.map((benefit, idx) => (
+                        <div key={idx} className="flex items-start gap-3">
+                          <CheckCircle2 className="w-6 h-6 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                          <span className="text-[var(--color-text-dark)] font-semibold">{benefit}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </ScrollReveal>
+              )}
+
+              {service.procedure.length > 0 && (
+                <ScrollReveal>
+                  <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-10 tracking-tight">Tahapan Perawatan</h2>
+                  <div className="space-y-6 lg:space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-[1px] md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-transparent before:via-[var(--color-primary)]/20 before:to-transparent">
+                    {service.procedure.map((step, idx) => (
+                      <div key={idx} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div className="flex items-center justify-center w-12 h-12 rounded-full border-[4px] border-white bg-[var(--color-primary)] text-white font-black text-xl shadow-lg shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 transition-transform duration-300 group-hover:scale-110">
+                          {step.step}
+                        </div>
+                        <div className="w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] bg-white p-6 md:p-8 rounded-[1.5rem] shadow-sm border border-slate-100 group-hover:border-[var(--color-primary)]/30 group-hover:shadow-md transition-all duration-300">
+                          <h3 className="font-bold text-[var(--color-text-dark)] text-xl mb-3">{step.title}</h3>
+                          <p className="text-[var(--color-text-light)] leading-relaxed">{step.description}</p>
+                        </div>
                       </div>
                     ))}
                   </div>
-                </div>
-              </ScrollReveal>
-
-              <ScrollReveal>
-                <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-dark)] mb-10 tracking-tight">Tahapan Perawatan</h2>
-                <div className="space-y-6 lg:space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-[1px] md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-transparent before:via-[var(--color-primary)]/20 before:to-transparent">
-                  {service.procedure.map((step, idx) => (
-                    <div key={idx} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                      <div className="flex items-center justify-center w-12 h-12 rounded-full border-[4px] border-white bg-[var(--color-primary)] text-white font-black text-xl shadow-lg shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 transition-transform duration-300 group-hover:scale-110">
-                        {step.step}
-                      </div>
-                      <div className="w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] bg-white p-6 md:p-8 rounded-[1.5rem] shadow-sm border border-slate-100 group-hover:border-[var(--color-primary)]/30 group-hover:shadow-md transition-all duration-300">
-                        <h3 className="font-bold text-[var(--color-text-dark)] text-xl mb-3">{step.title}</h3>
-                        <p className="text-[var(--color-text-light)] leading-relaxed">{step.description}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </ScrollReveal>
+                </ScrollReveal>
+              )}
 
               {/* FAQs */}
               {service.faqs && (
@@ -222,12 +237,12 @@ export default async function TreatmentPage({ params }) {
               <div className="sticky top-28 space-y-6">
                 <div className="bg-[var(--color-primary)] text-white rounded-[2rem] p-8 shadow-xl relative overflow-hidden group">
                   <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-700"></div>
-                  
+
                   <h3 className="text-2xl font-black mb-4 leading-tight tracking-tight">Siap untuk senyum yang lebih sehat?</h3>
                   <p className="text-blue-100 mb-8 leading-relaxed text-sm">
                     Jadwalkan konsultasi Anda hari ini dan mulai langkah pertama menuju senyum yang sehat.
                   </p>
-                  
+
                   <Link href="/contact" className="block w-full bg-white text-[var(--color-primary)] text-center py-4 rounded-xl font-black mb-4 hover:bg-slate-50 transition-colors shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                     Booking Jadwal
                   </Link>
