@@ -16,17 +16,47 @@ import ScrollReveal from '@/components/ScrollReveal';
 // tidak boleh bergantung pada Apps Script.
 export const dynamic = 'force-dynamic';
 
+// Judul SEO per layanan (kata kunci lokal Pluit / Jakarta Utara).
+// Judul halaman TIDAK memakai nama brand — template title di layout
+// sudah menambahkan "| ADS - ADA Dental Studio" sekali.
+const SERVICE_SEO_TITLES = {
+  'scaling-pembersihan': 'Scaling Gigi Pluit Jakarta Utara',
+  'tambal-gigi': 'Tambal Gigi Pluit Jakarta Utara',
+  'cabut-gigi': 'Cabut Gigi Bungsu Pluit Jakarta Utara',
+  'perawatan-saluran-akar': 'Perawatan Saluran Akar Pluit',
+  'whitening-bleaching': 'Whitening Gigi Pluit Jakarta Utara',
+  'behel-ortodonti': 'Behel Gigi Pluit Jakarta Utara',
+};
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const service = await getServiceDetail(slug);
   if (!service) return { title: 'Layanan Tidak Ditemukan' };
 
+  const title = SERVICE_SEO_TITLES[slug] || `${service.title} di Pluit, Jakarta Utara`;
+  const baseDesc = (service.shortDescription || service.description || '')
+    .trim()
+    .replace(/\.+$/, '');
+  const description = `${baseDesc} — Klinik gigi Pluit, Jakarta Utara. Booking online setiap hari 11:00–20:00 WIB.`.slice(0, 155);
+
   return {
-    title: `${service.title} di Pluit | ${config.name}`,
-    description: service.shortDescription,
+    title,
+    description,
     alternates: {
       canonical: `/services/${service.slug}`,
-    }
+    },
+    openGraph: {
+      title,
+      description,
+      url: `/services/${service.slug}`,
+      images: [{ url: service.image, alt: `${service.title} di Pluit, Jakarta Utara` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [service.image],
+    },
   };
 }
 
@@ -90,7 +120,7 @@ export default async function TreatmentPage({ params }) {
               <div className="hidden md:block absolute inset-0 bg-primary/40 z-10 w-full md:w-[35%] h-full pointer-events-none"></div>
               <Image
                 src={service.image}
-                alt={service.title}
+                alt={`${service.title} di Pluit, Jakarta Utara`}
                 fill
                 className="object-cover z-0"
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -106,7 +136,7 @@ export default async function TreatmentPage({ params }) {
               </div>
 
               <h1 className="text-[1.75rem] sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-5 leading-[1.2] tracking-tight">
-                {service.title}
+                {service.title} di Pluit
               </h1>
 
               <p className="text-blue-50/90 text-sm lg:text-base xl:text-lg leading-relaxed mb-8 max-w-xl">
