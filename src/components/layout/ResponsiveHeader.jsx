@@ -189,7 +189,7 @@ export default function ResponsiveHeader() {
               <Link
                 href="#appointment"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gradient-to-r from-primary to-accent text-white font-semibold transition-all duration-300 hover:shadow-lg"
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold transition-all duration-300 hover:shadow-lg"
               >
                 <span>Pesan Jadwal</span>
                 <ChevronDown className="w-5 h-5 rotate-[-90deg]" />

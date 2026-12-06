@@ -26,7 +26,7 @@ const TwitterIcon = ({ className }) => (
 
 /* ── Footer Section Title ── */
 const FooterTitle = ({ children }) => (
-  <h4 className="text-[0.7rem] font-bold tracking-[0.15em] uppercase text-white/40 mb-4 lg:mb-5">
+  <h4 className="text-[0.7rem] font-bold tracking-[0.15em] uppercase text-white/50 mb-4 lg:mb-5">
     {children}
   </h4>
 );
@@ -36,7 +36,7 @@ const FooterLink = ({ href, children }) => (
   <li>
     <Link
       href={href}
-      className="text-[0.85rem] lg:text-[0.9rem] text-white/55 hover:text-white transition-colors duration-200 leading-none"
+      className="inline-block py-1 text-[0.85rem] lg:text-[0.9rem] text-white/60 hover:text-white transition-colors duration-200 leading-relaxed"
     >
       {children}
     </Link>
@@ -62,7 +62,7 @@ export default function Footer() {
             <h3 className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white mb-1.5 lg:mb-2">
               {config.footer.ctaHeading}
             </h3>
-            <p className="text-white/45 text-[0.85rem] lg:text-[0.9rem] max-w-md leading-relaxed">
+            <p className="text-white/60 text-[0.85rem] lg:text-[0.9rem] max-w-md leading-relaxed">
               {config.footer.ctaDescription}
             </p>
           </div>
@@ -92,7 +92,7 @@ export default function Footer() {
                 {siteInfo.name}<span className="text-accent">.</span>
               </span>
             </Link>
-            <p className="text-white/40 text-[0.8rem] lg:text-[0.85rem] leading-relaxed max-w-[300px] mb-5 lg:mb-6">
+            <p className="text-white/60 text-[0.8rem] lg:text-[0.85rem] leading-relaxed max-w-[300px] mb-5 lg:mb-6">
               {config.brandDescription}
             </p>
             {/* Social Icons */}
@@ -108,7 +108,7 @@ export default function Footer() {
                   key={i}
                   href={href}
                   aria-label="Social media"
-                  className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-white/35 hover:text-white hover:bg-white/[0.08] hover:border-white/[0.12] transition-all duration-200"
+                  className="w-11 h-11 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.08] hover:border-white/[0.12] transition-all duration-200"
                 >
                   <Icon className="w-3.5 h-3.5" />
                 </a>
@@ -149,7 +149,7 @@ export default function Footer() {
                   <div className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0 group-hover:bg-accent/20 transition-colors">
                     <Phone className="w-3 h-3 text-accent" />
                   </div>
-                  <span className="text-[0.85rem] text-white/55 group-hover:text-white transition-colors font-medium">
+                  <span className="text-[0.85rem] text-white/60 group-hover:text-white transition-colors font-medium">
                     {siteInfo.phone}
                   </span>
                 </a>
@@ -159,7 +159,7 @@ export default function Footer() {
                   <div className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0 group-hover:bg-accent/20 transition-colors">
                     <Mail className="w-3 h-3 text-accent" />
                   </div>
-                  <span className="text-[0.85rem] text-white/55 group-hover:text-white transition-colors font-medium">
+                  <span className="text-[0.85rem] text-white/60 group-hover:text-white transition-colors font-medium">
                     {siteInfo.email}
                   </span>
                 </a>
@@ -169,7 +169,7 @@ export default function Footer() {
                   <div className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0 mt-0.5">
                     <MapPin className="w-3 h-3 text-accent" />
                   </div>
-                  <span className="text-[0.85rem] text-white/45 leading-relaxed">
+                  <span className="text-[0.85rem] text-white/60 leading-relaxed">
                     {siteInfo.address.street}<br />
                     {siteInfo.address.city}
                   </span>
@@ -195,14 +195,14 @@ export default function Footer() {
           ═══════════════════════════════════════════ */}
       <div className="relative z-10 border-t border-white/[0.06]">
         <div className="w-full px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28 py-4 lg:py-5 pb-20 md:pb-5 flex flex-col sm:flex-row justify-between items-center gap-2.5">
-          <p className="text-white/30 text-[0.75rem] lg:text-[0.8rem]">
+          <p className="text-white/50 text-[0.75rem] lg:text-[0.8rem]">
             © {year} {siteInfo.name}. Hak cipta dilindungi.
           </p>
           <div className="flex items-center gap-5 text-[0.75rem] lg:text-[0.8rem]">
-            <Link href="/privacy" className="text-white/30 hover:text-white/60 transition-colors">
+            <Link href="/privacy" className="text-white/50 hover:text-white/80 transition-colors">
               Privasi
             </Link>
-            <Link href="/terms" className="text-white/30 hover:text-white/60 transition-colors">
+            <Link href="/terms" className="text-white/50 hover:text-white/80 transition-colors">
               Syarat & Ketentuan
             </Link>
           </div>

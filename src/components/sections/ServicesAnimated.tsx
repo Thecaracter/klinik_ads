@@ -120,7 +120,7 @@ export default function Services({ isHomePage = false, initialServices = null }:
     >
       {/* Background Decorations */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-80 h-80 bg-gradient-to-br from-blue-100 to-transparent rounded-full opacity-30 blur-3xl" />
+        <div className="absolute -top-20 -right-20 w-80 h-80 bg-gradient-to-br from-secondary to-transparent rounded-full opacity-60 blur-3xl" />
         <div className="absolute bottom-10 -left-32 w-96 h-96 bg-gradient-to-tr from-teal-100 to-transparent rounded-full opacity-20 blur-3xl" />
       </div>
 
@@ -134,9 +134,9 @@ export default function Services({ isHomePage = false, initialServices = null }:
           className="mb-12 md:mb-16 lg:mb-20"
         >
           <motion.div variants={itemVariants} className="mb-8">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight tracking-tight">
               Layanan Perawatan{' '}
-              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              <span className="text-primary">
                 Gigi Berkualitas
               </span>
             </h2>

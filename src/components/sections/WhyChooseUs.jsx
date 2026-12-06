@@ -21,9 +21,9 @@ export default function WhyChooseUs() {
             {/* Left Content Column */}
             <div className="order-2 lg:order-1 flex flex-col justify-center">
               <div className="mb-6 lg:mb-8">
-                <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark mb-4 sm:mb-6 tracking-tight leading-[1.1]">
+                <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-bold text-text-dark mb-4 sm:mb-6 tracking-tight leading-[1.1]">
                   {config.about.heading} <br />
-                  <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-accent">{config.about.headingAccent}</span>
+                  <span className="text-primary">{config.about.headingAccent}</span>
                 </h2>
                 <p className="text-text-light text-xs sm:text-sm lg:text-base max-w-lg leading-relaxed font-medium mb-6 sm:mb-8">
                   {config.about.description}
@@ -47,7 +47,7 @@ export default function WhyChooseUs() {
                       <h3 className="font-bold text-text-dark text-xs sm:text-sm lg:text-base mb-1 group-hover:text-primary transition-colors duration-300 tracking-tight leading-tight">
                         {feature.title}
                       </h3>
-                      <p className="text-text-light text-[0.6rem] sm:text-[0.7rem] lg:text-[0.8rem] leading-tight sm:leading-snug">
+                      <p className="text-text-light text-[11px] sm:text-xs lg:text-[0.8rem] leading-snug">
                         {feature.description}
                       </p>
                     </div>

@@ -219,9 +219,9 @@ export default function InteractiveScheduler() {
             <span>Sistem Ketersediaan Slot Real-Time</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-slate-900 tracking-tight leading-[1.15] mb-3 sm:mb-4">
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-slate-900 tracking-tight leading-[1.15] mb-3 sm:mb-4">
             Jadwal Praktik & <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+            <span className="text-primary">
               Reservasi Slot Kosong
             </span>
           </h2>
@@ -259,7 +259,7 @@ export default function InteractiveScheduler() {
             </div>
             <div className="w-14 sm:w-16 h-2 sm:h-2.5 bg-slate-100 rounded-full overflow-hidden shrink-0">
               <div
-                className="h-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-500"
+                className="h-full bg-primary transition-all duration-500"
                 style={{ width: `${stats.percentage}%` }}
               />
             </div>
@@ -404,7 +404,7 @@ export default function InteractiveScheduler() {
                             return (
                               <div
                                 key={slot.id}
-                                className="py-2 sm:py-2.5 px-2.5 sm:px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex flex-col justify-center select-none cursor-not-allowed opacity-80"
+                                className="min-h-11 py-2 sm:py-2.5 px-2.5 sm:px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex flex-col justify-center select-none cursor-not-allowed opacity-80"
                                 title="Slot ini sudah terisi oleh pasien lain"
                               >
                                 <div className="flex items-center justify-between text-xs font-medium">
@@ -422,7 +422,7 @@ export default function InteractiveScheduler() {
                               key={slot.id}
                               type="button"
                               onClick={() => handleSlotSelect(slot, doctor)}
-                              className={`py-2 sm:py-2.5 px-2.5 sm:px-3 rounded-xl flex flex-col justify-center text-left transition-all duration-200 cursor-pointer border ${
+                              className={`min-h-11 py-2 sm:py-2.5 px-2.5 sm:px-3 rounded-xl flex flex-col justify-center text-left transition-all duration-200 cursor-pointer border ${
                                 isSelected
                                   ? 'bg-primary text-white border-primary shadow-md shadow-primary/20 scale-[1.02]'
                                   : 'bg-emerald-50/50 hover:bg-emerald-50 border-emerald-200/80 text-emerald-950 hover:border-emerald-400 hover:shadow-xs'
@@ -496,7 +496,7 @@ export default function InteractiveScheduler() {
               ) : (
                 <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center mb-4 sm:mb-5">
                   <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                    👈 Silakan <strong>klik salah satu slot jam hijau</strong> pada jadwal dokter di samping untuk memilih jadwal reservasi Anda.
+                    Silakan <strong>klik salah satu slot jam hijau</strong> pada jadwal dokter untuk memilih jadwal reservasi Anda.
                   </p>
                 </div>
               )}
@@ -571,7 +571,7 @@ export default function InteractiveScheduler() {
                   disabled={!selectedSlot || !patientName || !patientPhone || isSubmitting}
                   className={`w-full py-3 sm:py-3.5 px-4 sm:px-5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg ${
                     selectedSlot && patientName && patientPhone && !isSubmitting
-                      ? 'bg-gradient-to-r from-primary to-accent hover:opacity-95 text-white shadow-primary/30 hover:-translate-y-0.5 cursor-pointer active:scale-98'
+                      ? 'bg-primary hover:bg-primary-dark text-white shadow-primary/30 hover:-translate-y-0.5 cursor-pointer active:scale-98'
                       : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
                   }`}
                 >

@@ -55,7 +55,7 @@ export default function StickyBookingCTA() {
             {/* Info */}
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-slate-900">Pesan Jadwal Online</p>
-              <p className="text-xs text-slate-600">Konfirmasi instant via WhatsApp</p>
+              <p className="text-xs text-slate-600">Konfirmasi instan via WhatsApp</p>
             </div>
 
             {/* Phone CTA */}
@@ -72,7 +72,7 @@ export default function StickyBookingCTA() {
             {/* Booking CTA */}
             <motion.a
               href="#appointment"
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gradient-to-r from-primary to-accent text-white font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-300 whitespace-nowrap"
+              className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary hover:bg-primary-dark text-white font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-300 whitespace-nowrap"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
