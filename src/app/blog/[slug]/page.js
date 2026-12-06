@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { blogPosts } from '@/data/blogData';
+import { getBlogDetail } from '@/lib/detailContent';
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
 /* Import all article content components */
@@ -26,13 +26,28 @@ const articleComponents = {
   'emergency-dental-care': EmergencyCare,
 };
 
-export async function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }));
+// Halaman detail dibaca saat request (bukan prerender saat build) supaya
+// metadata artikel selalu mengikuti Google Sheets — sama seperti halaman
+// daftar blog. generateStaticParams sengaja tidak dipakai: build tidak
+// boleh bergantung pada Apps Script.
+export const dynamic = 'force-dynamic';
+
+/**
+ * Tanggal di Sheet bisa berformat bebas ("15 Maret 2026") — tampilkan
+ * apa adanya bila tidak bisa diparse sebagai tanggal valid.
+ */
+function formatBlogDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (!Number.isNaN(d.getTime())) {
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  return String(dateStr);
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const post = blogPosts.find((p) => p.slug === slug);
+  const post = await getBlogDetail(slug);
   if (!post) return {};
   return {
     title: `${post.title} | Blog ADS Dental Studio`,
@@ -42,11 +57,12 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogPostPage({ params }) {
   const { slug } = await params;
-  const post = blogPosts.find((p) => p.slug === slug);
+  const post = await getBlogDetail(slug);
   if (!post) notFound();
 
-  const ArticleContent = articleComponents[slug];
-  if (!ArticleContent) notFound();
+  // Artikel baru dari Sheets belum punya komponen isi — tampilkan
+  // deskripsi sebagai isi, bukan 404.
+  const ArticleContent = articleComponents[slug] || null;
 
   return (
     <>
@@ -69,7 +85,7 @@ export default async function BlogPostPage({ params }) {
             {post.title}
           </h1>
           <div className="flex items-center gap-4 text-[13px] text-white/55">
-            <span>{new Date(post.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            <span>{formatBlogDate(post.date)}</span>
             <span>·</span>
             <span>{post.readTime}</span>
           </div>
@@ -83,7 +99,20 @@ export default async function BlogPostPage({ params }) {
         <ParallaxRing className="absolute bottom-40 -left-32 w-[300px] h-[300px]" ringStyle="bg-donut-ring" speed={0.18} />
 
         <article className="max-w-3xl mx-auto prose-dental relative z-10">
-          <ArticleContent />
+          {ArticleContent ? (
+            <ArticleContent />
+          ) : (
+            <div className="bg-white rounded-2xl border border-[rgba(160,210,235,0.2)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-8">
+              <p className="text-[var(--color-text-light)] leading-relaxed text-[1.05rem]">
+                {post.description}
+              </p>
+              <p className="text-[var(--color-text-light)] leading-relaxed text-[1.05rem] mt-4">
+                Artikel lengkap untuk topik ini sedang disiapkan tim kami.
+                Untuk pertanyaan seputar {post.service || 'perawatan ini'}, silakan
+                hubungi klinik — tim kami siap membantu.
+              </p>
+            </div>
+          )}
         </article>
 
         {/* CTA */}

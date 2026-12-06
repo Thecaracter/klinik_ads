@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -65,6 +65,75 @@ export default function InteractiveScheduler() {
   // Form State
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
+  const [patientEmail, setPatientEmail] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+
+  // Turnstile (Cloudflare) — hanya aktif bila site key dikonfigurasi.
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
+  const turnstileRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!turnstileSiteKey || typeof window === 'undefined') return;
+    const w = window as unknown as {
+      turnstile?: {
+        render: (
+          el: HTMLElement,
+          opts: {
+            sitekey: string;
+            callback: (token: string) => void;
+            'expired-callback': () => void;
+            'error-callback': () => void;
+          }
+        ) => string;
+        reset: (widgetId: string) => void;
+        remove: (widgetId: string) => void;
+      };
+    };
+    const renderWidget = () => {
+      if (!turnstileRef.current || !w.turnstile || turnstileWidgetId.current !== null) return;
+      try {
+        turnstileWidgetId.current = w.turnstile.render(turnstileRef.current, {
+          sitekey: turnstileSiteKey,
+          callback: (token) => setTurnstileToken(token),
+          'expired-callback': () => setTurnstileToken(''),
+          'error-callback': () => setTurnstileToken(''),
+        });
+      } catch {
+        // Widget gagal dirender: biarkan form tetap jalan (Turnstile
+        // di sisi server dilewati bila token tidak ada dan env tidak diset;
+        // bila env diset, server akan menolak — pengguna melihat error).
+      }
+    };
+    if (w.turnstile) {
+      renderWidget();
+      return;
+    }
+    if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
+      const t = setInterval(() => {
+        if (w.turnstile) {
+          clearInterval(t);
+          renderWidget();
+        }
+      }, 300);
+      return () => clearInterval(t);
+    }
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderWidget;
+    document.head.appendChild(script);
+    return () => {
+      try {
+        if (turnstileWidgetId.current !== null && w.turnstile) {
+          w.turnstile.remove(turnstileWidgetId.current);
+        }
+      } catch {}
+      turnstileWidgetId.current = null;
+    };
+  }, [turnstileSiteKey]);
   const [selectedService, setSelectedService] = useState(config.services[0]?.title || '');
   const [patientNotes, setPatientNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -148,10 +217,18 @@ export default function InteractiveScheduler() {
     // Generate Nomor Antrian & Kode Booking Unik
     const docObj = DOCTORS.find((d) => d.id === selectedSlot.doctorId);
     const docCode = docObj ? docObj.code : 'A';
-    
-    // Antrian berdasar jam slot + nomor urut
+
+    // Nomor antrian = jumlah booking aktif dokter itu hari ini + 1.
+    // Data sudah diambil lewat /api/slots (tidak ada request tambahan).
+    // Fallback: posisi slot bila data jadwal belum tersedia.
+    const selectedSchedule = doctorSchedules.find((d) => d.doctor.id === selectedSlot.doctorId);
+    const bookedToday = selectedSchedule
+      ? Math.max(0, selectedSchedule.totalCount - selectedSchedule.availableCount)
+      : -1;
     const slotIdx = TIME_SLOTS.findIndex((s) => s.time === selectedSlot.time);
-    const queueSeq = String((slotIdx >= 0 ? slotIdx + 1 : 1) + Math.floor(Math.random() * 2)).padStart(2, '0');
+    const queueSeq = String(
+      bookedToday >= 0 ? bookedToday + 1 : slotIdx >= 0 ? slotIdx + 1 : 1
+    ).padStart(2, '0');
     const queueNumber = `${docCode}-${queueSeq}`;
 
     const dateCode = selectedSlot.date.replace(/-/g, '').slice(2);
@@ -160,6 +237,7 @@ export default function InteractiveScheduler() {
     const payload = {
       name: patientName,
       whatsapp: patientPhone,
+      email: patientEmail.trim() || undefined,
       service: selectedService,
       date: selectedSlot.date,
       time: selectedSlot.time,
@@ -168,21 +246,51 @@ export default function InteractiveScheduler() {
       queueNumber,
       bookingCode,
       notes: patientNotes,
+      turnstileToken: turnstileToken || undefined,
     };
 
+    // Hormati jawaban server: bila penyimpanan gagal (mis. slot sudah
+    // terisi / verifikasi keamanan gagal), tampilkan error dan JANGAN
+    // buka tiket maupun redirect WhatsApp.
+    let bookingOk = false;
+    let bookingError = '';
     try {
-      await fetch('/api/booking', {
+      const res = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      const data = await res.json().catch(() => ({}));
+      bookingOk = res.ok && data?.ok === true;
+      if (!bookingOk) {
+        bookingError = data?.error || 'Booking gagal disimpan. Silakan coba lagi atau hubungi klinik via WhatsApp.';
+      }
     } catch (err) {
       console.error('Booking submission error:', err);
+      bookingError = 'Tidak dapat terhubung ke server. Silakan coba lagi atau hubungi klinik via WhatsApp.';
     }
+
+    // Token Turnstile sekali pakai: reset widget setelah submit.
+    try {
+      const w = window as unknown as {
+        turnstile?: { reset: (widgetId: string) => void };
+      };
+      if (turnstileWidgetId.current !== null && w.turnstile) {
+        w.turnstile.reset(turnstileWidgetId.current);
+      }
+    } catch {}
+    setTurnstileToken('');
+
+    if (!bookingOk) {
+      setSubmitError(bookingError);
+      setIsSubmitting(false);
+      return;
+    }
+    setSubmitError('');
 
     // Build WhatsApp Redirect
     const clinicPhone = config.contact?.phoneRaw || '6285772282795';
-    const waText = `Halo ADS Dental Studio, saya telah reservasi jadwal online:\n\n🎫 *NO. ANTRIAN:* ${queueNumber}\n🔖 *Kode Booking:* ${bookingCode}\n👤 *Nama Pasien:* ${patientName}\n📱 *WhatsApp:* ${patientPhone}\n📅 *Tanggal:* ${selectedSlot.dateLabel}\n⏰ *Jam Slot:* ${selectedSlot.time} WIB\n👨‍⚕️ *Dokter:* ${selectedSlot.doctorName}\n🦷 *Layanan:* ${selectedService}${patientNotes ? `\n📝 *Keluhan/Catatan:* ${patientNotes}` : ''}\n\nMohon konfirmasi kedatangan saya. Terima kasih!`;
+    const waText = `Halo ADS Dental Studio, saya telah reservasi jadwal online:\n\n🎫 *NO. ANTRIAN:* ${queueNumber}\n🔖 *Kode Booking:* ${bookingCode}\n👤 *Nama Pasien:* ${patientName}\n📱 *WhatsApp:* ${patientPhone}${patientEmail.trim() ? `\n📧 *Email:* ${patientEmail.trim()}` : ''}\n📅 *Tanggal:* ${selectedSlot.dateLabel}\n⏰ *Jam Slot:* ${selectedSlot.time} WIB\n👨‍⚕️ *Dokter:* ${selectedSlot.doctorName}\n🦷 *Layanan:* ${selectedService}${patientNotes ? `\n📝 *Keluhan/Catatan:* ${patientNotes}` : ''}\n\nMohon konfirmasi kedatangan saya. Terima kasih!`;
     const waUrl = `https://wa.me/${clinicPhone}?text=${encodeURIComponent(waText)}`;
 
     // Set digital ticket data to open the modal
@@ -533,6 +641,20 @@ export default function InteractiveScheduler() {
                   />
                 </div>
 
+                {/* Email (Opsional) */}
+                <div>
+                  <label className="text-[11px] sm:text-xs font-bold text-slate-700 block mb-1">
+                    Email (Opsional)
+                  </label>
+                  <input
+                    type="email"
+                    value={patientEmail}
+                    onChange={(e) => setPatientEmail(e.target.value)}
+                    placeholder="nama@email.com"
+                    className="w-full px-3 sm:px-3.5 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                  />
+                </div>
+
                 {/* Pilih Layanan */}
                 <div>
                   <label className="text-[11px] sm:text-xs font-bold text-slate-700 block mb-1">
@@ -564,6 +686,20 @@ export default function InteractiveScheduler() {
                     className="w-full px-3 sm:px-3.5 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
                   />
                 </div>
+
+                {/* Verifikasi Keamanan (Cloudflare Turnstile) — hanya bila site key diset */}
+                {turnstileSiteKey && (
+                  <div className="flex justify-center pt-1">
+                    <div ref={turnstileRef} />
+                  </div>
+                )}
+
+                {/* Error submit booking */}
+                {submitError && (
+                  <div className="bg-red-50 text-red-800 text-xs font-semibold px-4 py-3 rounded-xl border border-red-200">
+                    {submitError}
+                  </div>
+                )}
 
                 {/* Submit CTA */}
                 <button
@@ -616,3 +752,4 @@ export default function InteractiveScheduler() {
     </section>
   );
 }
+

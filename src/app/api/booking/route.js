@@ -8,36 +8,22 @@
  *    ok:true HANYA dikembalikan setelah penulisan ke Sheets berhasil.
  *    Kalau penulisan gagal, kembalikan 500, bukan ok:true.
  * 2. WhatsApp konfirmasi otomatis (pre-filled link di respons).
+ * 3. Email notifikasi ke admin (graceful — kegagalan email tidak
+ *    pernah menggagalkan booking).
  *
  * Anti-spam:
  * - Honeypot: field "website" harus tetap kosong (bot biasanya mengisinya).
- * - Rate limit: maksimal 5 booking per IP per jam (best-effort di serverless,
- *   lihat komentar di bawah — ganti dengan store persisten seperti Upstash
- *   Redis kalau trafik naik).
+ * - Turnstile (Cloudflare): bila TURNSTILE_SECRET_KEY diset, token dari
+ *   form wajib lolos verifikasi; bila tidak diset, dilewati.
+ * - Rate limit: maksimal 5 booking per IP per jam — Redis (Upstash)
+ *   bila dikonfigurasi, in-memory bila tidak (lihat src/lib/rateLimit).
  */
 
 import { NextResponse } from 'next/server';
 import { appendRow, readData } from '@/lib/googleSheets';
-
-// ── Rate limit per IP (best-effort, in-memory) ──
-// Di serverless, instance bisa dibuat ulang kapan saja sehingga hitungan bisa
-// reset. Ini cukup untuk menahan spam kasual, bukan perlindungan penuh.
-// Untuk batas yang kuat, pindahkan hitungan ke store persisten (misalnya
-// Upstash Redis) dan baca dari sana di sini.
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 jam
-const RATE_LIMIT_MAX = 5; // maks 5 booking per IP per jam
-const rateLimitStore = new Map(); // ip -> { count, windowStart }
-
-function isRateLimited(ip) {
-  const now = Date.now();
-  const entry = rateLimitStore.get(ip);
-  if (!entry || now - entry.windowStart >= RATE_LIMIT_WINDOW_MS) {
-    rateLimitStore.set(ip, { count: 1, windowStart: now });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > RATE_LIMIT_MAX;
-}
+import { isRateLimited } from '@/lib/rateLimit';
+import { verifyTurnstileToken } from '@/lib/turnstile';
+import { sendBookingNotificationEmail } from '@/lib/notifyAdmin';
 
 function getClientIp(request) {
   const forwarded = request.headers.get('x-forwarded-for');
@@ -112,18 +98,28 @@ export async function POST(request) {
       );
     }
 
-    // Rate limit per IP.
+    // Rate limit per IP (Redis bila dikonfigurasi, in-memory bila tidak).
     const clientIp = getClientIp(request);
-    if (isRateLimited(clientIp)) {
+    if (await isRateLimited(clientIp)) {
       return NextResponse.json(
         { ok: false, error: 'Terlalu banyak percobaan booking. Silakan coba lagi nanti.' },
         { status: 429 }
       );
     }
 
+    // Verifikasi Turnstile bila dikonfigurasi (dilewati bila env belum diset).
+    const turnstileOk = await verifyTurnstileToken(body.turnstileToken, clientIp);
+    if (!turnstileOk) {
+      return NextResponse.json(
+        { ok: false, error: 'Verifikasi keamanan gagal. Silakan coba lagi.' },
+        { status: 400 }
+      );
+    }
+
     // Validasi input
     const { name, service, date, time, notes, doctorId, doctorName, queueNumber, bookingCode } = body;
     const whatsapp = body.whatsapp || body.phone;
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
 
     if (!name || !whatsapp || !service || !date || !time) {
       return NextResponse.json(
@@ -135,6 +131,14 @@ export async function POST(request) {
       );
     }
 
+    // Email pasien opsional — tapi kalau diisi harus berformat email.
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { ok: false, error: 'Format email tidak valid.' },
+        { status: 400 }
+      );
+    }
+
     // Format data untuk booking internal
     const bookingData = {
       timestamp: new Date().toISOString(),
@@ -142,6 +146,7 @@ export async function POST(request) {
       bookingCode: bookingCode || '-',
       name,
       whatsapp,
+      email: email || '',
       service,
       date,
       time,
@@ -162,6 +167,10 @@ export async function POST(request) {
     // Tulis ke Google Sheets — sumber kebenaran booking.
     // Kalau konfigurasi Sheets belum diatur, appendRow melempar error yang
     // jelas dan ditangkap di bawah menjadi 500.
+    // Catatan: email pasien TIDAK disimpan ke Sheet1 — tab itu punya 11
+    // kolom tetap (A–K) dan perilaku appendRow Apps Script untuk kolom
+    // ke-12 belum terverifikasi; email diteruskan ke notifikasi admin
+    // dan pesan WhatsApp saja.
     const sheetName = process.env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
     let sheetResult;
     try {
@@ -203,8 +212,16 @@ export async function POST(request) {
       );
     }
 
+    // Notifikasi email ke admin — graceful: kegagalan email tidak
+    // pernah menggagalkan booking (helper mengembalikan false saja).
+    try {
+      await sendBookingNotificationEmail(bookingData);
+    } catch {
+      // Sudah di-log di dalam helper; lanjutkan respons sukses.
+    }
+
     // Siapkan pesan WhatsApp pre-filled
-    const whatsappMessage = `Halo, saya ${name} ingin membuat janji temu dengan data berikut:\n\n📋 Layanan: ${service}\n📅 Tanggal: ${date}\n🕐 Jam: ${time}\n📝 Catatan: ${notes || 'Tidak ada'}\n\nTerima kasih!`;
+    const whatsappMessage = `Halo, saya ${name} ingin membuat janji temu dengan data berikut:\n\n📋 Layanan: ${service}\n📅 Tanggal: ${date}\n🕐 Jam: ${time}${email ? `\n📧 Email: ${email}` : ''}\n📝 Catatan: ${notes || 'Tidak ada'}\n\nTerima kasih!`;
     const whatsappUrl = `https://wa.me/6285772282795?text=${encodeURIComponent(whatsappMessage)}`;
 
     // Return response dengan info booking (hanya setelah Sheets berhasil)

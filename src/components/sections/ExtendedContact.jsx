@@ -9,7 +9,7 @@ import config from "@/config";
 const CONTACT_METHODS = [
   {
     id: "phone",
-    label: "Voice Call",
+    label: "Panggilan Suara",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px]">
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.2 2 2 0 012.2 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
@@ -30,16 +30,16 @@ const CONTACT_METHODS = [
 /* ── Validation ── */
 function validate(form) {
   const errors = {};
-  if (!form.name.trim()) errors.name = "Please enter your full name.";
-  if (!form.email.trim()) errors.email = "We need your email to send the confirmation.";
+  if (!form.name.trim()) errors.name = "Masukkan nama lengkap Anda.";
+  if (!form.email.trim()) errors.email = "Kami membutuhkan email Anda untuk mengirim konfirmasi.";
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-    errors.email = "That doesn't look like a valid email address.";
-  if (!form.phone.trim()) errors.phone = "A valid phone number is required.";
+    errors.email = "Alamat email tidak valid.";
+  if (!form.phone.trim()) errors.phone = "Nomor telepon yang valid wajib diisi.";
   else if (!/^\+?[0-9\s\-()]{7,20}$/.test(form.phone))
-    errors.phone = "Please enter a standard phone number (7+ digits).";
-  if (!form.service) errors.service = "Selecting a service helps us prepare for your visit.";
-  if (!form.date) errors.date = "Please choose a date from our calendar.";
-  if (!form.time) errors.time = "Choosing a time slot is mandatory for scheduling.";
+    errors.phone = "Masukkan nomor telepon standar (7+ digit).";
+  if (!form.service) errors.service = "Memilih layanan membantu kami mempersiapkan kunjungan Anda.";
+  if (!form.date) errors.date = "Silakan pilih tanggal dari kalender kami.";
+  if (!form.time) errors.time = "Memilih jam wajib untuk penjadwalan.";
   return errors;
 }
 
@@ -51,7 +51,7 @@ function Field({ label, htmlFor, required, optional, error, children }) {
       <LabelTag {...(htmlFor ? { htmlFor } : {})} className="text-xs font-bold text-text-dark mb-0.5 block tracking-tight uppercase opacity-85">
         {label}
         {required && <span className="text-accent ml-0.5">*</span>}
-        {optional && <span className="text-slate-400 font-normal ml-1 lowercase">(optional)</span>}
+        {optional && <span className="text-slate-400 font-normal ml-1 lowercase">(opsional)</span>}
       </LabelTag>
       {children}
       {error && (
@@ -208,13 +208,13 @@ export default function ExtendedContact({ className = "" }) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("API Error Data:", data);
-        throw new Error(data?.error || data?.message || "Failed to send email");
+        throw new Error(data?.error || data?.message || "Gagal mengirim email");
       }
 
       setSubmitted(true);
     } catch (err) {
       console.error("Submission Error Details:", err);
-      setApiError(err.message || "Unable to submit appointment. Please try again.");
+      setApiError(err.message || "Tidak dapat mengirim janji. Silakan coba lagi.");
     } finally {
       setLoading(false);
     }
@@ -240,17 +240,17 @@ export default function ExtendedContact({ className = "" }) {
             <CheckCircleIcon />
           </div>
           <h3 className="text-2xl lg:text-3xl font-black text-text-dark mb-3 tracking-tight">
-            Consultation Scheduled!
+            Konsultasi Terjadwal!
           </h3>
           <p className="text-[15px] text-text-light leading-relaxed mb-8">
-            Thank you, <strong className="text-primary-dark font-bold">{form.name}</strong>. We will reach out via{" "}
-            <strong className="text-secondary-dark font-bold underline decoration-accent/30">{form.contactMethod}</strong> shortly to finalize your visit.
+            Terima kasih, <strong className="text-primary-dark font-bold">{form.name}</strong>. Kami akan menghubungi Anda melalui{" "}
+            <strong className="text-secondary-dark font-bold underline decoration-accent/30">{form.contactMethod === "phone" ? "Panggilan Suara" : "WhatsApp Chat"}</strong> untuk menyelesaikan kunjungan Anda.
           </p>
           <button
             onClick={resetForm}
             className="btn-primary w-full py-4 rounded-xl font-bold tracking-wide uppercase transition-all duration-200"
           >
-            Start New Booking
+            Buat Booking Baru
           </button>
         </div>
       </section>
@@ -290,7 +290,7 @@ export default function ExtendedContact({ className = "" }) {
                 <MapPinIcon />
               </div>
               <div className="pt-0.5">
-                <strong className="block text-[11px] font-black text-accent tracking-widest uppercase mb-1">Our Studio</strong>
+                <strong className="block text-[11px] font-black text-accent tracking-widest uppercase mb-1">Studio Kami</strong>
                 <span className="text-[13px] lg:text-[14px] text-white/95 leading-relaxed font-medium">{siteInfo.address.street}, {siteInfo.address.city}</span>
               </div>
             </div>
@@ -299,7 +299,7 @@ export default function ExtendedContact({ className = "" }) {
                 <PhoneIcon className="w-5 h-5" />
               </div>
               <div className="pt-0.5">
-                <strong className="block text-[11px] font-black text-accent tracking-widest uppercase mb-1">Inquiries</strong>
+                <strong className="block text-[11px] font-black text-accent tracking-widest uppercase mb-1">Pertanyaan</strong>
                 <span className="text-[14px] lg:text-[15px] text-white font-bold">{siteInfo.phone}</span>
               </div>
             </div>
@@ -307,7 +307,7 @@ export default function ExtendedContact({ className = "" }) {
             {/* Compact Professional WhatsApp CTA */}
             <div className="mt-4 pt-4 border-t border-white/10 flex flex-col gap-1.5">
               <p className="text-[11px] text-white/50 font-medium tracking-wide leading-snug">
-                Quick inquiry? <span className="text-white/80">Skip the form</span> and chat now.
+                Ada pertanyaan cepat? <span className="text-white/80">Lewati formulir</span> dan chat sekarang.
               </p>
               <a
                 href={siteInfo.whatsappUrl}
@@ -334,22 +334,22 @@ export default function ExtendedContact({ className = "" }) {
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <Field label="Patient Name" htmlFor="name" required error={errors.name}>
+            <Field label="Nama Pasien" htmlFor="name" required error={errors.name}>
               <input
                 id="name"
                 name="name"
-                placeholder="Ex. Alexander Hamilton"
+                placeholder="Contoh: Budi Pratama"
                 value={form.name}
                 onChange={handleChange}
                 disabled={loading}
                 className={`${inputBase} ${errors.name ? inputError : ""}`}
               />
             </Field>
-            <Field label="Secure Phone" htmlFor="phone" required error={errors.phone}>
+            <Field label="No. Telepon" htmlFor="phone" required error={errors.phone}>
               <input
                 id="phone"
                 name="phone"
-                placeholder="+1 (555) 000-0000"
+                placeholder="08xxxxxxxxxx"
                 value={form.phone}
                 onChange={handleChange}
                 disabled={loading}
@@ -359,19 +359,19 @@ export default function ExtendedContact({ className = "" }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <Field label="Email Address" htmlFor="email" required error={errors.email}>
+            <Field label="Alamat Email" htmlFor="email" required error={errors.email}>
               <input
                 id="email"
                 name="email"
                 type="email"
-                placeholder="client@concierge.com"
+                placeholder="nama@email.com"
                 value={form.email}
                 onChange={handleChange}
                 disabled={loading}
                 className={`${inputBase} ${errors.email ? inputError : ""}`}
               />
             </Field>
-            <Field label="Service Selection" htmlFor="service" required error={errors.service}>
+            <Field label="Pilih Layanan" htmlFor="service" required error={errors.service}>
               <div className="relative">
                 <select
                   id="service"
@@ -381,7 +381,7 @@ export default function ExtendedContact({ className = "" }) {
                   disabled={loading}
                   className={`${inputBase} appearance-none cursor-pointer pr-10 ${errors.service ? inputError : ""}`}
                 >
-                  <option value="">Choose a treatment...</option>
+                  <option value="">Pilih perawatan...</option>
                   {ALL_SERVICES.map((s) => (
                     <option key={s.label} value={s.label}>{s.label}</option>
                   ))}
@@ -394,7 +394,7 @@ export default function ExtendedContact({ className = "" }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <Field label="Consultation Date" htmlFor="date" required error={errors.date}>
+            <Field label="Tanggal Konsultasi" htmlFor="date" required error={errors.date}>
               <input
                 id="date"
                 type="date"
@@ -406,7 +406,7 @@ export default function ExtendedContact({ className = "" }) {
                 className={`${inputBase} ${errors.date ? inputError : ""}`}
               />
             </Field>
-            <Field label="Available Time" htmlFor="time" required error={errors.time}>
+            <Field label="Jam Tersedia" htmlFor="time" required error={errors.time}>
               <div className="relative">
                 <select
                   id="time"
@@ -416,7 +416,7 @@ export default function ExtendedContact({ className = "" }) {
                   disabled={loading}
                   className={`${inputBase} appearance-none cursor-pointer pr-10 ${errors.time ? inputError : ""}`}
                 >
-                  <option value="">Pick a slot...</option>
+                  <option value="">Pilih jam...</option>
                   {TIME_SLOTS.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
@@ -428,7 +428,7 @@ export default function ExtendedContact({ className = "" }) {
             </Field>
           </div>
 
-          <Field label="Messenger Preferences">
+          <Field label="Cara Dihubungi">
             <div className="flex gap-4">
               {CONTACT_METHODS.map((m) => (
                 <label
@@ -457,7 +457,7 @@ export default function ExtendedContact({ className = "" }) {
                 </svg>
               </div>
               <p className="text-[12px] font-semibold text-slate-500 leading-tight">
-                Encrypted & <strong>Client-Confidential</strong>.
+                Terenkripsi & <strong>Rahasia Klien</strong>.
               </p>
             </div>
             <button
@@ -468,12 +468,12 @@ export default function ExtendedContact({ className = "" }) {
               {loading ? (
                 <>
                   <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                  Confirming...
+                  Mengonfirmasi...
                 </>
               ) : (
                 <>
                   <SendIcon />
-                  Confirm Appointment
+                  Konfirmasi Janji
                 </>
               )}
             </button>

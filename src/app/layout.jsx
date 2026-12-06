@@ -62,7 +62,6 @@ export default function RootLayout({ children }) {
     '@id': config.seo.siteUrl,
     url: config.seo.siteUrl,
     telephone: config.contact.phone,
-    priceRange: '$$',
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: '5.0',
@@ -128,3 +127,4 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
+
