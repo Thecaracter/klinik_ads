@@ -57,6 +57,7 @@ export const metadata = {
 import SmoothScrollProvider from '@/components/ui/SmoothScrollProvider';
 import Preloader from '@/components/ui/Preloader';
 import FloatingCTA from '@/components/ui/FloatingCTA';
+import ChatWidget from '@/components/ChatWidget';
 import ResponsiveHeader from '@/components/layout/ResponsiveHeader';
 import StickyBookingCTA from '@/components/ui/StickyBookingCTA';
 
@@ -134,6 +135,7 @@ export default function RootLayout({ children }) {
           <Footer />
           <FloatingCTA />
           <StickyBookingCTA />
+          <ChatWidget />
         </SmoothScrollProvider>
         <SpeedInsights />
         <script
