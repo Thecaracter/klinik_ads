@@ -1,0 +1,102 @@
+# Firestore Security Rules — Live Chat ADA Dental Studio
+# ─────────────────────────────────────────────────────────────
+# Cara pakai: di Firebase Console → Firestore Database → Rules,
+# tempel isi file ini lalu Publish. Atau pakai Firebase CLI:
+#   firebase deploy --only firestore:rules
+#
+# Model keamanan:
+# - Pengunjung login ANONIM (Firebase Auth, tanpa akun). UID anonim
+#   = ID percakapan. Pengunjung HANYA boleh membaca/menulis
+#   percakapan miliknya sendiri (request.auth.uid == visitorId).
+# - Admin TIDAK lewat rules ini. Admin membaca/menulis lewat API
+#   route Next.js (/api/admin/chat/*) yang dijaga sesi admin
+#   (adminAuth.js) dan memakai service account — service account
+#   melewati rules, jadi rules tidak boleh memberi akses admin.
+# - Selain koleksi `chats`, semua akses klien ditolak.
+#
+# PERINGATAN: rules ini belum diuji terhadap Firestore sungguhan
+# (belum ada project Firebase saat PR ini dibuat). Setelah setup
+# project, uji alur: pengunjung kirim pesan, admin balas, pengunjung
+# lain tidak bisa membaca chat orang lain.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /chats/{visitorId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == visitorId;
+      }
+
+      function chatDocBefore() {
+        return get(/databases/$(database)/documents/chats/$(visitorId));
+      }
+
+      // Baca dokumen percakapan sendiri saja (tidak boleh list semua chat).
+      allow get: if isOwner();
+      allow list: if false;
+
+      // Buat percakapan sendiri; kolomnya dibatasi supaya tidak bisa
+      // disisipi kolom lain (mis. status diubah-ubah pengunjung).
+      allow create: if isOwner()
+        && request.resource.data.visitorId == visitorId
+        && request.resource.data.keys().hasOnly([
+          'visitorId', 'name', 'createdAt', 'lastMessageAt', 'lastMessage',
+          'unreadAdmin', 'unreadVisitor', 'status',
+          'visitorTyping', 'visitorTypingAt', 'adminTyping', 'adminTypingAt',
+        ]);
+
+      // Ubah percakapan sendiri. Kolom yang TIDAK boleh disentuh
+      // pengunjung: visitorId, createdAt, status, adminTyping,
+      // adminTypingAt (ditulis server). unreadVisitor hanya boleh
+      // dinolkan (tanda sudah dibaca) atau tidak berubah. unreadAdmin
+      // hanya boleh naik 1 (saat kirim pesan) atau tidak berubah.
+      allow update: if isOwner()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'visitorId', 'createdAt', 'status', 'adminTyping', 'adminTypingAt',
+        ])
+        && (
+          request.resource.data.unreadVisitor == resource.data.get('unreadVisitor', 0)
+          || request.resource.data.unreadVisitor == 0
+        )
+        && (
+          request.resource.data.unreadAdmin == resource.data.get('unreadAdmin', 0)
+          || request.resource.data.unreadAdmin == resource.data.get('unreadAdmin', 0) + 1
+        );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        // Baca pesan percakapan sendiri.
+        allow read: if isOwner();
+
+        // Kirim pesan sebagai pengunjung: teks 1–1000 karakter dan
+        // jeda minimal 3 detik dari pesan sebelumnya (anti-spam).
+        // Bila dokumen percakapan belum ada / belum ada lastMessageAt,
+        // pengecekan jeda dilewati (pesan pertama selalu boleh).
+        allow create: if isOwner()
+          && request.resource.data.sender == 'visitor'
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt is timestamp
+          && (
+            !exists(/databases/$(database)/documents/chats/$(visitorId))
+            || !('lastMessageAt' in chatDocBefore().data)
+            || (
+              chatDocBefore().data.lastMessageAt is timestamp
+              && request.time > chatDocBefore().data.lastMessageAt + duration.value(3, 'seconds')
+            )
+          );
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Selain koleksi chats: tolak semua akses klien.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
