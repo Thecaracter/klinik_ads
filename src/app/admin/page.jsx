@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import config from '@/config';
 import { DOCTORS as INITIAL_DOCTORS, TIME_SLOTS } from '@/data/scheduleData';
+import AdminChat from '@/components/admin/AdminChat';
 
 // Helper: Convert any Google Drive share link into direct preview image URL
 function convertGDriveLink(link) {
@@ -55,7 +56,7 @@ export default function AdminPortalPage() {
   const [pinErrorMessage, setPinErrorMessage] = useState('PIN salah! Silakan coba lagi.');
   const [isVerifyingPin, setIsVerifyingPin] = useState(false);
 
-  // Active Main Tab: 'bookings' | 'doctors' | 'services' | 'testimonials' | 'faqs' | 'blog'
+  // Active Main Tab: 'bookings' | 'doctors' | 'services' | 'testimonials' | 'faqs' | 'blog' | 'chat'
   const [activeTab, setActiveTab] = useState('bookings');
 
   // Statistik di HP disembunyikan dulu (tombol tampilkan); di desktop selalu tampil.
@@ -960,13 +961,17 @@ export default function AdminPortalPage() {
         </button>
       );
     }
-    return (
-      <button onClick={openAddBlog} className={btnClass}>
-        <Plus className="w-4 h-4" />
-        <span className="hidden sm:inline">Tambah Artikel</span>
-        <span className="sm:hidden">Artikel</span>
-      </button>
-    );
+    if (activeTab === 'blog') {
+      return (
+        <button onClick={openAddBlog} className={btnClass}>
+          <Plus className="w-4 h-4" />
+          <span className="hidden sm:inline">Tambah Artikel</span>
+          <span className="sm:hidden">Artikel</span>
+        </button>
+      );
+    }
+    // Tab chat (dan tab lain yang tidak punya tombol tambah): tidak ada tombol.
+    return null;
   };
 
   // ═══════════════════════════════════════════════
@@ -1190,6 +1195,19 @@ export default function AdminPortalPage() {
             <span className="bg-slate-100 text-slate-600 text-[11px] px-2 py-0.5 rounded-full font-bold">
               {blogList.length}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('chat')}
+            className={`min-h-11 shrink-0 py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+              activeTab === 'chat'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span className="sm:hidden">Chat</span><span className="hidden sm:inline">Live Chat Pengunjung</span>
           </button>
         </div>
       </header>
@@ -2162,6 +2180,13 @@ export default function AdminPortalPage() {
               )}
             </div>
           </div>
+        )}
+
+        {/* ═══════════════════════════════════════════
+            TAB 7: LIVE CHAT PENGUNJUNG (FIREBASE)
+            ═══════════════════════════════════════════ */}
+        {activeTab === 'chat' && (
+          <AdminChat />
         )}
 
       </main>
