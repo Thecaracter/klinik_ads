@@ -1,23 +1,23 @@
-# Firestore Security Rules — Live Chat ADA Dental Studio
-# ─────────────────────────────────────────────────────────────
-# Cara pakai: di Firebase Console → Firestore Database → Rules,
-# tempel isi file ini lalu Publish. Atau pakai Firebase CLI:
-#   firebase deploy --only firestore:rules
-#
-# Model keamanan:
-# - Pengunjung login ANONIM (Firebase Auth, tanpa akun). UID anonim
-#   = ID percakapan. Pengunjung HANYA boleh membaca/menulis
-#   percakapan miliknya sendiri (request.auth.uid == visitorId).
-# - Admin TIDAK lewat rules ini. Admin membaca/menulis lewat API
-#   route Next.js (/api/admin/chat/*) yang dijaga sesi admin
-#   (adminAuth.js) dan memakai service account — service account
-#   melewati rules, jadi rules tidak boleh memberi akses admin.
-# - Selain koleksi `chats`, semua akses klien ditolak.
-#
-# PERINGATAN: rules ini belum diuji terhadap Firestore sungguhan
-# (belum ada project Firebase saat PR ini dibuat). Setelah setup
-# project, uji alur: pengunjung kirim pesan, admin balas, pengunjung
-# lain tidak bisa membaca chat orang lain.
+// Firestore Security Rules — Live Chat ADA Dental Studio
+// ─────────────────────────────────────────────────────────────
+// Cara pakai: di Firebase Console → Firestore Database → Rules,
+// tempel isi file ini lalu Publish. Atau pakai Firebase CLI:
+//   firebase deploy --only firestore:rules
+//
+// Model keamanan:
+// - Pengunjung login ANONIM (Firebase Auth, tanpa akun). UID anonim
+//   = ID percakapan. Pengunjung HANYA boleh membaca/menulis
+//   percakapan miliknya sendiri (request.auth.uid == visitorId).
+// - Admin TIDAK lewat rules ini. Admin membaca/menulis lewat API
+//   route Next.js (/api/admin/chat/*) yang dijaga sesi admin
+//   (adminAuth.js) dan memakai service account — service account
+//   melewati rules, jadi rules tidak boleh memberi akses admin.
+// - Selain koleksi `chats`, semua akses klien ditolak.
+//
+// PERINGATAN: rules ini belum diuji terhadap Firestore sungguhan
+// (belum ada project Firebase saat PR ini dibuat). Setelah setup
+// project, uji alur: pengunjung kirim pesan, admin balas, pengunjung
+// lain tidak bisa membaca chat orang lain.
 
 rules_version = '2';
 
