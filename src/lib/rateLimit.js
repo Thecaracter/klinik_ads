@@ -56,6 +56,15 @@ async function redisIsRateLimited(ip) {
 
 function memoryIsRateLimited(ip) {
   const now = Date.now();
+
+  // Bersihkan entri kedaluwarsa sesekali supaya Map tidak tumbuh
+  // tanpa batas di instance serverless yang berumur panjang.
+  if (memoryStore.size > 1000) {
+    for (const [key, value] of memoryStore) {
+      if (now - value.windowStart >= WINDOW_MS) memoryStore.delete(key);
+    }
+  }
+
   const entry = memoryStore.get(ip);
   if (!entry || now - entry.windowStart >= WINDOW_MS) {
     memoryStore.set(ip, { count: 1, windowStart: now });

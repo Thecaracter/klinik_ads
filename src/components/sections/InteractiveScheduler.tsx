@@ -68,6 +68,12 @@ export default function InteractiveScheduler() {
   const [patientEmail, setPatientEmail] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  // Honeypot anti-spam: field tersembunyi yang harus tetap kosong.
+  const [website, setWebsite] = useState('');
+  // Time-trap anti-spam: catat waktu panel booking dibuka (mount).
+  // Durasi sampai submit dikirim ke server; submission < 3 detik
+  // ditolak server karena mustahil diisi manusia secepat itu.
+  const formOpenedAtRef = useRef(Date.now());
 
   // Turnstile (Cloudflare) — hanya aktif bila site key dikonfigurasi.
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
@@ -247,6 +253,9 @@ export default function InteractiveScheduler() {
       bookingCode,
       notes: patientNotes,
       turnstileToken: turnstileToken || undefined,
+      // Anti-spam: honeypot (harus kosong) + durasi pengisian form.
+      website,
+      elapsedMs: Date.now() - formOpenedAtRef.current,
     };
 
     // Hormati jawaban server: bila penyimpanan gagal (mis. slot sudah
@@ -611,6 +620,22 @@ export default function InteractiveScheduler() {
 
               {/* Patient Form */}
               <form onSubmit={handleSubmitBooking} className="space-y-3 sm:space-y-4">
+                {/* Honeypot anti-spam: tersembunyi dari manusia, bot yang
+                    mengisi semua field akan tertangkap server. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+                  <label>
+                    Jangan diisi
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </label>
+                </div>
+
                 {/* Nama Lengkap */}
                 <div>
                   <label className="text-[11px] sm:text-xs font-bold text-slate-700 block mb-1">
