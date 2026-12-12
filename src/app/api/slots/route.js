@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSlotsForDate, TIME_SLOTS } from '@/data/scheduleData';
 import { readData } from '@/lib/googleSheets';
 import { getDoctorsFromSheets } from '@/lib/doctorsSheet';
+import { isRateLimited, getClientIp } from '@/lib/rateLimit';
 
 // Cache hasil baca Sheet1 sebentar supaya /api/slots tidak menekan
 // Google Sheets di setiap request. Isinya tetap data Sheets — bukan
@@ -95,6 +96,23 @@ function buildBookedKeys(rows, activeDocs = []) {
 
 export async function GET(request) {
   try {
+    // Anti-DDoS level aplikasi: endpoint publik termahal (memukul
+    // Apps Script). Batas longgar 60 request/menit/IP — pengunjung
+    // sah hanya memanggilnya saat membuka panel & ganti tanggal
+    // (beberapa kali per menit), jadi tidak akan kena.
+    if (
+      await isRateLimited(getClientIp(request), {
+        limit: 60,
+        windowMs: 60_000,
+        scope: 'slots',
+      })
+    ) {
+      return NextResponse.json(
+        { ok: false, error: 'Terlalu banyak permintaan. Silakan coba lagi sebentar lagi.' },
+        { status: 429 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date') || new Date().toISOString().split('T')[0];
 
