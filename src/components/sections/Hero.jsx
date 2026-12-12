@@ -11,7 +11,7 @@ const TRUST_AVATARS = config.images.trustAvatars;
 
 export default function Hero() {
   return (
-    <section className="relative min-h-svh lg:h-svh flex flex-col justify-between overflow-hidden">
+    <section className="relative min-h-svh flex flex-col justify-between overflow-hidden">
 
       {/* ── Full-Bleed Background Image ── */}
       <Image
@@ -34,7 +34,7 @@ export default function Hero() {
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/70" />
 
       {/* ── Content ── */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[1300px] mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-12 pt-20 pb-12 sm:pt-24 sm:pb-12">
+      <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[1300px] mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-12 pt-20 pb-16 sm:pt-24 sm:pb-20 lg:pb-24">
         <div className="max-w-2xl xl:max-w-[680px]">
 
           {/* Social Proof Badge */}
