@@ -13,7 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isRateLimited, redisConfigured } from '../../src/lib/rateLimit.js';
+import { isRateLimited, redisConfigured, getClientIp } from '../../src/lib/rateLimit.js';
 
 const originalFetch = globalThis.fetch;
 const originalRedisUrl = process.env.UPSTASH_REDIS_REST_URL;
@@ -110,4 +110,46 @@ test('env Redis diset tapi Redis gagal: fallback ke in-memory, booking tidak dig
     await isRateLimited(ip);
   }
   assert.equal(await isRateLimited(ip), true, 'fallback ke-6 harus ditolak');
+});
+
+test('batas kustom (slots 60/menit): scope terpisah dari booking', async () => {
+  clearRedisEnv();
+  const ip = '203.0.113.10';
+  const slotsLimit = { limit: 3, windowMs: 60_000, scope: 'slots' };
+
+  for (let i = 0; i < 3; i++) {
+    assert.equal(await isRateLimited(ip, slotsLimit), false);
+  }
+  assert.equal(await isRateLimited(ip, slotsLimit), true, 'request ke-4 melewati batas kustom');
+  // Hitungan booking IP yang sama tidak ikut terpengaruh scope slots.
+  assert.equal(await isRateLimited(ip), false);
+});
+
+test('batas kustom via Redis: key memakai scope-nya', async () => {
+  process.env.UPSTASH_REDIS_REST_URL = 'https://example.upstash.io';
+  process.env.UPSTASH_REDIS_REST_TOKEN = 'token-rahasia';
+
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return { ok: true, json: async () => ({ result: 61 }) };
+  };
+
+  const limited = await isRateLimited('203.0.113.11', {
+    limit: 60,
+    windowMs: 60_000,
+    scope: 'slots',
+  });
+  assert.equal(limited, true, 'hitungan 61 melewati batas 60');
+  assert.ok(calls[0].includes('/incr/ratelimit%3Aslots%3A203.0.113.11%3A'));
+});
+
+test('getClientIp: x-forwarded-for entri pertama, fallback x-real-ip, lalu unknown', () => {
+  const req = (headers) => ({ headers: new Headers(headers) });
+  assert.equal(
+    getClientIp(req({ 'x-forwarded-for': '203.0.113.20, 10.0.0.1' })),
+    '203.0.113.20'
+  );
+  assert.equal(getClientIp(req({ 'x-real-ip': '203.0.113.21' })), '203.0.113.21');
+  assert.equal(getClientIp(req({})), 'unknown');
 });

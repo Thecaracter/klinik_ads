@@ -11,18 +11,23 @@
  * 3. Email notifikasi ke admin (graceful — kegagalan email tidak
  *    pernah menggagalkan booking).
  *
- * Anti-spam:
+ * Anti-spam (semua dicek sebelum penulisan ke Sheets):
  * - Honeypot: field "website" harus tetap kosong (bot biasanya mengisinya).
- * - Turnstile (Cloudflare): bila TURNSTILE_SECRET_KEY diset, token dari
- *   form wajib lolos verifikasi; bila tidak diset, dilewati.
+ * - Time-trap: durasi pengisian form (elapsedMs) harus masuk akal —
+ *   minimal 3 detik, maksimal 24 jam (lihat src/lib/timeTrap).
  * - Rate limit: maksimal 5 booking per IP per jam — Redis (Upstash)
  *   bila dikonfigurasi, in-memory bila tidak (lihat src/lib/rateLimit).
+ *   Dicek setelah validasi dasar supaya request sampah tidak ikut
+ *   membakar kuota IP pengguna sah (mis. IP bersama/NAT).
+ * - Turnstile (Cloudflare): bila TURNSTILE_SECRET_KEY diset, token dari
+ *   form wajib lolos verifikasi; bila tidak diset, dilewati.
  */
 
 import { NextResponse } from 'next/server';
 import { appendRow, readData } from '@/lib/googleSheets';
 import { isRateLimited } from '@/lib/rateLimit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
+import { isElapsedPlausible } from '@/lib/timeTrap';
 import { sendBookingNotificationEmail } from '@/lib/notifyAdmin';
 
 function getClientIp(request) {
@@ -98,20 +103,12 @@ export async function POST(request) {
       );
     }
 
-    // Rate limit per IP (Redis bila dikonfigurasi, in-memory bila tidak).
-    const clientIp = getClientIp(request);
-    if (await isRateLimited(clientIp)) {
+    // Time-trap anti-spam: durasi pengisian form harus masuk akal.
+    // Submission < 3 detik / tanpa durasi valid ditolak — manusia yang
+    // memilih slot lalu mengisi nama + WhatsApp tidak mungkin secepat itu.
+    if (!isElapsedPlausible(body.elapsedMs)) {
       return NextResponse.json(
-        { ok: false, error: 'Terlalu banyak percobaan booking. Silakan coba lagi nanti.' },
-        { status: 429 }
-      );
-    }
-
-    // Verifikasi Turnstile bila dikonfigurasi (dilewati bila env belum diset).
-    const turnstileOk = await verifyTurnstileToken(body.turnstileToken, clientIp);
-    if (!turnstileOk) {
-      return NextResponse.json(
-        { ok: false, error: 'Verifikasi keamanan gagal. Silakan coba lagi.' },
+        { ok: false, error: 'Permintaan tidak dapat diproses. Silakan muat ulang halaman lalu coba lagi.' },
         { status: 400 }
       );
     }
@@ -135,6 +132,26 @@ export async function POST(request) {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { ok: false, error: 'Format email tidak valid.' },
+        { status: 400 }
+      );
+    }
+
+    // Rate limit per IP (Redis bila dikonfigurasi, in-memory bila tidak).
+    // Dicek setelah honeypot, time-trap, dan validasi dasar supaya
+    // request sampah tidak membakar kuota IP pengguna sah.
+    const clientIp = getClientIp(request);
+    if (await isRateLimited(clientIp)) {
+      return NextResponse.json(
+        { ok: false, error: 'Terlalu banyak percobaan booking. Silakan coba lagi nanti.' },
+        { status: 429 }
+      );
+    }
+
+    // Verifikasi Turnstile bila dikonfigurasi (dilewati bila env belum diset).
+    const turnstileOk = await verifyTurnstileToken(body.turnstileToken, clientIp);
+    if (!turnstileOk) {
+      return NextResponse.json(
+        { ok: false, error: 'Verifikasi keamanan gagal. Silakan coba lagi.' },
         { status: 400 }
       );
     }
