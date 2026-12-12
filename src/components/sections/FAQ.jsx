@@ -1,13 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, MessageCircle } from "lucide-react";
+import { Plus, MessageCircle, ChevronDown } from "lucide-react";
 import { siteInfo } from "@/data/siteData";
 import config from "@/config";
 import ParallaxRing from '@/components/ui/ParallaxRing';
 
+// Jumlah pertanyaan yang tampil sebelum tombol "Lihat pertanyaan lainnya".
+// Sisanya tetap ada di DOM (disembunyikan via CSS) agar cocok dengan
+// schema FAQPage di page.jsx yang mencantumkan semua FAQ.
+const VISIBLE_COUNT = 5;
+
 export default function FAQ({ initialFaqs = null }) {
   const [openIndex, setOpenIndex] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   const [faqData, setFaqData] = useState(initialFaqs || []);
   // Kalau halaman sudah membawa data dari server, tidak perlu fetch lagi.
   const [isLoading, setIsLoading] = useState(!initialFaqs);
@@ -73,9 +79,11 @@ export default function FAQ({ initialFaqs = null }) {
           </p>
         </div>
 
-        {/* FAQ List */}
+        {/* FAQ List — 5 pertama tampil, sisanya bisa dibuka lewat tombol.
+            Item ekstra TETAP di DOM (disembunyikan via CSS) supaya isi
+            halaman cocok dengan schema FAQPage yang memuat semua FAQ. */}
         <div className="flex flex-col gap-2.5">
-          {faqData.map((item, index) => (
+          {faqData.slice(0, VISIBLE_COUNT).map((item, index) => (
             <FAQItem
               key={index}
               item={item}
@@ -83,7 +91,51 @@ export default function FAQ({ initialFaqs = null }) {
               onClick={() => toggleFAQ(index)}
             />
           ))}
+
+          {faqData.length > VISIBLE_COUNT && (
+            <div
+              className={`grid transition-all duration-500 ease-in-out ${showAll
+                  ? 'grid-rows-[1fr] opacity-100 visible'
+                  : 'grid-rows-[0fr] opacity-0 invisible'
+                }`}
+            >
+              <div className="overflow-hidden">
+                <div className="flex flex-col gap-2.5">
+                  {faqData.slice(VISIBLE_COUNT).map((item, i) => {
+                    const index = VISIBLE_COUNT + i;
+                    return (
+                      <FAQItem
+                        key={index}
+                        item={item}
+                        isOpen={openIndex === index}
+                        onClick={() => toggleFAQ(index)}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
+
+        {faqData.length > VISIBLE_COUNT && (
+          <div className="mt-6 sm:mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setShowAll(!showAll)}
+              aria-expanded={showAll}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 sm:px-8 py-3 rounded-xl border border-primary/30 bg-white text-primary text-xs sm:text-sm font-bold tracking-wide transition-all hover:bg-primary/5 hover:border-primary/50 hover:-translate-y-0.5 shadow-sm active:scale-95"
+            >
+              {showAll
+                ? 'Tampilkan lebih sedikit'
+                : `Lihat ${faqData.length - VISIBLE_COUNT} pertanyaan lainnya`}
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-300 ${showAll ? 'rotate-180' : 'rotate-0'}`}
+                strokeWidth={2.5}
+              />
+            </button>
+          </div>
+        )}
 
         {/* Trust Note & CTA Section */}
         <div className="mt-10 sm:mt-12 p-5 sm:p-8 bg-slate-50/50 rounded-2xl sm:rounded-3xl border border-slate-100/80 text-center">
