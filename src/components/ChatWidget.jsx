@@ -99,6 +99,14 @@ export default function ChatWidget() {
     }
   }, [open, visitorId]);
 
+  // Dibuka dari luar widget (mis. tombol CTA di halaman kontak)
+  // lewat CustomEvent 'ads:open-chat' pada window.
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener('ads:open-chat', openChat);
+    return () => window.removeEventListener('ads:open-chat', openChat);
+  }, []);
+
   const handleSend = useCallback(
     async (text) => {
       const value = (text ?? input).trim();
