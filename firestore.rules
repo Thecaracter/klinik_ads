@@ -18,10 +18,9 @@
 //   jadi bot tidak bisa ditiru dari client.
 // - Selain koleksi `chats`, semua akses klien ditolak.
 //
-// PERINGATAN: rules ini belum diuji terhadap Firestore sungguhan
-// (belum ada project Firebase saat PR ini dibuat). Setelah setup
-// project, uji alur: pengunjung kirim pesan, admin balas, pengunjung
-// lain tidak bisa membaca chat orang lain.
+// Setelah Publish rules baru, uji alur: pengunjung kirim pesan
+// (termasuk pesan kedua dst.), admin balas, pengunjung lain tidak
+// bisa membaca chat orang lain.
 
 rules_version = '2';
 
@@ -61,12 +60,12 @@ service cloud.firestore {
           'visitorId', 'createdAt', 'status', 'adminTyping', 'adminTypingAt',
         ])
         && (
-          request.resource.data.unreadVisitor == resource.data.get('unreadVisitor', 0)
-          || request.resource.data.unreadVisitor == 0
+          request.resource.data.get('unreadVisitor', 0) == resource.data.get('unreadVisitor', 0)
+          || request.resource.data.get('unreadVisitor', 0) == 0
         )
         && (
-          request.resource.data.unreadAdmin == resource.data.get('unreadAdmin', 0)
-          || request.resource.data.unreadAdmin == resource.data.get('unreadAdmin', 0) + 1
+          request.resource.data.get('unreadAdmin', 0) == resource.data.get('unreadAdmin', 0)
+          || request.resource.data.get('unreadAdmin', 0) == resource.data.get('unreadAdmin', 0) + 1
         );
 
       allow delete: if false;
@@ -80,6 +79,7 @@ service cloud.firestore {
         // Bila dokumen percakapan belum ada / belum ada lastMessageAt,
         // pengecekan jeda dilewati (pesan pertama selalu boleh).
         allow create: if isOwner()
+          && request.resource.data.keys().hasOnly(['sender', 'text', 'createdAt'])
           && request.resource.data.sender == 'visitor'
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0

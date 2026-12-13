@@ -146,6 +146,26 @@ export function newChatDocFields(visitorId) {
   };
 }
 
+/**
+ * Kolom dokumen percakapan yang BOLEH ditulis pengunjung saat
+ * mengirim pesan ke percakapan yang SUDAH ada. Sengaja TIDAK
+ * memuat kolom milik server (visitorId, createdAt, status,
+ * adminTyping, adminTypingAt): firestore.rules menolak update
+ * yang menyentuh kolom-kolom itu, jadi menuliskannya ulang
+ * (mis. createdAt: serverTimestamp() lewat set-merge) membuat
+ * SELURUH batch kirim pesan ditolak "Missing or insufficient
+ * permissions" begitu percakapan sudah pernah dibuat.
+ * lastMessageAt (serverTimestamp) dan unreadAdmin (increment)
+ * ditambahkan client SDK karena butuh sentinel Firestore.
+ */
+export function chatDocUpdateFields(text) {
+  return {
+    lastMessage: text,
+    visitorTyping: false,
+    visitorTypingAt: null,
+  };
+}
+
 export default {
   CHAT_COOKIE_NAME,
   CHAT_COOKIE_MAX_AGE_SECONDS,
@@ -164,4 +184,5 @@ export default {
   isSameChatDay,
   isTypingFresh,
   newChatDocFields,
+  chatDocUpdateFields,
 };

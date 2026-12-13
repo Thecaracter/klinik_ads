@@ -26,6 +26,7 @@ import {
   isSameChatDay,
   isTypingFresh,
   newChatDocFields,
+  chatDocUpdateFields,
 } from '../../src/lib/chatShared.js';
 
 import {
@@ -105,6 +106,19 @@ test('newChatDocFields: kolom awal percakapan lengkap', () => {
   assert.equal(f.unreadVisitor, 0);
   assert.equal(f.visitorTyping, false);
   assert.equal(f.adminTyping, false);
+});
+
+test('chatDocUpdateFields: tidak menyentuh kolom milik server', () => {
+  // firestore.rules menolak update pengunjung yang menyentuh
+  // kolom-kolom ini; menuliskannya ulang membuat kirim pesan ke
+  // percakapan yang sudah ada selalu gagal permission-denied.
+  const f = chatDocUpdateFields('Halo');
+  assert.equal(f.lastMessage, 'Halo');
+  assert.equal(f.visitorTyping, false);
+  assert.equal(f.visitorTypingAt, null);
+  for (const key of ['visitorId', 'createdAt', 'status', 'adminTyping', 'adminTypingAt', 'unreadVisitor']) {
+    assert.equal(key in f, false, `kolom ${key} tidak boleh ditulis pengunjung`);
+  }
 });
 
 // ── firebaseAdminRest: encode/decode ────────────────────────────
