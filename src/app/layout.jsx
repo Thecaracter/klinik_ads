@@ -3,6 +3,7 @@ import config from '@/config';
 import { Inter, Fraunces } from 'next/font/google';
 import './globals.css';
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import Script from 'next/script';
 import Footer from "@/components/layout/Footer";
 
 const inter = Inter({
@@ -60,6 +61,12 @@ import FloatingCTA from '@/components/ui/FloatingCTA';
 import ChatWidget from '@/components/ChatWidget';
 import ResponsiveHeader from '@/components/layout/ResponsiveHeader';
 import StickyBookingCTA from '@/components/ui/StickyBookingCTA';
+
+// Google Analytics 4 — env-gated: script gtag HANYA dimuat bila
+// NEXT_PUBLIC_GA_ID terisi dengan format Measurement ID yang valid
+// (G-XXXXXXXXXX). Tanpa env, tidak ada script analytics sama sekali.
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || '';
+const gaEnabled = /^G-[A-Z0-9]+$/i.test(GA_ID);
 
 export default function RootLayout({ children }) {
   const jsonLd = {
@@ -138,6 +145,20 @@ export default function RootLayout({ children }) {
           <ChatWidget />
         </SmoothScrollProvider>
         <SpeedInsights />
+        {gaEnabled && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_ID}');`}
+            </Script>
+          </>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

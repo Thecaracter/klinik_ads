@@ -1,8 +1,7 @@
 /**
  * Notifikasi email ke admin saat ada booking baru.
  * ─────────────────────────────────────────────────────────────
- * Memakai setup nodemailer + Gmail yang sama seperti route
- * /api/send-email (bukan file itu — route tersebut tidak diubah).
+ * Memakai nodemailer + Gmail.
  * Penerima: CONTACT_NOTIFICATION_EMAIL ?? GMAIL_USER.
  *
  * Graceful: bila kredensial Gmail belum diset ATAU pengiriman gagal,

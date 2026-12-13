@@ -7,7 +7,8 @@
  * kosong, getter mengembalikan [] dan pemanggil menampilkan empty state.
  *
  * Skema tab (baris pertama = header):
- *   Layanan   : [ID Layanan, Nama Layanan, Slug, Deskripsi Singkat, Durasi, Status]
+ *   Layanan   : [ID Layanan, Nama Layanan, Slug, Deskripsi Singkat, Durasi, Status, Harga]
+ *                (Harga = kolom G, teks bebas, opsional; kosong = tidak ditampilkan)
  *   Testimoni : [Nama, Peran, Waktu, Ulasan, Rating]
  *   FAQ       : [Pertanyaan, Jawaban, Kategori]
  *   Blog      : [Slug, Judul, Deskripsi, Layanan, Tanggal, Waktu Baca]
@@ -15,6 +16,7 @@
 
 import { readData } from './googleSheets';
 import { getCachedSheet } from './sheetCache';
+import { extractServicePrice } from './servicePrice';
 
 // Konten Sheets jarang berubah: simpan hasil baca selama 60 detik supaya
 // kunjungan berikutnya tidak menunggu Apps Script (~2,5 detik) lagi.
@@ -53,6 +55,10 @@ function rowsToObjects(allRows) {
     headers.forEach((header, idx) => {
       if (header) obj[header] = row[idx] ?? '';
     });
+    // Sel mentah posisional (non-enumerable, tidak ikut ter-serialize):
+    // dipakai membaca kolom yang header-nya belum diberi nama di Sheet,
+    // mis. kolom G 'Harga' tab Layanan.
+    Object.defineProperty(obj, '_cells', { value: row, enumerable: false });
     objects.push(obj);
   });
   return objects;
@@ -60,11 +66,11 @@ function rowsToObjects(allRows) {
 
 /**
  * Layanan — tab 'Layanan'.
- * @returns {Promise<Array<{id,title,slug,shortDescription,description,duration,status}>>}
+ * @returns {Promise<Array<{id,title,slug,shortDescription,description,duration,status,price}>>}
  */
 export async function getServicesFromSheets({ forceRefresh = false } = {}) {
   return getCachedSheet('services', CONTENT_CACHE_MS, async () => {
-    const res = await readData('Layanan', 'A1:F50');
+    const res = await readData('Layanan', 'A1:G50');
     return rowsToObjects(extractRows(res))
       .filter((row) => String(row['Nama Layanan'] || '').trim())
       .map((row) => ({
@@ -76,6 +82,8 @@ export async function getServicesFromSheets({ forceRefresh = false } = {}) {
         description: String(row['Deskripsi Singkat'] || '').trim(),
         duration: String(row['Durasi'] || '').trim(),
         status: String(row['Status'] || 'Aktif').trim(),
+        // Harga teks bebas kolom G; kosong bila klinik belum mengisi.
+        price: extractServicePrice(row),
       }));
   }, forceRefresh);
 }

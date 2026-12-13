@@ -5,7 +5,8 @@
  * POST /api/admin/services → tambah layanan baru (appendRow tab 'Layanan')
  *
  * Sumber data HANYA Google Sheets — tanpa fallback lokal.
- * Kolom tab 'Layanan': [ID Layanan, Nama Layanan, Slug, Deskripsi Singkat, Durasi, Status]
+ * Kolom tab 'Layanan': [ID Layanan, Nama Layanan, Slug, Deskripsi Singkat, Durasi, Status, Harga]
+ * (Harga = kolom G, teks bebas, opsional.)
  */
 
 import { NextResponse } from 'next/server';
@@ -79,9 +80,10 @@ export async function POST(request) {
     const description = String(body.description || '').trim();
     const duration = String(body.duration || '45–60 Menit').trim();
     const status = String(body.status || 'Aktif').trim();
+    const price = String(body.price || '').trim();
 
-    // Kolom tab 'Layanan': [ID Layanan, Nama Layanan, Slug, Deskripsi Singkat, Durasi, Status]
-    await appendRow('Layanan', [id, title, slug, description, duration, status]);
+    // Kolom tab 'Layanan': [ID, Nama, Slug, Deskripsi, Durasi, Status, Harga]
+    await appendRow('Layanan', [id, title, slug, description, duration, status, price]);
 
     return NextResponse.json({
       ok: true,
@@ -94,6 +96,7 @@ export async function POST(request) {
         description,
         duration,
         status,
+        price,
       },
     });
   } catch (err) {
@@ -138,11 +141,17 @@ export async function PUT(request) {
     const duration = String(body.duration || '').trim();
     const status = String(body.status || 'Aktif').trim();
 
-    // Kolom tab 'Layanan': [ID Layanan, Nama Layanan, Slug, Deskripsi Singkat, Durasi, Status]
+    // Kolom tab 'Layanan': [ID, Nama, Slug, Deskripsi, Durasi, Status, Harga]
     const writes = [
       ['A', id], ['B', title], ['C', slug],
       ['D', description], ['E', duration], ['F', status],
     ];
+    // Kolom G (Harga) hanya ditulis bila pengirim menyertakan field
+    // price — edit dari klien lama yang tidak mengenal harga tidak
+    // boleh menghapus harga yang sudah terisi di Sheet.
+    if (body.price !== undefined) {
+      writes.push(['G', String(body.price || '').trim()]);
+    }
     for (const [col, value] of writes) {
       await updateCell('Layanan', `${col}${rowNumber}`, value);
     }
