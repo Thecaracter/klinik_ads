@@ -13,8 +13,10 @@
  * di mesin yang punya npm (lockfile ikut terbarui otomatis).
  *
  * Keamanan: service account MELEWATI firestore.rules, jadi file
- * ini HANYA boleh dipakai dari API route yang sudah dijaga
- * `isAdminRequest` (sesi admin HMAC 12 jam). Jangan pernah
+ * ini HANYA boleh dipakai dari API route server: route admin
+ * yang dijaga `isAdminRequest` (sesi admin HMAC 12 jam) dan
+ * route bot AI /api/chat/ai yang memvalidasi percakapan secara
+ * ketat sebelum menulis (lihat route tersebut). Jangan pernah
  * mengimpor file ini dari komponen client.
  *
  * Env yang dibutuhkan (server saja, tanpa prefix NEXT_PUBLIC_):
@@ -233,6 +235,46 @@ export async function sendAdminMessage(visitorId, text) {
   return { ok: true };
 }
 
+/** Pesan terbaru satu percakapan, terlama dulu (maks. pageSize). */
+export async function getRecentChatMessages(visitorId, pageSize = 200) {
+  const data = await firestoreFetch(`/chats/${encodeURIComponent(visitorId)}/messages`, {
+    query: { pageSize, orderBy: 'createdAt desc' },
+  });
+  return (data.documents || []).map(decodeDocument).reverse();
+}
+
+/**
+ * Kirim balasan bot AI (sender 'bot', dibedakan dari 'admin'
+ * manusia di widget dan dashboard). `kind: 'fallback'` menandai
+ * pesan fallback saat provider AI gagal/limit, dipakai route
+ * bot untuk membatasi fallback maksimal sekali per 6 jam.
+ * Bila percakapan tidak ada, lempar error 404.
+ */
+export async function sendBotMessage(visitorId, text, { kind } = {}) {
+  const parent = await getChat(visitorId);
+  if (!parent) {
+    const err = new Error('Percakapan tidak ditemukan.');
+    err.status = 404;
+    throw err;
+  }
+  const now = new Date();
+  const fields = { sender: 'bot', text, createdAt: now };
+  if (kind) fields.kind = kind;
+  await firestoreFetch(`/chats/${encodeURIComponent(visitorId)}/messages`, {
+    method: 'POST',
+    body: encodeDocument(fields),
+  });
+  const unreadVisitor = Number(parent.unreadVisitor || 0) + 1;
+  await patchChatFields(visitorId, {
+    lastMessageAt: now,
+    lastMessage: text,
+    unreadVisitor,
+    adminTyping: false,
+    adminTypingAt: null,
+  });
+  return { ok: true };
+}
+
 /** PATCH beberapa kolom dokumen percakapan sekaligus. */
 export async function patchChatFields(visitorId, fields) {
   const url = new URL(`${firestoreBase()}/chats/${encodeURIComponent(visitorId)}`);
@@ -276,7 +318,9 @@ export default {
   listChats,
   getChat,
   getChatMessages,
+  getRecentChatMessages,
   sendAdminMessage,
+  sendBotMessage,
   markChatRead,
   setAdminTyping,
 };

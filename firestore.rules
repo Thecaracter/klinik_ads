@@ -12,6 +12,10 @@
 //   route Next.js (/api/admin/chat/*) yang dijaga sesi admin
 //   (adminAuth.js) dan memakai service account — service account
 //   melewati rules, jadi rules tidak boleh memberi akses admin.
+// - Bot AI juga menulis lewat service account (route
+//   /api/chat/ai, sender 'bot'). Pengunjung tetap hanya boleh
+//   menulis sender 'visitor' (lihat aturan messages di bawah),
+//   jadi bot tidak bisa ditiru dari client.
 // - Selain koleksi `chats`, semua akses klien ditolak.
 //
 // PERINGATAN: rules ini belum diuji terhadap Firestore sungguhan
