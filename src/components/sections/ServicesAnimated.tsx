@@ -31,6 +31,7 @@ type SheetService = {
   description: string;
   duration: string;
   status: string;
+  price?: string;
 };
 
 const containerVariants = {
@@ -238,18 +239,26 @@ export default function Services({ isHomePage = false, initialServices = null }:
                       {service.shortDescription}
                     </motion.p>
 
-                    {/* Duration (dari Google Sheets) */}
-                    {service.duration && (
+                    {/* Durasi & harga (dari Google Sheets; harga tampil
+                        apa adanya, hanya bila klinik mengisinya) */}
+                    {(service.duration || service.price) && (
                       <motion.div
                         initial={{ opacity: 0 }}
                         whileInView={{ opacity: 1 }}
                         transition={{ delay: 0.25 }}
-                        className="mb-6"
+                        className="mb-6 space-y-1.5"
                       >
-                        <div className="flex items-start gap-2 text-xs text-slate-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0" />
-                          <span>Durasi: {service.duration}</span>
-                        </div>
+                        {service.duration && (
+                          <div className="flex items-start gap-2 text-xs text-slate-700">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0" />
+                            <span>Durasi: {service.duration}</span>
+                          </div>
+                        )}
+                        {service.price && (
+                          <p className="text-base sm:text-lg font-extrabold text-primary tracking-tight break-words">
+                            {service.price}
+                          </p>
+                        )}
                       </motion.div>
                     )}
 

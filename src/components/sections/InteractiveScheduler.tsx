@@ -141,6 +141,31 @@ export default function InteractiveScheduler() {
     };
   }, [turnstileSiteKey]);
   const [selectedService, setSelectedService] = useState(config.services[0]?.title || '');
+  // Harga layanan dari Google Sheets (kolom Harga tab Layanan),
+  // dipetakan per id/slug untuk label pilihan layanan. Kosong =
+  // label tampil tanpa harga, alur booking tidak berubah.
+  const [servicePrices, setServicePrices] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let isMounted = true;
+    fetch('/api/services')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!isMounted || !data.ok || !Array.isArray(data.data)) return;
+        const prices: Record<string, string> = {};
+        data.data.forEach((s: { id?: string; slug?: string; price?: string }) => {
+          const price = String(s.price || '').trim();
+          if (!price) return;
+          if (s.id) prices[s.id] = price;
+          if (s.slug) prices[s.slug] = price;
+        });
+        setServicePrices(prices);
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
   const [patientNotes, setPatientNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -690,11 +715,14 @@ export default function InteractiveScheduler() {
                     onChange={(e) => setSelectedService(e.target.value)}
                     className="w-full px-3 sm:px-3.5 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   >
-                    {config.services.map((s) => (
-                      <option key={s.id} value={s.title}>
-                        {s.title}
-                      </option>
-                    ))}
+                    {config.services.map((s) => {
+                      const price = servicePrices[s.id] || servicePrices[s.slug];
+                      return (
+                        <option key={s.id} value={s.title}>
+                          {price ? `${s.title} — ${price}` : s.title}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
 

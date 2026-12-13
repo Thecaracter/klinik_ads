@@ -119,6 +119,7 @@ export default function AdminPortalPage() {
   const [newServiceSlug, setNewServiceSlug] = useState('');
   const [newServiceDesc, setNewServiceDesc] = useState('');
   const [newServiceDuration, setNewServiceDuration] = useState('45–60 Menit');
+  const [newServicePrice, setNewServicePrice] = useState('');
   const [newServiceStatus, setNewServiceStatus] = useState('Aktif');
   const [isSubmittingService, setIsSubmittingService] = useState(false);
 
@@ -493,6 +494,7 @@ export default function AdminPortalPage() {
           slug: newServiceSlug,
           description: newServiceDesc,
           duration: newServiceDuration,
+          price: newServicePrice,
           status: newServiceStatus,
         }),
       });
@@ -703,6 +705,7 @@ export default function AdminPortalPage() {
     setNewServiceSlug('');
     setNewServiceDesc('');
     setNewServiceDuration('45–60 Menit');
+    setNewServicePrice('');
     setNewServiceStatus('Aktif');
   };
   const openAddService = () => {
@@ -717,6 +720,7 @@ export default function AdminPortalPage() {
     setNewServiceSlug(sv.slug || '');
     setNewServiceDesc(sv.shortDescription || sv.description || '');
     setNewServiceDuration(sv.duration || '');
+    setNewServicePrice(sv.price || '');
     setNewServiceStatus(sv.status || 'Aktif');
     setFormError('');
     setShowServiceModal(true);
@@ -1759,6 +1763,7 @@ export default function AdminPortalPage() {
                         <th className="py-3.5 px-4">Slug</th>
                         <th className="py-3.5 px-4">Deskripsi</th>
                         <th className="py-3.5 px-4">Durasi</th>
+                        <th className="py-3.5 px-4">Harga</th>
                         <th className="py-3.5 px-4">Status</th>
                         <th className="py-3.5 px-4 text-right">Aksi</th>
                       </tr>
@@ -1771,6 +1776,7 @@ export default function AdminPortalPage() {
                           <td className="py-3.5 px-4 font-mono text-xs text-slate-500">{sv.slug}</td>
                           <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">{sv.shortDescription || sv.description}</td>
                           <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{sv.duration}</td>
+                          <td className="py-3.5 px-4 font-bold text-primary whitespace-nowrap">{sv.price || '—'}</td>
                           <td className="py-3.5 px-4">
                             <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                               {sv.status || 'Aktif'}
@@ -1820,6 +1826,7 @@ export default function AdminPortalPage() {
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
                         <span className="font-mono">{sv.slug}</span>
                         {sv.duration && <span>{sv.duration}</span>}
+                        {sv.price && <span className="font-bold text-primary">{sv.price}</span>}
                       </div>
                       <div className="flex gap-2 mt-3">
                         <button
@@ -2678,6 +2685,22 @@ export default function AdminPortalPage() {
                   placeholder="Contoh: Pembersihan karang gigi profesional untuk gigi yang lebih bersih dan sehat."
                   className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Harga (opsional)
+                </label>
+                <input
+                  type="text"
+                  value={newServicePrice}
+                  onChange={(e) => setNewServicePrice(e.target.value)}
+                  placeholder="Kosongkan bila belum ada harga"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Teks bebas, tampil apa adanya di website. Kosong = harga tidak ditampilkan.
+                </p>
               </div>
 
               <div>

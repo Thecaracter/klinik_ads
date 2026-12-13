@@ -9,6 +9,7 @@ import {
   ChevronRight, Activity, CalendarDays, ShieldCheck
 } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
+import { parsePriceToNumber } from '@/lib/servicePrice';
 
 // Halaman detail dibaca saat request (bukan prerender saat build) supaya
 // data layanan selalu mengikuti Google Sheets — sama seperti halaman
@@ -88,6 +89,30 @@ export default async function TreatmentPage({ params }) {
     }))
   } : null;
 
+  // Schema Service + offers HANYA bila harga dari Sheets berupa
+  // nominal tunggal yang bisa diparse dengan aman (lihat
+  // src/lib/servicePrice.js). Harga rentang/teks bebas tanpa angka
+  // pasti tidak dibuatkan offers — harga tidak pernah ditebak.
+  const priceNumber = parsePriceToNumber(service.price);
+  const serviceSchema = priceNumber ? {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": service.title,
+    "description": service.shortDescription || service.description,
+    "provider": {
+      "@type": "Dentist",
+      "name": config.name,
+      "url": config.seo.siteUrl,
+    },
+    "areaServed": "Pluit, Jakarta Utara",
+    "offers": {
+      "@type": "Offer",
+      "priceCurrency": "IDR",
+      "price": priceNumber,
+      "url": `${config.seo.siteUrl}/services/${service.slug}`,
+    },
+  } : null;
+
   const ServiceIcon = service.icon;
 
   return (
@@ -96,6 +121,12 @@ export default async function TreatmentPage({ params }) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
+      {serviceSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
         />
       )}
 
@@ -143,10 +174,21 @@ export default async function TreatmentPage({ params }) {
                 {service.description}
               </p>
 
-              {/* Durasi dari Sheets — tampil bila tidak ada highlights bar (layanan baru dari Sheets). */}
-              {!service.highlights && service.duration && (
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-full text-xs font-bold mb-8 w-fit">
-                  <Clock className="w-3.5 h-3.5" /> Durasi: {service.duration}
+              {/* Durasi & harga dari Sheets. Durasi tampil bila tidak ada
+                  highlights bar; harga tampil apa adanya hanya bila
+                  klinik mengisi kolom Harga. */}
+              {((!service.highlights && service.duration) || service.price) && (
+                <div className="flex flex-wrap items-center gap-2 mb-8">
+                  {!service.highlights && service.duration && (
+                    <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-full text-xs font-bold w-fit">
+                      <Clock className="w-3.5 h-3.5" /> Durasi: {service.duration}
+                    </div>
+                  )}
+                  {service.price && (
+                    <div className="inline-flex items-center gap-2 bg-white text-primary px-4 py-1.5 rounded-full text-sm font-extrabold shadow-lg w-fit break-words">
+                      {service.price}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -272,6 +314,13 @@ export default async function TreatmentPage({ params }) {
                   <p className="text-blue-100 mb-8 leading-relaxed text-sm">
                     Jadwalkan konsultasi Anda hari ini dan mulai langkah pertama menuju senyum yang sehat.
                   </p>
+
+                  {service.price && (
+                    <div className="mb-6">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-blue-100/80 mb-1">Harga</p>
+                      <p className="text-2xl font-black tracking-tight break-words">{service.price}</p>
+                    </div>
+                  )}
 
                   <Link href="/contact" className="block w-full bg-white text-[var(--color-primary)] text-center py-4 rounded-xl font-black mb-4 hover:bg-slate-50 transition-colors shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                     Booking Jadwal

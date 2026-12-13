@@ -169,8 +169,15 @@ export default function Services({ isHomePage = false, initialServices = null })
                         {service.shortDescription}
                       </p>
                       {service.duration && (
-                        <p className="text-[11px] text-slate-500 mb-5 font-medium">
+                        <p className="text-[11px] text-slate-500 mb-2 font-medium">
                           Durasi: {service.duration}
+                        </p>
+                      )}
+                      {/* Harga dari Google Sheets (kolom Harga); tampil
+                          apa adanya, hanya bila klinik mengisinya */}
+                      {service.price && (
+                        <p className="text-sm sm:text-lg font-extrabold text-primary tracking-tight mb-5 break-words">
+                          {service.price}
                         </p>
                       )}
 

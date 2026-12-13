@@ -63,6 +63,9 @@ export async function getServiceDetail(slug) {
       '',
     duration:
       sheetService?.duration || configService?.highlights?.duration || '',
+    // Harga HANYA dari Sheets (kolom G tab Layanan); config tidak
+    // punya harga dan harga tidak boleh dikarang.
+    price: sheetService?.price || '',
     image: configService?.image || DEFAULT_SERVICE_IMAGE,
     icon: configService?.icon || null,
     highlights: configService?.highlights || null,
