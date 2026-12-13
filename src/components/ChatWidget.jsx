@@ -117,6 +117,14 @@ export default function ChatWidget() {
       try {
         await sendVisitorMessage(visitorId, value);
         setInput('');
+        // Picu bot AI (fire-and-forget): server memvalidasi
+        // percakapan dan menulis balasan bot ke Firestore bila
+        // bot aktif; kegagalan tidak mengganggu chat manual.
+        fetch('/api/chat/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ visitorId }),
+        }).catch(() => {});
       } catch (err) {
         setSendError(err?.message || 'Gagal mengirim pesan. Coba lagi.');
       } finally {
@@ -213,6 +221,7 @@ export default function ChatWidget() {
                   const prev = messages[i - 1];
                   const showDay = !prev || !isSameChatDay(prev.createdAt, m.createdAt);
                   const isVisitor = m.sender === 'visitor';
+                  const isBot = m.sender === 'bot';
                   return (
                     <div key={m.id}>
                       {showDay && (
@@ -228,6 +237,9 @@ export default function ChatWidget() {
                               : 'bg-white border border-slate-200 text-slate-800 rounded-tl-md'
                           }`}
                         >
+                          {isBot && (
+                            <p className="text-[11px] font-bold text-teal-700 mb-0.5">Asisten AI</p>
+                          )}
                           <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{m.text}</p>
                           <p className={`text-[11px] mt-1 text-right ${isVisitor ? 'text-white/70' : 'text-slate-400'}`}>
                             {formatChatTime(m.createdAt) || 'Mengirim…'}
@@ -241,7 +253,7 @@ export default function ChatWidget() {
                 {adminTyping && (
                   <div className="flex justify-start">
                     <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-md px-3.5 py-2.5 shadow-sm">
-                      <p className="text-xs text-slate-500 italic">Admin sedang mengetik…</p>
+                      <p className="text-xs text-slate-500 italic">Sedang mengetik…</p>
                     </div>
                   </div>
                 )}

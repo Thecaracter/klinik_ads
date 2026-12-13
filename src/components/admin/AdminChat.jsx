@@ -317,6 +317,8 @@ export default function AdminChat() {
                     const prev = messages[i - 1];
                     const showDay = !prev || !isSameChatDay(prev.createdAt, m.createdAt);
                     const isAdmin = m.sender === 'admin';
+                    const isBot = m.sender === 'bot';
+                    const isClinicSide = isAdmin || isBot;
                     return (
                       <div key={m.id}>
                         {showDay && (
@@ -324,14 +326,19 @@ export default function AdminChat() {
                             {formatChatDay(m.createdAt)}
                           </p>
                         )}
-                        <div className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`flex ${isClinicSide ? 'justify-end' : 'justify-start'}`}>
                           <div
                             className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl shadow-sm ${
                               isAdmin
                                 ? 'bg-primary text-white rounded-br-md'
-                                : 'bg-white border border-slate-200 text-slate-800 rounded-tl-md'
+                                : isBot
+                                  ? 'bg-teal-50 border border-teal-200 text-slate-800 rounded-br-md'
+                                  : 'bg-white border border-slate-200 text-slate-800 rounded-tl-md'
                             }`}
                           >
+                            {isBot && (
+                              <p className="text-[11px] font-bold text-teal-700 mb-0.5">Asisten AI</p>
+                            )}
                             <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{m.text}</p>
                             <p className={`text-[11px] mt-1 text-right ${isAdmin ? 'text-white/70' : 'text-slate-400'}`}>
                               {formatChatTime(m.createdAt)}
