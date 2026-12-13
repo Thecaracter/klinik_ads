@@ -34,6 +34,7 @@ import {
   FIREBASE_CDN_VERSION,
   validateChatText,
   newChatDocFields,
+  chatDocUpdateFields,
 } from './chatShared';
 
 const CDN_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_CDN_VERSION}`;
@@ -137,6 +138,13 @@ export async function ensureVisitorAuth() {
   const { app } = await getFirebaseApp();
   const { authMod, fsMod } = await loadFirebaseModules();
   const auth = authMod.getAuth(app);
+  // Tunggu sesi anonim lama selesai dipulihkan dari penyimpanan
+  // browser sebelum memeriksa currentUser. Tanpa ini, currentUser
+  // masih null sesaat setelah halaman dimuat dan kita membuat
+  // akun anonim BARU (UID berubah, riwayat chat lama yatim).
+  if (typeof auth.authStateReady === 'function') {
+    await auth.authStateReady();
+  }
   let user = auth.currentUser;
   if (!user) {
     const cred = await authMod.signInAnonymously(auth);
@@ -154,10 +162,13 @@ export async function ensureVisitorAuth() {
  * Mengembalikan fungsi unsubscribe.
  */
 export async function subscribeToChat(visitorId, { onMessages, onChatDoc, onError }) {
-  const { db, fsMod } = await ensureVisitorAuth();
-  const chatRef = fsMod.doc(db, CHAT_COLLECTION, visitorId);
+  const { db, fsMod, visitorId: authedId } = await ensureVisitorAuth();
+  // Selalu dengarkan percakapan milik UID yang benar-benar login;
+  // id dari pemanggil bisa basi (mis. cookie lama) dan listener ke
+  // dokumen orang lain pasti ditolak rules.
+  const chatRef = fsMod.doc(db, CHAT_COLLECTION, authedId);
   const messagesQuery = fsMod.query(
-    fsMod.collection(db, CHAT_COLLECTION, visitorId, 'messages'),
+    fsMod.collection(db, CHAT_COLLECTION, authedId, 'messages'),
     fsMod.orderBy('createdAt', 'asc'),
     fsMod.limit(100)
   );
@@ -202,9 +213,21 @@ export async function sendVisitorMessage(visitorId, rawText) {
   }
   const chatRef = fsMod.doc(db, CHAT_COLLECTION, visitorId);
   const batch = fsMod.writeBatch(db);
-  batch.set(
-    chatRef,
-    {
+  // PENTING: bedakan buat-baru vs perbarui. Menulis ulang kolom
+  // milik server (createdAt, status, adminTyping, adminTypingAt,
+  // visitorId) lewat set-merge pada dokumen yang sudah ada
+  // membuat firestore.rules menolak seluruh batch dengan
+  // "Missing or insufficient permissions" — itulah sebabnya pesan
+  // pertama terkirim tetapi pesan berikutnya selalu gagal.
+  const existing = await fsMod.getDoc(chatRef);
+  if (existing.exists()) {
+    batch.update(chatRef, {
+      ...chatDocUpdateFields(checked.text),
+      lastMessageAt: fsMod.serverTimestamp(),
+      unreadAdmin: fsMod.increment(1),
+    });
+  } else {
+    batch.set(chatRef, {
       ...newChatDocFields(visitorId),
       createdAt: fsMod.serverTimestamp(),
       lastMessageAt: fsMod.serverTimestamp(),
@@ -212,9 +235,8 @@ export async function sendVisitorMessage(visitorId, rawText) {
       unreadAdmin: fsMod.increment(1),
       visitorTyping: false,
       visitorTypingAt: null,
-    },
-    { merge: true }
-  );
+    });
+  }
   batch.set(fsMod.doc(fsMod.collection(db, CHAT_COLLECTION, visitorId, 'messages')), {
     sender: 'visitor',
     text: checked.text,
@@ -226,8 +248,8 @@ export async function sendVisitorMessage(visitorId, rawText) {
 
 /** Tandai pesan admin sudah dibaca pengunjung (nolkan unreadVisitor). */
 export async function markVisitorRead(visitorId) {
-  const { db, fsMod } = await ensureVisitorAuth();
-  const chatRef = fsMod.doc(db, CHAT_COLLECTION, visitorId);
+  const { db, fsMod, visitorId: authedId } = await ensureVisitorAuth();
+  const chatRef = fsMod.doc(db, CHAT_COLLECTION, authedId);
   try {
     await fsMod.updateDoc(chatRef, { unreadVisitor: 0 });
   } catch {
@@ -239,8 +261,8 @@ let typingTimer = null;
 
 /** Kirim status "pengunjung sedang mengetik" (debounce 1,5 detik). */
 export async function setVisitorTyping(visitorId, typing) {
-  const { db, fsMod } = await ensureVisitorAuth();
-  const chatRef = fsMod.doc(db, CHAT_COLLECTION, visitorId);
+  const { db, fsMod, visitorId: authedId } = await ensureVisitorAuth();
+  const chatRef = fsMod.doc(db, CHAT_COLLECTION, authedId);
   if (typingTimer) clearTimeout(typingTimer);
   const write = (value) =>
     fsMod
