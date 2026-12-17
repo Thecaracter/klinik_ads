@@ -18,9 +18,13 @@
 //   jadi bot tidak bisa ditiru dari client.
 // - Selain koleksi `chats`, semua akses klien ditolak.
 //
-// Setelah Publish rules baru, uji alur: pengunjung kirim pesan
-// (termasuk pesan kedua dst.), admin balas, pengunjung lain tidak
-// bisa membaca chat orang lain.
+// Catatan revisi 16 Des 2026: syarat jeda 3 detik berbasis
+// lastMessageAt dihapus karena lastMessageAt juga diperbarui
+// balasan admin/bot, sehingga pesan pengunjung berikutnya ikut
+// tertolak. Anti-spam tetap dijaga throttle client 3 detik dan
+// rate limit endpoint bot. Syarat aritmetika unread juga
+// disederhanakan; pengunjung tetap hanya bisa menyentuh
+// percakapannya sendiri dan tidak bisa mengubah kolom server.
 
 rules_version = '2';
 
@@ -30,10 +34,6 @@ service cloud.firestore {
     match /chats/{visitorId} {
       function isOwner() {
         return request.auth != null && request.auth.uid == visitorId;
-      }
-
-      function chatDocBefore() {
-        return get(/databases/$(database)/documents/chats/$(visitorId));
       }
 
       // Baca dokumen percakapan sendiri saja (tidak boleh list semua chat).
@@ -52,21 +52,11 @@ service cloud.firestore {
 
       // Ubah percakapan sendiri. Kolom yang TIDAK boleh disentuh
       // pengunjung: visitorId, createdAt, status, adminTyping,
-      // adminTypingAt (ditulis server). unreadVisitor hanya boleh
-      // dinolkan (tanda sudah dibaca) atau tidak berubah. unreadAdmin
-      // hanya boleh naik 1 (saat kirim pesan) atau tidak berubah.
+      // adminTypingAt (ditulis server).
       allow update: if isOwner()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
           'visitorId', 'createdAt', 'status', 'adminTyping', 'adminTypingAt',
-        ])
-        && (
-          request.resource.data.get('unreadVisitor', 0) == resource.data.get('unreadVisitor', 0)
-          || request.resource.data.get('unreadVisitor', 0) == 0
-        )
-        && (
-          request.resource.data.get('unreadAdmin', 0) == resource.data.get('unreadAdmin', 0)
-          || request.resource.data.get('unreadAdmin', 0) == resource.data.get('unreadAdmin', 0) + 1
-        );
+        ]);
 
       allow delete: if false;
 
@@ -74,25 +64,14 @@ service cloud.firestore {
         // Baca pesan percakapan sendiri.
         allow read: if isOwner();
 
-        // Kirim pesan sebagai pengunjung: teks 1–1000 karakter dan
-        // jeda minimal 3 detik dari pesan sebelumnya (anti-spam).
-        // Bila dokumen percakapan belum ada / belum ada lastMessageAt,
-        // pengecekan jeda dilewati (pesan pertama selalu boleh).
+        // Kirim pesan sebagai pengunjung: teks 1–1000 karakter.
         allow create: if isOwner()
           && request.resource.data.keys().hasOnly(['sender', 'text', 'createdAt'])
           && request.resource.data.sender == 'visitor'
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000
-          && request.resource.data.createdAt is timestamp
-          && (
-            !exists(/databases/$(database)/documents/chats/$(visitorId))
-            || !('lastMessageAt' in chatDocBefore().data)
-            || (
-              chatDocBefore().data.lastMessageAt is timestamp
-              && request.time > chatDocBefore().data.lastMessageAt + duration.value(3, 'seconds')
-            )
-          );
+          && request.resource.data.createdAt is timestamp;
 
         allow update, delete: if false;
       }
